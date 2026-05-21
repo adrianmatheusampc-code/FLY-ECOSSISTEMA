@@ -16173,7 +16173,7 @@
         .atr-chip{display:inline-block;padding:3px 8px;background:rgba(245,184,66,.12);color:#FFE099;border:1px solid rgba(245,184,66,.25);border-radius:5px;font-size:10px;}
         .atr-chip.muted{background:rgba(255,255,255,.05);color:rgba(255,255,255,.55);border-color:rgba(255,255,255,.12);}
         .atr-chip.mini{font-size:9px;padding:2px 6px;}
-        .atr-card-prices{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:auto;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);}
+        .atr-card-prices{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-top:auto;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);}
         .atr-card-prices > div{display:flex;flex-direction:column;}
         .atr-card-prices .lbl{font-size:9px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.5px;}
         .atr-card-prices strong{font-size:12px;color:#fff;margin-top:2px;}
@@ -16411,14 +16411,17 @@
               <div class="atr-card-meta">
                 ${a.categoria ? `<span class="atr-chip">${escapeHtml(a.categoria)}</span>` : ''}
                 ${a.cidade ? `<span class="atr-chip muted">${escapeHtml(a.cidade)}</span>` : ''}
+                ${a.localizacao ? `<span class="atr-chip muted" style="font-size:9px">📍 ${escapeHtml(a.localizacao)}</span>` : ''}
               </div>
               <div class="atr-card-prices">
                 <div><span class="lbl">Venda</span><strong>${fmtBRL(a.precoVenda)}</strong>${a.precoVendaAed?`<em>${a.precoVendaAed} AED</em>`:''}</div>
                 <div><span class="lbl">Custo</span><strong>${fmtBRL(a.custoB2B)}</strong>${a.custoB2BAed?`<em>${a.custoB2BAed} AED</em>`:''}</div>
-                <div class="${mClass}"><span class="lbl">Margem</span><strong>${m.pct.toFixed(0)}%</strong></div>
+                <div><span class="lbl">Mercado</span><strong>${fmtBRL(a.precoMercado)}</strong></div>
+                <div class="${mClass}"><span class="lbl">Margem</span><strong>${fmtBRL(m.abs)}</strong><em>${m.pct.toFixed(0)}%</em></div>
               </div>
               ${pacs.length ? `<div class="atr-card-pacs">${pacs.slice(0,4).map(p=>`<span class="atr-chip mini">${escapeHtml(p)}</span>`).join('')}${pacs.length>4?`<span class="atr-chip mini muted">+${pacs.length-4}</span>`:''}</div>` : ''}
               <div class="atr-card-actions">
+                <button class="apple-btn small" data-act="detail">👁 Detalhes</button>
                 <button class="apple-btn small" data-act="edit">✎ Editar</button>
                 <button class="apple-btn small danger" data-act="delete" title="Excluir">🗑</button>
               </div>
@@ -16430,13 +16433,24 @@
         const q = (wrap.querySelector('.atr-search')?.value || '').toLowerCase().trim();
         const cat = (wrap.querySelector('.atr-fcat')?.value || '').toLowerCase();
         const stt = (wrap.querySelector('.atr-fstatus')?.value || '').toLowerCase();
+        const pac = (wrap.querySelector('.atr-fpacote')?.value || '').toLowerCase();
+        const forn = (wrap.querySelector('.atr-fforn')?.value || '').toLowerCase();
+        const marg = (wrap.querySelector('.atr-fmargem')?.value || '');
+        const mid = (wrap.querySelector('.atr-fmidia')?.value || '');
         wrap.querySelectorAll('.atr-card').forEach(card => {
           const a = getById(card.getAttribute('data-id')) || {};
-          const hay = ((a.nome||'')+' '+(a.categoria||'')+' '+(a.cidade||'')+' '+(a.localizacao||'')).toLowerCase();
+          const hay = ((a.nome||'')+' '+(a.categoria||'')+' '+(a.cidade||'')+' '+(a.localizacao||'')+' '+(a.fornecedor||'')).toLowerCase();
           const okQ = !q || hay.includes(q);
           const okCat = !cat || (a.categoria||'').toLowerCase() === cat;
           const okStt = !stt || (a.status||'ativa').toLowerCase() === stt;
-          card.style.display = (okQ && okCat && okStt) ? '' : 'none';
+          const pacs = (a.pacotes||[]).map(p=>p.toLowerCase());
+          const okPac = !pac || (pac==='__sem' ? pacs.length===0 : pacs.includes(pac));
+          const okForn = !forn || (forn==='__sem' ? !(a.fornecedor||'').trim() : (a.fornecedor||'').toLowerCase()===forn);
+          const m = margin(a.precoVenda, a.custoB2B);
+          const okMarg = !marg || (marg==='alta'&&m.pct>50) || (marg==='media'&&m.pct>=25&&m.pct<=50) || (marg==='baixa'&&m.pct>=0&&m.pct<25&&Number(a.precoVenda)>0) || (marg==='negativa'&&m.abs<0);
+          const hasFoto = !!(a.fotoUrl||'').trim(); const hasVideo = !!(a.videoUrl||'').trim();
+          const okMid = !mid || (mid==='com'&&(hasFoto||hasVideo)) || (mid==='sem'&&!hasFoto&&!hasVideo) || (mid==='video'&&hasVideo);
+          card.style.display = (okQ && okCat && okStt && okPac && okForn && okMarg && okMid) ? '' : 'none';
         });
       }
 
@@ -16472,6 +16486,9 @@
               </div>
               <div class="atr-hero-actions">
                 <button class="apple-btn" data-act="add">＋ Adicionar Atração</button>
+                <button class="apple-btn ghost" data-act="add-media">📸 Adicionar Mídia</button>
+                <button class="apple-btn ghost" data-act="report">📊 Gerar Relatório</button>
+                <button class="apple-btn ghost" data-act="talk-james">🤖 Falar com James</button>
               </div>
             </div>
           </div>
@@ -16491,6 +16508,9 @@
           <div class="atr-tab-content" id="atr-tab-content"></div>
         `;
         wrap.querySelector('[data-act="add"]').addEventListener('click', () => openEditor(null));
+        wrap.querySelector('[data-act="add-media"]')?.addEventListener('click', () => { _atrTab = 'marketing'; render(); });
+        wrap.querySelector('[data-act="report"]')?.addEventListener('click', () => { _atrTab = 'vendas'; render(); });
+        wrap.querySelector('[data-act="talk-james"]')?.addEventListener('click', () => { try { window.__james?.open?.(); } catch(e){} });
         wrap.querySelectorAll('.atr-tab').forEach(b => b.addEventListener('click', () => { _atrTab = b.dataset.tab; render(); }));
         renderTab();
       }
@@ -16513,6 +16533,12 @@
 
       function renderBiblioteca(cont) {
         const list = getList();
+        // Compute unique values for dynamic filter options
+        const pacotesSet = new Set(); const fornSet = new Set();
+        list.forEach(a => {
+          (a.pacotes||[]).forEach(p => pacotesSet.add(p));
+          if ((a.fornecedor||'').trim()) fornSet.add(a.fornecedor.trim());
+        });
         cont.innerHTML = `
           <div class="atr-filters">
             <input class="atr-search" type="search" placeholder="🔎 Buscar por nome, categoria, local…">
@@ -16523,6 +16549,29 @@
             <select class="atr-fstatus">
               <option value="">Status · todos</option>
               ${['ativa','pausada','negociacao','preco-pendente','fornecedor-pendente','midia-pendente','contrato-pendente','alta-demanda','margem-baixa','premium','problema','arquivada'].map(s=>`<option>${s}</option>`).join('')}
+            </select>
+            <select class="atr-fpacote">
+              <option value="">Pacote · todos</option>
+              <option value="__sem">Sem pacote</option>
+              ${[...pacotesSet].sort().map(p=>`<option value="${escapeHtml(p.toLowerCase())}">${escapeHtml(p)}</option>`).join('')}
+            </select>
+            <select class="atr-fforn">
+              <option value="">Fornecedor · todos</option>
+              <option value="__sem">Sem fornecedor</option>
+              ${[...fornSet].sort().map(f=>`<option value="${escapeHtml(f.toLowerCase())}">${escapeHtml(f)}</option>`).join('')}
+            </select>
+            <select class="atr-fmargem">
+              <option value="">Margem · todas</option>
+              <option value="alta">Alta (&gt;50%)</option>
+              <option value="media">Média (25-50%)</option>
+              <option value="baixa">Baixa (&lt;25%)</option>
+              <option value="negativa">Negativa</option>
+            </select>
+            <select class="atr-fmidia">
+              <option value="">Mídia · todas</option>
+              <option value="com">Com foto/vídeo</option>
+              <option value="sem">Sem mídia</option>
+              <option value="video">Com vídeo</option>
             </select>
           </div>
           <div class="atr-grid">
@@ -16535,12 +16584,13 @@
             ` : list.map(a => renderCard(a)).join('')}
           </div>
         `;
-        const search = cont.querySelector('.atr-search');
-        const fcat = cont.querySelector('.atr-fcat');
-        const fstatus = cont.querySelector('.atr-fstatus');
-        [search, fcat, fstatus].forEach(el => el && el.addEventListener('input', applyFilters));
+        ['.atr-search','.atr-fcat','.atr-fstatus','.atr-fpacote','.atr-fforn','.atr-fmargem','.atr-fmidia'].forEach(sel => {
+          const el = cont.querySelector(sel);
+          if (el) el.addEventListener(el.tagName==='INPUT'?'input':'change', applyFilters);
+        });
         cont.querySelectorAll('.atr-card').forEach(card => {
           const id = card.getAttribute('data-id');
+          card.querySelector('[data-act="detail"]')?.addEventListener('click', (e) => { e.stopPropagation(); openDetail(id); });
           card.querySelector('[data-act="edit"]')?.addEventListener('click', (e) => { e.stopPropagation(); openEditor(id); });
           card.querySelector('[data-act="delete"]')?.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -16606,12 +16656,33 @@
                       </div>
                     `).join('')}
                   </div>
+                  <div class="atr-pacote-actions" style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+                    ${!isSem?`<button class="apple-btn small" data-act="pac-add" data-pac="${escapeHtml(nome)}">＋ Adicionar atração</button>
+                    <button class="apple-btn small ghost" data-act="pac-james" data-pac="${escapeHtml(nome)}">🤖 Análise James</button>`:''}
+                  </div>
                 </div>
               `;
             }).join('')}
           </div>
         `;
         cont.querySelectorAll('.atr-pacote-item').forEach(el => el.addEventListener('click', () => openDetail(el.dataset.id)));
+        // Botão adicionar atração ao pacote
+        cont.querySelectorAll('[data-act="pac-add"]').forEach(btn => btn.addEventListener('click', () => {
+          const pacNome = btn.dataset.pac;
+          const avulsos = list.filter(a => !(a.pacotes||[]).includes(pacNome));
+          if (!avulsos.length) { alert('Todas as atrações já estão neste pacote.'); return; }
+          const nome = prompt('Qual atração adicionar a "'+pacNome+'"?\\n\\nDisponíveis: '+avulsos.map(a=>a.nome).join(', '));
+          if (!nome) return;
+          const found = avulsos.find(a => a.nome.toLowerCase().includes(nome.toLowerCase()));
+          if (!found) { alert('Atração não encontrada.'); return; }
+          if (!Array.isArray(found.pacotes)) found.pacotes = [];
+          found.pacotes.push(pacNome);
+          persist(); render();
+        }));
+        // Botão análise James
+        cont.querySelectorAll('[data-act="pac-james"]').forEach(btn => btn.addEventListener('click', () => {
+          try { window.__james?.open?.(); } catch(e){}
+        }));
       }
 
       function renderVendas(cont) {
@@ -16699,8 +16770,19 @@
               </div>
             </div>
           `:''}
+          <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;">
+            <button class="apple-btn small" data-act="mkt-add">📸 Adicionar conteúdo a uma atração</button>
+            <button class="apple-btn small ghost" data-act="mkt-james">🤖 Gerar copy com James</button>
+          </div>
         `;
         cont.querySelectorAll('.atr-mkt-card,.atr-mkt-warn [data-id]').forEach(el => el.addEventListener('click', () => openDetail(el.dataset.id)));
+        cont.querySelector('[data-act="mkt-add"]')?.addEventListener('click', () => {
+          const nome = prompt('Qual atração quer adicionar mídia?\\n\\nDisponíveis: '+list.map(a=>a.nome).join(', '));
+          if (!nome) return;
+          const found = list.find(a => a.nome.toLowerCase().includes(nome.toLowerCase()));
+          if (found) openEditor(found.id); else alert('Atração não encontrada.');
+        });
+        cont.querySelector('[data-act="mkt-james"]')?.addEventListener('click', () => { try { window.__james?.open?.(); } catch(e){} });
       }
 
       function renderFornecedores(cont) {
@@ -16714,7 +16796,7 @@
           <div class="atr-block">
             <div class="atr-block-head"><h3>🏢 Fornecedores · agrupados</h3><span class="atr-block-sub">${entries.length} parceiros · ${list.length} atrações</span></div>
             <table class="atr-table">
-              <thead><tr><th>Fornecedor</th><th>Atrações atendidas</th><th>Contato</th><th>Próx. validade</th><th>Custo total (R$)</th></tr></thead>
+              <thead><tr><th>Fornecedor</th><th>Atrações</th><th>Contato</th><th>WhatsApp</th><th>E-mail</th><th>Parceria</th><th>Validade</th><th>Custo total</th><th>Responsável</th></tr></thead>
               <tbody>
                 ${entries.map(([forn, atrs])=>{
                   const isSem = forn === '__sem';
@@ -16723,13 +16805,21 @@
                   const proxVal = validades[0] || '';
                   const venc = proxVal ? (new Date(proxVal) < today) : false;
                   const contatos = [...new Set(atrs.map(a=>(a.contatoFornecedor||'').trim()).filter(Boolean))];
+                  const whats = [...new Set(atrs.map(a=>(a.whatsappFornecedor||'').trim()).filter(Boolean))];
+                  const emails = [...new Set(atrs.map(a=>(a.emailFornecedor||'').trim()).filter(Boolean))];
+                  const parcerias = [...new Set(atrs.map(a=>(a.statusParceria||'').trim()).filter(Boolean))];
+                  const responsaveis = [...new Set(atrs.map(a=>(a.responsavel||'').trim()).filter(Boolean))];
                   return `
                     <tr>
                       <td><strong>${isSem?'<em style="color:#ff8c8c">— sem fornecedor —</em>':escapeHtml(forn)}</strong></td>
                       <td>${atrs.map(a=>`<span class="atr-chip mini" data-id="${escapeHtml(a.id)}" style="cursor:pointer">${escapeHtml(a.nome)}</span>`).join(' ')}</td>
                       <td>${contatos.join(' · ') || '—'}</td>
+                      <td>${whats.join(' · ') || '—'}</td>
+                      <td style="font-size:10px;">${emails.join(' · ') || '—'}</td>
+                      <td>${parcerias.length ? parcerias.map(p=>`<span class="atr-chip mini">${escapeHtml(p)}</span>`).join(' ') : '—'}</td>
                       <td class="${venc?'neg':''}">${proxVal||'—'}${venc?' ⚠️':''}</td>
                       <td>${fmtBRL(custos)}</td>
+                      <td>${responsaveis.join(', ') || '—'}</td>
                     </tr>
                   `;
                 }).join('')}
@@ -16758,6 +16848,10 @@
           }
           if ((a.status||'') === 'problema')                                     alerts.push({ icon:'🚨', sev:'high', msg:'Marcada como problema operacional', atr:a });
           if (Array.isArray(a.pacotes) && a.pacotes.length === 0 && (a.status||'ativa') === 'ativa') alerts.push({ icon:'📦', sev:'low', msg:'Ativa mas sem pacote vinculado', atr:a });
+          if ((a.statusParceria||'') === 'pendente' || (a.statusParceria||'') === 'em-negociacao') alerts.push({ icon:'🤝', sev:'medium', msg:`Parceria ${a.statusParceria} — confirmar com fornecedor`, atr:a });
+          if (Number(a.precoVenda) > 300 && !(a.fotoUrl||'').trim() && !(a.videoUrl||'').trim()) alerts.push({ icon:'📸', sev:'medium', msg:'Alto valor de venda mas sem conteúdo visual', atr:a });
+          if (a.politicaCancelamento && !a.politicaCancelamento.trim()) alerts.push({ icon:'📋', sev:'low', msg:'Sem política de cancelamento definida', atr:a });
+          if ((a.restricoes||'').trim() && Number(a.precoVenda) > 0 && (a.pacotes||[]).length > 0) alerts.push({ icon:'⚠️', sev:'low', msg:'Tem restrições — validar compatibilidade com pacotes', atr:a });
         });
         if (alerts.length === 0) {
           cont.innerHTML = `<div class="atr-empty" style="padding:50px"><div class="atr-empty-ico">✅</div><h3>Nenhum alerta crítico</h3><p>Todas as atrações estão com preço, fornecedor, mídia e validade em ordem. Bom trabalho 🎯</p></div>`;
@@ -16848,11 +16942,13 @@
                 <div class="atr-form-grid">
                   <label class="full">Nome da atração*<input id="f_nome" type="text" value="${escapeHtml(a.nome||'')}" placeholder="Ex: Jet Ski"></label>
                   <label>Categoria<select id="f_categoria">${cats.map(o=>`<option value="${o}" ${(a.categoria||'')===o?'selected':''}>${o||'—'}</option>`).join('')}</select></label>
+                  <label>Subcategoria<input id="f_subcategoria" type="text" value="${escapeHtml(a.subcategoria||'')}" placeholder="Ex: Jet, Parasail, Skydive"></label>
                   <label>Cidade<select id="f_cidade">${cids.map(o=>`<option value="${o}" ${(a.cidade||'')===o?'selected':''}>${o||'—'}</option>`).join('')}</select></label>
                   <label class="full">Localização / bairro<input id="f_localizacao" type="text" value="${escapeHtml(a.localizacao||'')}" placeholder="Ex: Marina, Downtown, Yas Island"></label>
                   <label class="full">Link Google Maps<input id="f_maps" type="url" value="${escapeHtml(a.mapsUrl||'')}" placeholder="https://maps.google.com/..."></label>
                   <label class="full">Descrição curta (uma linha)<input id="f_descCurta" type="text" value="${escapeHtml(a.descricaoCurta||'')}"></label>
                   <label class="full">Descrição completa<textarea id="f_descCompleta" rows="3">${escapeHtml(a.descricaoCompleta||'')}</textarea></label>
+                  <label class="full">Tags (separe por vírgula)<input id="f_tags" type="text" value="${escapeHtml((a.tags||[]).join(', '))}" placeholder="radical, água, foto bonita, família"></label>
                 </div>
               </div>
               <div class="atr-form-section">
@@ -16901,25 +16997,44 @@
                       <input id="f_precoVenda" type="number" step="0.01" placeholder="0" value="${a.precoVenda || ''}"><span>R$</span>
                     </div>
                   </label>
+                  <label class="full">Preço avulso (sem pacote) <small style="color:rgba(255,255,255,.5);text-transform:none;letter-spacing:0;">(quando vendida separada de um pacote)</small>
+                    <div class="atr-price-pair">
+                      <input id="f_precoAvulsoAed" type="number" step="0.01" placeholder="0" value="${a.precoAvulsoAed || ''}"><span>AED</span>
+                      <button type="button" class="atr-price-conv" data-conv="precoAvulso" title="Converter usando a taxa">↔</button>
+                      <input id="f_precoAvulso" type="number" step="0.01" placeholder="0" value="${a.precoAvulso || ''}"><span>R$</span>
+                    </div>
+                  </label>
                 </div>
               </div>
               <div class="atr-form-section">
                 <h4>🏢 Parceria</h4>
                 <div class="atr-form-grid">
                   <label>Fornecedor<input id="f_fornecedor" type="text" value="${escapeHtml(a.fornecedor||'')}"></label>
-                  <label>Contato / WhatsApp<input id="f_contato" type="text" value="${escapeHtml(a.contatoFornecedor||'')}"></label>
+                  <label>Contato<input id="f_contato" type="text" value="${escapeHtml(a.contatoFornecedor||'')}"></label>
+                  <label>WhatsApp<input id="f_whatsapp" type="text" value="${escapeHtml(a.whatsappFornecedor||'')}" placeholder="+971..."></label>
                   <label>E-mail<input id="f_email" type="email" value="${escapeHtml(a.emailFornecedor||'')}"></label>
                   <label>Validade do preço<input id="f_validade" type="date" value="${escapeHtml(a.validadePreco||'')}"></label>
+                  <label>Status da parceria<select id="f_statusParceria">
+                    ${['','confirmada','em-negociacao','pendente','encerrada'].map(o=>`<option value="${o}" ${(a.statusParceria||'')===o?'selected':''}>${o||'—'}</option>`).join('')}
+                  </select></label>
+                  <label>Forma de pagamento<input id="f_formaPagamento" type="text" value="${escapeHtml(a.formaPagamento||'')}" placeholder="Pix, cartão, transferência"></label>
+                  <label class="full">Política de cancelamento<input id="f_politicaCancelamento" type="text" value="${escapeHtml(a.politicaCancelamento||'')}" placeholder="48h antes sem custo, etc"></label>
+                  <label>Responsável interno<input id="f_responsavel" type="text" value="${escapeHtml(a.responsavel||'')}" placeholder="Nome do responsável Fly"></label>
                 </div>
               </div>
               <div class="atr-form-section">
                 <h4>⚙️ Operação</h4>
                 <div class="atr-form-grid">
                   <label>Horário<input id="f_horario" type="text" value="${escapeHtml(a.horario||'')}" placeholder="08h-22h"></label>
+                  <label>Dias disponíveis<input id="f_diasDisponiveis" type="text" value="${escapeHtml(a.diasDisponiveis||'')}" placeholder="Seg a Sáb"></label>
                   <label>Duração<input id="f_duracao" type="text" value="${escapeHtml(a.duracao||'')}" placeholder="2h"></label>
                   <label>Capacidade<input id="f_capacidade" type="number" step="1" value="${a.capacidade||0}"></label>
                   <label>Idade mínima<input id="f_idadeMin" type="number" step="1" value="${a.idadeMin||0}"></label>
+                  <label>Ordem no roteiro<input id="f_ordemRoteiro" type="number" step="1" value="${a.ordemRoteiro||0}" placeholder="0"></label>
+                  <label>Dia sugerido da viagem<input id="f_diaSugerido" type="text" value="${escapeHtml(a.diaSugerido||'')}" placeholder="Dia 2, Manhã"></label>
                   <label class="full">O que está incluso<input id="f_incluso" type="text" value="${escapeHtml(a.incluso||'')}"></label>
+                  <label class="full">O que NÃO está incluso<input id="f_naoIncluso" type="text" value="${escapeHtml(a.naoIncluso||'')}" placeholder="Transporte, refeição, fotos"></label>
+                  <label class="full">Restrições<input id="f_restricoes" type="text" value="${escapeHtml(a.restricoes||'')}" placeholder="Gestantes, crianças menores de 5, etc"></label>
                   <label class="full">Observações operacionais<textarea id="f_obs" rows="2">${escapeHtml(a.observacoesOp||'')}</textarea></label>
                 </div>
               </div>
@@ -17018,7 +17133,7 @@
           });
         });
         // Auto-converte na hora de digitar no AED se o R$ estiver vazio (UX simples)
-        ['custoB2B','precoMercado','precoVenda'].forEach(k => {
+        ['custoB2B','precoMercado','precoVenda','precoAvulso'].forEach(k => {
           const aedInp = ov.querySelector('#f_' + k + 'Aed');
           const brlInp = ov.querySelector('#f_' + k);
           if (!aedInp || !brlInp) return;
@@ -17035,15 +17150,19 @@
           if (!nome) { alert('Nome é obrigatório.'); return; }
           const pacotesStr = (get('f_pacotes')||'').trim();
           const pacotes = pacotesStr ? pacotesStr.split(',').map(s => s.trim()).filter(Boolean) : [];
+          const tagsStr = (get('f_tags')||'').trim();
+          const tags = tagsStr ? tagsStr.split(',').map(s => s.trim()).filter(Boolean) : [];
           const payload = {
             id: a.id || newId(),
             nome,
             categoria: get('f_categoria') || '',
+            subcategoria: (get('f_subcategoria')||'').trim(),
             cidade: get('f_cidade') || '',
             localizacao: (get('f_localizacao')||'').trim(),
             mapsUrl: (get('f_maps')||'').trim(),
             descricaoCurta: (get('f_descCurta')||'').trim(),
             descricaoCompleta: (get('f_descCompleta')||'').trim(),
+            tags,
             fotoUrl: (get('f_fotoUrl')||'').trim(),
             videoUrl: (get('f_videoUrl')||'').trim(),
             taxaCambio: Number(get('f_taxa')) || 0,
@@ -17053,16 +17172,28 @@
             precoMercado: Number(get('f_precoMercado')) || 0,
             precoVendaAed: Number(get('f_precoVendaAed')) || 0,
             precoVenda: Number(get('f_precoVenda')) || 0,
+            precoAvulsoAed: Number(get('f_precoAvulsoAed')) || 0,
+            precoAvulso: Number(get('f_precoAvulso')) || 0,
             moedaOriginal: 'AED',
             fornecedor: (get('f_fornecedor')||'').trim(),
             contatoFornecedor: (get('f_contato')||'').trim(),
+            whatsappFornecedor: (get('f_whatsapp')||'').trim(),
             emailFornecedor: (get('f_email')||'').trim(),
             validadePreco: get('f_validade') || '',
+            statusParceria: get('f_statusParceria') || '',
+            formaPagamento: (get('f_formaPagamento')||'').trim(),
+            politicaCancelamento: (get('f_politicaCancelamento')||'').trim(),
+            responsavel: (get('f_responsavel')||'').trim(),
             horario: (get('f_horario')||'').trim(),
+            diasDisponiveis: (get('f_diasDisponiveis')||'').trim(),
             duracao: (get('f_duracao')||'').trim(),
             capacidade: Number(get('f_capacidade'))||0,
             idadeMin: Number(get('f_idadeMin'))||0,
+            ordemRoteiro: Number(get('f_ordemRoteiro'))||0,
+            diaSugerido: (get('f_diaSugerido')||'').trim(),
             incluso: (get('f_incluso')||'').trim(),
+            naoIncluso: (get('f_naoIncluso')||'').trim(),
+            restricoes: (get('f_restricoes')||'').trim(),
             observacoesOp: (get('f_obs')||'').trim(),
             pacotes,
             status: get('f_status') || 'ativa',
@@ -17098,30 +17229,42 @@
               </div>
             </div>
             <div class="atr-detail-body">
-              ${(a.videoUrl||'').trim() ? `<div class="atr-detail-video">🎬 ${escapeHtml(a.videoUrl)}</div>` : ''}
+              ${(a.videoUrl||'').trim() ? `<div class="atr-detail-video"><iframe src="${escapeHtml(a.videoUrl.replace('watch?v=','embed/').replace('youtu.be/','youtube.com/embed/'))}" style="width:100%;aspect-ratio:16/9;border:0;border-radius:10px;" allowfullscreen></iframe></div>` : ''}
               <div class="atr-detail-kpis">
                 <div><span class="lbl">Venda Fly</span><strong>${fmtBRL(a.precoVenda)}</strong>${a.precoVendaAed?`<em>${a.precoVendaAed} AED</em>`:''}</div>
                 <div><span class="lbl">Custo B2B</span><strong>${fmtBRL(a.custoB2B)}</strong>${a.custoB2BAed?`<em>${a.custoB2BAed} AED</em>`:''}</div>
                 <div><span class="lbl">Mercado B2C</span><strong>${fmtBRL(a.precoMercado)}</strong>${a.precoMercadoAed?`<em>${a.precoMercadoAed} AED</em>`:''}</div>
+                ${a.precoAvulso?`<div><span class="lbl">Avulso</span><strong>${fmtBRL(a.precoAvulso)}</strong>${a.precoAvulsoAed?`<em>${a.precoAvulsoAed} AED</em>`:''}</div>`:''}
                 <div><span class="lbl">Margem R$</span><strong>${fmtBRL(m.abs)}</strong></div>
                 <div><span class="lbl">Margem %</span><strong>${m.pct.toFixed(1)}%</strong></div>
               </div>
               ${a.descricaoCurta ? `<p class="atr-detail-short">${escapeHtml(a.descricaoCurta)}</p>` : ''}
               ${a.descricaoCompleta ? `<p class="atr-detail-long">${escapeHtml(a.descricaoCompleta)}</p>` : ''}
+              ${(a.tags||[]).length ? `<div style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:4px;">${a.tags.map(t=>`<span class="atr-chip">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
               <div class="atr-detail-grid">
                 <div class="atr-detail-block"><h4>⚙️ Operação</h4><dl>
                   ${a.horario?`<dt>Horário</dt><dd>${escapeHtml(a.horario)}</dd>`:''}
+                  ${a.diasDisponiveis?`<dt>Dias</dt><dd>${escapeHtml(a.diasDisponiveis)}</dd>`:''}
                   ${a.duracao?`<dt>Duração</dt><dd>${escapeHtml(a.duracao)}</dd>`:''}
                   ${a.capacidade?`<dt>Capacidade</dt><dd>${a.capacidade}/horário</dd>`:''}
                   ${a.idadeMin?`<dt>Idade mín</dt><dd>${a.idadeMin}</dd>`:''}
+                  ${a.ordemRoteiro?`<dt>Ordem no roteiro</dt><dd>${a.ordemRoteiro}</dd>`:''}
+                  ${a.diaSugerido?`<dt>Dia sugerido</dt><dd>${escapeHtml(a.diaSugerido)}</dd>`:''}
                   ${a.incluso?`<dt>Incluso</dt><dd>${escapeHtml(a.incluso)}</dd>`:''}
+                  ${a.naoIncluso?`<dt>Não incluso</dt><dd>${escapeHtml(a.naoIncluso)}</dd>`:''}
+                  ${a.restricoes?`<dt>Restrições</dt><dd>${escapeHtml(a.restricoes)}</dd>`:''}
                   ${a.observacoesOp?`<dt>Obs</dt><dd>${escapeHtml(a.observacoesOp)}</dd>`:''}
                 </dl></div>
                 <div class="atr-detail-block"><h4>🏢 Parceria</h4><dl>
                   ${a.fornecedor?`<dt>Fornecedor</dt><dd>${escapeHtml(a.fornecedor)}</dd>`:''}
                   ${a.contatoFornecedor?`<dt>Contato</dt><dd>${escapeHtml(a.contatoFornecedor)}</dd>`:''}
+                  ${a.whatsappFornecedor?`<dt>WhatsApp</dt><dd>${escapeHtml(a.whatsappFornecedor)}</dd>`:''}
                   ${a.emailFornecedor?`<dt>E-mail</dt><dd>${escapeHtml(a.emailFornecedor)}</dd>`:''}
                   ${a.validadePreco?`<dt>Preço válido até</dt><dd>${escapeHtml(a.validadePreco)}</dd>`:''}
+                  ${a.statusParceria?`<dt>Parceria</dt><dd>${escapeHtml(a.statusParceria)}</dd>`:''}
+                  ${a.formaPagamento?`<dt>Pagamento</dt><dd>${escapeHtml(a.formaPagamento)}</dd>`:''}
+                  ${a.politicaCancelamento?`<dt>Cancelamento</dt><dd>${escapeHtml(a.politicaCancelamento)}</dd>`:''}
+                  ${a.responsavel?`<dt>Responsável</dt><dd>${escapeHtml(a.responsavel)}</dd>`:''}
                   ${a.moedaOriginal?`<dt>Moeda</dt><dd>${escapeHtml(a.moedaOriginal)}</dd>`:''}
                 </dl></div>
                 <div class="atr-detail-block"><h4>📦 Pacotes</h4>
@@ -17130,6 +17273,13 @@
                   </div>
                 </div>
                 ${a.mapsUrl ? `<div class="atr-detail-block"><h4>📍 Mapa</h4><a class="apple-btn ghost small" href="${escapeHtml(a.mapsUrl)}" target="_blank" rel="noopener">Abrir no Google Maps ↗</a></div>` : ''}
+              </div>
+              <div class="atr-detail-block" style="margin-top:14px;">
+                <h4>📝 Histórico</h4>
+                <dl>
+                  <dt>Criado em</dt><dd>${a.criadoEm ? new Date(a.criadoEm).toLocaleString('pt-BR') : '—'}</dd>
+                  <dt>Atualizado em</dt><dd>${a.atualizadoEm ? new Date(a.atualizadoEm).toLocaleString('pt-BR') : '—'}</dd>
+                </dl>
               </div>
             </div>
             <div class="atr-modal-actions">
