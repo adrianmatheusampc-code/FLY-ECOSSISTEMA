@@ -67,6 +67,12 @@
       confidence: 0.96, requiresConfirmation: false,
     },
     {
+      // "registra venda de/da [atração]" / "vendi a atração [X]" / "vendeu [atração]"
+      re: /\b(?:registr[ae]|lan[cç][ae]|anota|vend[ei]|vendeu|venda\s+d[aoe])\s+(?:uma?\s+)?(?:venda\s+)?(?:d[aoe]\s+|d[aoe]s?\s+)?(?:atra[cç][ãa]o\s+)?/i,
+      type: 'atracao', subtype: 'atracao_sell', category: 'atracoes',
+      confidence: 0.95, requiresConfirmation: false,
+    },
+    {
       // "vincula/coloca [atração] no pacote [X]" / "coloca jet ski no dubai explorer"
       re: /\b(?:vincula|coloca|inclui|p[ôo]e|adicion[ae])\s+(?:a?\s+)?(?:atra[cç][ãa]o\s+)?(.+?)\s+(?:no|na|ao|em)\s+(?:pacote\s+)?/i,
       type: 'atracao', subtype: 'atracao_edit', category: 'atracoes',

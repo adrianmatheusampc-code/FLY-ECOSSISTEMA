@@ -16325,24 +16325,69 @@
         .atr-photo-controls .apple-btn.small{padding:6px 12px;font-size:11px;}
         .atr-photo-hint{font-size:10px;color:rgba(255,255,255,.5);text-transform:none;letter-spacing:0;}
         .atr-photo-status{font-size:11px;min-height:14px;font-weight:600;letter-spacing:0;text-transform:none;}
+        /* Sales badge + row */
+        .atr-badge-vendas{position:absolute;bottom:8px;left:8px;background:rgba(111,227,168,.9);color:#000;padding:3px 8px;font-size:10px;border-radius:5px;font-weight:700;backdrop-filter:blur(4px);}
+        .atr-card-sales-row{display:flex;justify-content:space-between;font-size:10px;color:rgba(255,255,255,.65);padding:4px 0;letter-spacing:.3px;}
+        .apple-btn.small.success{background:rgba(111,227,168,.14);color:#6dffb0;border-color:rgba(111,227,168,.35);flex:0 0 auto;}
+        .apple-btn.small.success:hover{background:rgba(111,227,168,.25);}
+        .apple-btn.success{background:rgba(111,227,168,.14);color:#6dffb0;border-color:rgba(111,227,168,.35);}
+        .apple-btn.success:hover{background:rgba(111,227,168,.25);}
         /* format card theme */
         .format-card.atracoes{background:linear-gradient(135deg,rgba(245,182,66,.10),rgba(70,200,120,.06));border-color:rgba(245,182,66,.30);}
         .format-opt.active .format-card.atracoes,
         .format-opt input:checked ~ .format-card.atracoes,
         .format-opt:has(input:checked) .format-card.atracoes{border-color:rgba(245,182,66,.65);background:linear-gradient(135deg,rgba(245,182,66,.18),rgba(70,200,120,.10));}
+        /* Floating James button (mobile) */
+        .atr-james-float{display:none;position:fixed;bottom:24px;right:24px;z-index:999;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--atr-gold),var(--atr-gold-bright));color:#1a1000;font-size:24px;border:none;box-shadow:0 4px 18px rgba(198,168,90,.45);cursor:pointer;transition:transform .15s;}
+        .atr-james-float:hover{transform:scale(1.1);}
+        /* ── Mobile Responsive ── */
         @media (max-width: 720px){
-          .atr-hero{min-height:200px;}
-          .atr-hero-content{padding:22px 20px 18px;}
-          .atr-hero-text h1{font-size:30px;letter-spacing:2.5px;}
-          .atr-eyebrow{font-size:9px;letter-spacing:3px;}
-          .atr-summary{grid-template-columns:repeat(2,1fr);}
+          .atr-hero{min-height:auto;border-radius:16px;}
+          .atr-hero-content{padding:20px 16px 16px;flex-direction:column;align-items:flex-start;}
+          .atr-hero-text h1{font-size:26px;letter-spacing:2px;}
+          .atr-hero-text p{font-size:12px;max-width:100%;}
+          .atr-eyebrow{font-size:8px;letter-spacing:2.5px;}
+          .atr-hero-actions{width:100%;flex-direction:column;gap:6px;}
+          .atr-hero-actions .apple-btn{width:100%;justify-content:center;text-align:center;padding:10px;}
+          .atr-summary{grid-template-columns:repeat(2,1fr);gap:8px;}
+          .atr-stat{padding:12px 14px;}
+          .atr-stat .val{font-size:20px;}
+          .atr-tabs{gap:2px;padding:4px;border-radius:12px;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;}
+          .atr-tab{padding:8px 10px;font-size:10px;letter-spacing:1px;white-space:nowrap;flex-shrink:0;}
+          .atr-filters{flex-direction:column;gap:6px;}
+          .atr-filters .atr-search{min-width:unset;width:100%;}
+          .atr-filters select{width:100%;}
           .atr-grid{grid-template-columns:1fr;}
+          .atr-card-prices{grid-template-columns:1fr 1fr;gap:8px;}
+          .atr-card-actions{flex-wrap:wrap;}
+          .atr-card-actions .apple-btn.small{font-size:10px;padding:6px 8px;}
           .atr-form-grid{grid-template-columns:1fr;}
-          .atr-detail-kpis{grid-template-columns:repeat(2,1fr);}
+          .atr-modal{width:100%;max-height:95vh;border-radius:10px;margin:8px;}
+          .atr-modal-body{padding:14px 14px;}
+          .atr-detail-kpis{grid-template-columns:repeat(2,1fr);gap:8px;}
           .atr-detail-grid{grid-template-columns:1fr;}
-          .atr-block{padding:14px 16px;}
-          .atr-table{font-size:11px;}
-          .atr-table th,.atr-table td{padding:8px 8px;}
+          .atr-detail-hero{aspect-ratio:16/9;}
+          .atr-detail-hero-grad h2{font-size:20px;}
+          .atr-block{padding:14px 14px;border-radius:12px;}
+          .atr-table{font-size:10px;display:block;overflow-x:auto;}
+          .atr-table th,.atr-table td{padding:7px 6px;white-space:nowrap;}
+          .atr-rankings{grid-template-columns:1fr;}
+          .atr-pacote-list{grid-template-columns:1fr;}
+          .atr-mkt-grid{grid-template-columns:repeat(2,1fr);}
+          .atr-mkt-stats{grid-template-columns:repeat(2,1fr);}
+          .atr-photo-widget{grid-template-columns:80px 1fr;gap:8px;}
+          .atr-photo-preview{width:80px;height:80px;}
+          .atr-price-pair{flex-direction:row;flex-wrap:wrap;}
+          .atr-james-float{display:flex;align-items:center;justify-content:center;}
+        }
+        @media (max-width: 400px){
+          .atr-summary{grid-template-columns:1fr 1fr;gap:6px;}
+          .atr-stat{padding:10px 10px;}
+          .atr-stat .val{font-size:18px;}
+          .atr-stat .lbl{font-size:8px;letter-spacing:1.5px;}
+          .atr-hero-text h1{font-size:22px;}
+          .atr-card-prices{grid-template-columns:1fr 1fr;}
+          .atr-mkt-grid{grid-template-columns:1fr;}
         }
       `;
       document.head.appendChild(s);
@@ -16371,6 +16416,19 @@
       const fmtBRL = (v) => 'R$ ' + (Number(v) || 0).toLocaleString('pt-BR', { maximumFractionDigits: 0 });
       const margin = (pv, cb) => { const p = Number(pv)||0, c = Number(cb)||0; return { abs: p - c, pct: p > 0 ? ((p - c) / p * 100) : 0 }; };
 
+      /* ── Sales helpers ── */
+      function getVendas(a) { return Array.isArray(a.vendas) ? a.vendas : (a.vendas = []); }
+      function getVendasMes(a) {
+        const now = new Date(); const y = now.getFullYear(); const m = now.getMonth();
+        return getVendas(a).filter(v => { const d = new Date(v.data); return d.getFullYear() === y && d.getMonth() === m; });
+      }
+      function allVendasMes() {
+        const now = new Date(); const y = now.getFullYear(); const m = now.getMonth();
+        const out = [];
+        getList().forEach(a => getVendas(a).forEach(v => { const d = new Date(v.data); if (d.getFullYear()===y && d.getMonth()===m) out.push({...v, atrNome: a.nome, atrId: a.id, custoB2B: Number(a.custoB2B)||0}); }));
+        return out;
+      }
+
       function computeSummary() {
         const list = getList();
         const ativas = list.filter(a => (a.status || 'ativa') === 'ativa').length;
@@ -16387,9 +16445,16 @@
         const ranked = [...list].sort((a,b)=> margin(b.precoVenda,b.custoB2B).abs - margin(a.precoVenda,a.custoB2B).abs);
         const rankedPct = [...list].sort((a,b)=> margin(b.precoVenda,b.custoB2B).pct - margin(a.precoVenda,a.custoB2B).pct);
         const topLucro = ranked[0]; const topMargem = rankedPct[0];
+        /* Sales KPIs */
+        const vm = allVendasMes();
+        const vendasMes = vm.length;
+        const receitaMes = vm.reduce((s,v)=>s+(Number(v.valor)||0),0);
+        const custoMes = vm.reduce((s,v)=>s+(Number(v.custoB2B)||0),0);
+        const lucroMes = receitaMes - custoMes;
         return { total: list.length, ativas, emPacotes, conteudos, pendentes,
           topLucro: topLucro?.nome || '—', topMargem: topMargem?.nome || '—',
-          topMargemPct: topMargem ? margin(topMargem.precoVenda, topMargem.custoB2B).pct : 0 };
+          topMargemPct: topMargem ? margin(topMargem.precoVenda, topMargem.custoB2B).pct : 0,
+          vendasMes, receitaMes, lucroMes };
       }
 
       function renderCard(a) {
@@ -16399,12 +16464,16 @@
         const pacs = Array.isArray(a.pacotes) ? a.pacotes : [];
         const status = a.status || 'ativa';
         const mClass = m.abs < 0 ? 'neg' : (m.pct < 30 ? 'warn' : 'pos');
+        const vMes = getVendasMes(a);
+        const vTotal = getVendas(a).length;
+        const lucroTotal = getVendas(a).reduce((s,v)=>s+(Number(v.valor)||0),0) - (getVendas(a).length * (Number(a.custoB2B)||0));
         return `
           <div class="atr-card" data-id="${escapeHtml(a.id)}">
             <div class="atr-card-media">
               ${mediaSrc ? `<img src="${escapeHtml(mediaSrc)}" alt="" loading="lazy">` : `<div class="atr-card-media-empty">${hasVideo ? '🎬' : '🎯'}</div>`}
               ${hasVideo ? '<span class="atr-badge-video">▶ vídeo</span>' : ''}
               <span class="atr-card-status status-${escapeHtml(status)}">${escapeHtml(status)}</span>
+              ${vMes.length ? `<span class="atr-badge-vendas">${vMes.length} venda${vMes.length>1?'s':''}/mês</span>` : ''}
             </div>
             <div class="atr-card-body">
               <div class="atr-card-title">${escapeHtml(a.nome || 'Sem nome')}</div>
@@ -16419,8 +16488,10 @@
                 <div><span class="lbl">Mercado</span><strong>${fmtBRL(a.precoMercado)}</strong></div>
                 <div class="${mClass}"><span class="lbl">Margem</span><strong>${fmtBRL(m.abs)}</strong><em>${m.pct.toFixed(0)}%</em></div>
               </div>
+              ${vTotal ? `<div class="atr-card-sales-row"><span>📊 ${vTotal} venda${vTotal>1?'s':''} total</span><span>${lucroTotal>=0?'✅':'⚠️'} Lucro ${fmtBRL(lucroTotal)}</span></div>` : ''}
               ${pacs.length ? `<div class="atr-card-pacs">${pacs.slice(0,4).map(p=>`<span class="atr-chip mini">${escapeHtml(p)}</span>`).join('')}${pacs.length>4?`<span class="atr-chip mini muted">+${pacs.length-4}</span>`:''}</div>` : ''}
               <div class="atr-card-actions">
+                <button class="apple-btn small success" data-act="sell">💰 Venda</button>
                 <button class="apple-btn small" data-act="detail">👁 Detalhes</button>
                 <button class="apple-btn small" data-act="edit">✎ Editar</button>
                 <button class="apple-btn small danger" data-act="delete" title="Excluir">🗑</button>
@@ -16495,8 +16566,8 @@
           <div class="atr-summary">
             <div class="atr-stat"><div class="lbl">Ativas</div><div class="val">${s.ativas}</div><div class="sub">${s.total} no total</div></div>
             <div class="atr-stat"><div class="lbl">Em Pacotes</div><div class="val">${s.emPacotes}</div><div class="sub">vinculadas</div></div>
-            <div class="atr-stat"><div class="lbl">Vendas do Mês</div><div class="val">—</div><div class="sub">em breve</div></div>
-            <div class="atr-stat"><div class="lbl">Lucro do Mês</div><div class="val">—</div><div class="sub">em breve</div></div>
+            <div class="atr-stat ${s.vendasMes?'ok':''}"><div class="lbl">Vendas do Mês</div><div class="val">${s.vendasMes}</div><div class="sub">${s.vendasMes?fmtBRL(s.receitaMes)+' receita':'nenhuma registrada'}</div></div>
+            <div class="atr-stat ${s.lucroMes>0?'ok':(s.lucroMes<0?'warn':'')}"><div class="lbl">Lucro do Mês</div><div class="val">${s.vendasMes?fmtBRL(s.lucroMes):'—'}</div><div class="sub">${s.vendasMes?'receita − custo':'registre vendas'}</div></div>
             <div class="atr-stat"><div class="lbl">Top Lucro/un</div><div class="val small">${escapeHtml(s.topLucro)}</div><div class="sub">por venda</div></div>
             <div class="atr-stat"><div class="lbl">Maior Margem</div><div class="val small">${escapeHtml(s.topMargem)}</div><div class="sub">${s.topMargemPct.toFixed(1)}%</div></div>
             <div class="atr-stat ${s.pendentes ? 'warn' : ''}"><div class="lbl">Pendências</div><div class="val">${s.pendentes}</div><div class="sub">críticas</div></div>
@@ -16506,8 +16577,10 @@
             ${TABS.map(t => `<button class="atr-tab ${_atrTab===t.id?'active':''}" data-tab="${t.id}">${t.label}${t.n?` <span class="atr-tab-n">${t.n}</span>`:''}</button>`).join('')}
           </div>
           <div class="atr-tab-content" id="atr-tab-content"></div>
+          <button class="atr-james-float" data-act="float-james" title="Falar com James">🤖</button>
         `;
         wrap.querySelector('[data-act="add"]').addEventListener('click', () => openEditor(null));
+        wrap.querySelector('[data-act="float-james"]')?.addEventListener('click', () => { try { window.__james?.open?.(); } catch(e){} });
         wrap.querySelector('[data-act="add-media"]')?.addEventListener('click', () => { _atrTab = 'marketing'; render(); });
         wrap.querySelector('[data-act="report"]')?.addEventListener('click', () => { _atrTab = 'vendas'; render(); });
         wrap.querySelector('[data-act="talk-james"]')?.addEventListener('click', () => { try { window.__james?.open?.(); } catch(e){} });
@@ -16590,6 +16663,7 @@
         });
         cont.querySelectorAll('.atr-card').forEach(card => {
           const id = card.getAttribute('data-id');
+          card.querySelector('[data-act="sell"]')?.addEventListener('click', (e) => { e.stopPropagation(); registrarVenda(id); });
           card.querySelector('[data-act="detail"]')?.addEventListener('click', (e) => { e.stopPropagation(); openDetail(id); });
           card.querySelector('[data-act="edit"]')?.addEventListener('click', (e) => { e.stopPropagation(); openEditor(id); });
           card.querySelector('[data-act="delete"]')?.addEventListener('click', (e) => {
@@ -16694,10 +16768,44 @@
         const totCusto = list.reduce((s,a)=>s+(Number(a.custoB2B)||0),0);
         const totVenda = list.reduce((s,a)=>s+(Number(a.precoVenda)||0),0);
         const totMarg  = totVenda - totCusto;
+        /* Real sales data */
+        const vm = allVendasMes();
+        const allV = []; list.forEach(a => getVendas(a).forEach(v => allV.push({...v, atrNome:a.nome, atrId:a.id, custoB2B:Number(a.custoB2B)||0})));
+        allV.sort((a,b) => new Date(b.data) - new Date(a.data));
+        /* Per-attraction sales ranking */
+        const byVendasCount = [...list].filter(a=>getVendas(a).length>0).sort((a,b)=>getVendas(b).length-getVendas(a).length);
+        const byLucroReal = [...list].filter(a=>getVendas(a).length>0).sort((a,b)=>{
+          const la = getVendas(a).reduce((s,v)=>s+(Number(v.valor)||0),0)-(getVendas(a).length*(Number(a.custoB2B)||0));
+          const lb = getVendas(b).reduce((s,v)=>s+(Number(v.valor)||0),0)-(getVendas(b).length*(Number(b.custoB2B)||0));
+          return lb - la;
+        });
+        const ticketMedio = vm.length > 0 ? vm.reduce((s,v)=>s+(Number(v.valor)||0),0)/vm.length : 0;
         cont.innerHTML = `
-          <div class="atr-callout">📊 Vendas reais ainda não são trackadas (Phase 4 do roadmap). Aqui mostro margem teórica por atração + ranking. Quando o tracking de vendas reais entrar, este painel acende com receita real, ticket médio, vendas/mês.</div>
+          ${vm.length ? `
+            <div class="atr-block" style="border-color:rgba(110,255,180,.25);">
+              <div class="atr-block-head"><h3>📊 Vendas do Mês</h3><span class="atr-block-sub">${vm.length} venda${vm.length>1?'s':''} registrada${vm.length>1?'s':''}</span></div>
+              <div class="atr-mkt-stats">
+                <div class="atr-stat ok"><div class="lbl">Vendas</div><div class="val">${vm.length}</div><div class="sub">este mês</div></div>
+                <div class="atr-stat ok"><div class="lbl">Receita</div><div class="val">${fmtBRL(vm.reduce((s,v)=>s+(Number(v.valor)||0),0))}</div><div class="sub">faturamento</div></div>
+                <div class="atr-stat ${vm.reduce((s,v)=>s+(Number(v.valor)||0)-v.custoB2B,0)>=0?'ok':'warn'}"><div class="lbl">Lucro</div><div class="val">${fmtBRL(vm.reduce((s,v)=>s+(Number(v.valor)||0)-v.custoB2B,0))}</div><div class="sub">receita − custo</div></div>
+                <div class="atr-stat"><div class="lbl">Ticket médio</div><div class="val">${fmtBRL(ticketMedio)}</div><div class="sub">por venda</div></div>
+              </div>
+            </div>
+          ` : `<div class="atr-callout">📊 Nenhuma venda registrada este mês. Use o botão "💰 Venda" nos cards ou o botão abaixo pra registrar.</div>`}
+          <div style="margin-bottom:16px;">
+            <button class="apple-btn small success" data-act="vendas-registrar">💰 Registrar Venda</button>
+          </div>
+          ${byVendasCount.length ? `
+            <div class="atr-block">
+              <div class="atr-block-head"><h3>🔥 Mais vendidas</h3><span class="atr-block-sub">ranking real por vendas registradas</span></div>
+              <div class="atr-rankings">
+                <div class="atr-rank-block"><h4>🏆 Mais vendidas</h4><ol>${byVendasCount.slice(0,7).map(a=>`<li><span>${escapeHtml(a.nome)}</span><strong>${getVendas(a).length}×</strong></li>`).join('')}</ol></div>
+                <div class="atr-rank-block"><h4>💵 Maior lucro real</h4><ol>${byLucroReal.slice(0,7).map(a=>{const l=getVendas(a).reduce((s,v)=>s+(Number(v.valor)||0),0)-(getVendas(a).length*(Number(a.custoB2B)||0));return `<li><span>${escapeHtml(a.nome)}</span><strong>${fmtBRL(l)}</strong></li>`;}).join('')}</ol></div>
+              </div>
+            </div>
+          ` : ''}
           <div class="atr-block">
-            <div class="atr-block-head"><h3>🏆 Rankings · Top 7 por critério</h3><span class="atr-block-sub">${list.length} atrações analisadas</span></div>
+            <div class="atr-block-head"><h3>🏆 Rankings · Top 7 margem teórica</h3><span class="atr-block-sub">${list.length} atrações analisadas</span></div>
             <div class="atr-rankings">
               <div class="atr-rank-block"><h4>🥇 Maior margem R$</h4><ol>${byMargemAbs.slice(0,7).map(a=>{const m=margin(a.precoVenda,a.custoB2B);return `<li><span>${escapeHtml(a.nome)}</span><strong>${fmtBRL(m.abs)}</strong></li>`;}).join('') || '<li><em style="color:rgba(255,255,255,.45)">— defina preços —</em></li>'}</ol></div>
               <div class="atr-rank-block"><h4>📈 Maior margem %</h4><ol>${byMargemPct.slice(0,7).map(a=>{const m=margin(a.precoVenda,a.custoB2B);return `<li><span>${escapeHtml(a.nome)}</span><strong>${m.pct.toFixed(0)}%</strong></li>`;}).join('') || '<li><em style="color:rgba(255,255,255,.45)">— defina preços —</em></li>'}</ol></div>
@@ -16705,15 +16813,37 @@
             </div>
           </div>
           <div class="atr-callout success" style="margin-top:18px;">
-            <strong>Totais (1 venda de cada atração):</strong>
+            <strong>Totais (1 venda teórica de cada):</strong>
             custo ${fmtBRL(totCusto)} · venda ${fmtBRL(totVenda)} · margem ${fmtBRL(totMarg)} (${totVenda>0?(totMarg/totVenda*100).toFixed(0):0}%)
           </div>
-          <div class="atr-block">
-            <div class="atr-block-head"><h3>📊 Portfólio completo · margem por atração</h3><span class="atr-block-sub">clique numa linha pra abrir o detalhe</span></div>
+          ${allV.length ? `
+            <div class="atr-block" style="margin-top:18px;">
+              <div class="atr-block-head"><h3>📋 Histórico de vendas</h3><span class="atr-block-sub">${allV.length} venda${allV.length>1?'s':''} registrada${allV.length>1?'s':''}</span></div>
+              <table class="atr-table">
+                <thead><tr><th>Data</th><th>Atração</th><th>Valor</th><th>Custo</th><th>Lucro</th><th>Pacote</th><th>Cliente</th><th>Obs</th><th></th></tr></thead>
+                <tbody>
+                  ${allV.slice(0,50).map(v=>{const lucro=(Number(v.valor)||0)-v.custoB2B; return `
+                    <tr data-id="${escapeHtml(v.atrId)}">
+                      <td>${escapeHtml(v.data)}</td>
+                      <td><strong>${escapeHtml(v.atrNome)}</strong></td>
+                      <td>${fmtBRL(v.valor)}</td>
+                      <td>${fmtBRL(v.custoB2B)}</td>
+                      <td class="${lucro>=0?'pos':'neg'}">${fmtBRL(lucro)}</td>
+                      <td>${escapeHtml(v.pacote||'avulsa')}</td>
+                      <td>${escapeHtml(v.cliente||'—')}</td>
+                      <td style="font-size:10px;">${escapeHtml(v.obs||'')}</td>
+                      <td><button class="apple-btn small danger" data-act="del-venda" data-vid="${escapeHtml(v.id)}" data-aid="${escapeHtml(v.atrId)}" title="Excluir venda">🗑</button></td>
+                    </tr>`;}).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : ''}
+          <div class="atr-block" style="margin-top:18px;">
+            <div class="atr-block-head"><h3>📊 Portfólio completo · margem por atração</h3><span class="atr-block-sub">clique pra detalhe</span></div>
             <table class="atr-table">
-              <thead><tr><th>Atração</th><th>Cat</th><th>Custo</th><th>Mercado</th><th>Venda Fly</th><th>Margem R$</th><th>%</th><th>Pacotes</th></tr></thead>
+              <thead><tr><th>Atração</th><th>Cat</th><th>Custo</th><th>Mercado</th><th>Venda Fly</th><th>Margem R$</th><th>%</th><th>Vendas</th><th>Pacotes</th></tr></thead>
               <tbody>
-                ${list.map(a=>{const m=margin(a.precoVenda,a.custoB2B); const mc=m.abs<0?'neg':(m.pct<25&&Number(a.precoVenda)>0?'warn':'pos'); return `
+                ${list.map(a=>{const m=margin(a.precoVenda,a.custoB2B); const mc=m.abs<0?'neg':(m.pct<25&&Number(a.precoVenda)>0?'warn':'pos'); const vn=getVendas(a).length; return `
                   <tr data-id="${escapeHtml(a.id)}">
                     <td><strong>${escapeHtml(a.nome)}</strong></td>
                     <td>${escapeHtml(a.categoria||'')}</td>
@@ -16722,12 +16852,27 @@
                     <td>${fmtBRL(a.precoVenda)}</td>
                     <td class="${mc}">${fmtBRL(m.abs)}</td>
                     <td class="${mc}">${m.pct.toFixed(0)}%</td>
+                    <td>${vn||'—'}</td>
                     <td>${(a.pacotes||[]).slice(0,3).map(p=>`<span class="atr-chip mini">${escapeHtml(p)}</span>`).join(' ')}</td>
                   </tr>`;}).join('')}
               </tbody>
             </table>
           </div>
         `;
+        /* Registrar venda button */
+        cont.querySelector('[data-act="vendas-registrar"]')?.addEventListener('click', () => {
+          const nome = prompt('Qual atração vendida?\\n\\n'+list.map(a=>a.nome).join(', '));
+          if (!nome) return;
+          const found = list.find(a => a.nome.toLowerCase().includes(nome.toLowerCase()));
+          if (found) registrarVenda(found.id); else alert('Atração não encontrada.');
+        });
+        /* Delete venda */
+        cont.querySelectorAll('[data-act="del-venda"]').forEach(btn => btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (!confirm('Excluir este registro de venda?')) return;
+          const atr = getById(btn.dataset.aid);
+          if (atr && Array.isArray(atr.vendas)) { atr.vendas = atr.vendas.filter(v => v.id !== btn.dataset.vid); persist(); render(); }
+        }));
         cont.querySelectorAll('tbody tr[data-id]').forEach(tr => { tr.style.cursor='pointer'; tr.addEventListener('click', () => openDetail(tr.dataset.id)); });
       }
 
@@ -16920,6 +17065,62 @@
           const id = b.dataset.id;
           if (id) openDetail(id);
         }));
+      }
+
+      /* ── Registrar Venda modal ── */
+      function registrarVenda(id) {
+        const a = getById(id); if (!a) return;
+        const ov = document.createElement('div');
+        ov.className = 'atr-modal-overlay';
+        const precoSugerido = Number(a.precoVenda) || 0;
+        ov.innerHTML = `
+          <div class="atr-modal" style="max-width:480px;">
+            <div class="atr-modal-head">
+              <h3>💰 Registrar Venda</h3>
+              <button class="atr-modal-close" type="button">✕</button>
+            </div>
+            <div class="atr-modal-body">
+              <div class="atr-callout" style="margin-bottom:14px;">
+                <strong>${escapeHtml(a.nome)}</strong> · custo ${fmtBRL(a.custoB2B)} · tabela ${fmtBRL(a.precoVenda)}
+              </div>
+              <div class="atr-form-grid">
+                <label>Valor cobrado (R$)*<input id="sv_valor" type="number" step="0.01" value="${precoSugerido}" placeholder="${precoSugerido}"></label>
+                <label>Data da venda<input id="sv_data" type="date" value="${new Date().toISOString().slice(0,10)}"></label>
+                <label>Pacote vinculado<select id="sv_pacote">
+                  <option value="">Avulsa</option>
+                  ${(a.pacotes||[]).map(p=>`<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('')}
+                </select></label>
+                <label>Cliente<input id="sv_cliente" type="text" placeholder="Nome do cliente (opcional)"></label>
+                <label class="full">Observação<input id="sv_obs" type="text" placeholder="Ex: vendido via Instagram"></label>
+              </div>
+            </div>
+            <div class="atr-modal-actions">
+              <button class="apple-btn ghost" data-act="cancel">Cancelar</button>
+              <button class="apple-btn" data-act="confirm-sell">✅ Confirmar Venda</button>
+            </div>
+          </div>`;
+        document.body.appendChild(ov);
+        const close = () => ov.remove();
+        ov.querySelector('.atr-modal-close').addEventListener('click', close);
+        ov.querySelector('[data-act="cancel"]').addEventListener('click', close);
+        ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+        ov.querySelector('[data-act="confirm-sell"]').addEventListener('click', () => {
+          const valor = Number(ov.querySelector('#sv_valor')?.value) || 0;
+          if (!valor) { alert('Informe o valor da venda.'); return; }
+          const venda = {
+            id: 'vnd-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,5),
+            valor,
+            data: ov.querySelector('#sv_data')?.value || new Date().toISOString().slice(0,10),
+            pacote: ov.querySelector('#sv_pacote')?.value || '',
+            cliente: (ov.querySelector('#sv_cliente')?.value||'').trim(),
+            obs: (ov.querySelector('#sv_obs')?.value||'').trim(),
+            registradoEm: Date.now()
+          };
+          if (!Array.isArray(a.vendas)) a.vendas = [];
+          a.vendas.push(venda);
+          a.atualizadoEm = Date.now();
+          persist(); close(); render();
+        });
       }
 
       function openEditor(id) {
@@ -17275,6 +17476,15 @@
                 ${a.mapsUrl ? `<div class="atr-detail-block"><h4>📍 Mapa</h4><a class="apple-btn ghost small" href="${escapeHtml(a.mapsUrl)}" target="_blank" rel="noopener">Abrir no Google Maps ↗</a></div>` : ''}
               </div>
               <div class="atr-detail-block" style="margin-top:14px;">
+                <h4>💰 Vendas (${getVendas(a).length})</h4>
+                ${getVendas(a).length ? `
+                  <table class="atr-table" style="font-size:11px;">
+                    <thead><tr><th>Data</th><th>Valor</th><th>Lucro</th><th>Pacote</th><th>Cliente</th></tr></thead>
+                    <tbody>${getVendas(a).sort((x,y)=>new Date(y.data)-new Date(x.data)).slice(0,20).map(v=>{const l=(Number(v.valor)||0)-(Number(a.custoB2B)||0);return `<tr><td>${escapeHtml(v.data)}</td><td>${fmtBRL(v.valor)}</td><td class="${l>=0?'pos':'neg'}">${fmtBRL(l)}</td><td>${escapeHtml(v.pacote||'avulsa')}</td><td>${escapeHtml(v.cliente||'—')}</td></tr>`;}).join('')}</tbody>
+                  </table>
+                ` : '<p style="color:rgba(255,255,255,.45);font-size:12px;">Nenhuma venda registrada.</p>'}
+              </div>
+              <div class="atr-detail-block" style="margin-top:14px;">
                 <h4>📝 Histórico</h4>
                 <dl>
                   <dt>Criado em</dt><dd>${a.criadoEm ? new Date(a.criadoEm).toLocaleString('pt-BR') : '—'}</dd>
@@ -17284,6 +17494,7 @@
             </div>
             <div class="atr-modal-actions">
               <button class="apple-btn ghost" data-act="close-detail">Fechar</button>
+              <button class="apple-btn success" data-act="sell-from-detail">💰 Registrar Venda</button>
               <button class="apple-btn" data-act="edit-from-detail">✎ Editar</button>
             </div>
           </div>`;
@@ -17291,6 +17502,7 @@
         const close = () => ov.remove();
         ov.querySelector('.atr-modal-close').addEventListener('click', close);
         ov.querySelector('[data-act="close-detail"]').addEventListener('click', close);
+        ov.querySelector('[data-act="sell-from-detail"]')?.addEventListener('click', () => { close(); registrarVenda(a.id); });
         ov.querySelector('[data-act="edit-from-detail"]').addEventListener('click', () => { close(); openEditor(a.id); });
         ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
       }

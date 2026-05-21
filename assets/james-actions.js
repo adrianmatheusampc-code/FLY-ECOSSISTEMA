@@ -1502,6 +1502,34 @@
         return { ok: true, msg: `Encontrada: "${a.nome}" (${a.categoria || 'sem categoria'}, ${a.cidade || 'sem cidade'}) — venda R$ ${(Number(a.precoVenda)||0).toLocaleString('pt-BR')}, custo R$ ${(Number(a.custoB2B)||0).toLocaleString('pt-BR')}, status: ${a.status||'ativa'}.` };
       },
     },
+    atracao_sell: {
+      desc: 'Registra venda de uma atração',
+      params: { nome: 'nome da atração (obrigatório)', valor: 'valor cobrado (R$)', cliente: 'nome do cliente', pacote: 'pacote vinculado' },
+      run(p) {
+        const api = window.__flyAtracoes;
+        if (!api) return { ok: false, msg: 'API de atrações não disponível.' };
+        const nome = p.nome || p.q;
+        if (!nome) return { ok: false, msg: 'Qual atração foi vendida?' };
+        const a = api.findByName(nome);
+        if (!a) return { ok: false, msg: `Nenhuma atração encontrada com "${nome}".` };
+        if (!Array.isArray(a.vendas)) a.vendas = [];
+        const valor = Number(p.valor) || Number(a.precoVenda) || 0;
+        const venda = {
+          id: 'vnd-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,5),
+          valor,
+          data: new Date().toISOString().slice(0,10),
+          pacote: p.pacote || '',
+          cliente: p.cliente || '',
+          obs: 'Registrado via James',
+          registradoEm: Date.now(),
+        };
+        a.vendas.push(venda);
+        a.atualizadoEm = Date.now();
+        try { if (typeof saveData === 'function') saveData(); } catch(e) {}
+        const lucro = valor - (Number(a.custoB2B)||0);
+        return { ok: true, msg: `Venda registrada! "${a.nome}" — R$ ${valor.toLocaleString('pt-BR')}${p.cliente ? ` para ${p.cliente}` : ''}. Lucro: R$ ${lucro.toLocaleString('pt-BR')}. Total de vendas: ${a.vendas.length}.` };
+      },
+    },
   };
 
   /* ----------------------------------------------------------

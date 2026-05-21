@@ -970,6 +970,21 @@
         }];
       },
     },
+    atracao_sell: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{
+          id: 'sell', label: 'Registrando venda',
+          action: 'atracao_sell',
+          getParams: (e) => ({
+            nome: e.atr_nome,
+            valor: e.atr_precoVendaAed || e.sale_value,
+            cliente: e.client_name,
+            pacote: e.atr_pacote,
+          }),
+        }];
+      },
+    },
   };
 
   function planActions(parsed, entities) {
@@ -1012,6 +1027,9 @@
     }
     if (subtype === 'atracao_find') {
       if (!entities.atr_nome) missing.push({ key: 'atr_nome', question: 'Chefe, qual atração está procurando?' });
+    }
+    if (subtype === 'atracao_sell') {
+      if (!entities.atr_nome) missing.push({ key: 'atr_nome', question: 'Chefe, qual atração foi vendida?' });
     }
     return missing;
   }
@@ -1084,6 +1102,11 @@
     if (subtype === 'atracao_list' || subtype === 'atracao_query') {
       s.push('Cria uma nova atração');
       s.push('Quais atrações têm maior margem');
+    }
+    if (subtype === 'atracao_sell') {
+      s.push('Lista as vendas do mês');
+      s.push('Quantas atrações vendemos esse mês');
+      if (entities.atr_nome) s.push(`Detalhes de ${entities.atr_nome}`);
     }
     return s;
   }
