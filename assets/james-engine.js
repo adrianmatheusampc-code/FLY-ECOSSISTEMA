@@ -442,6 +442,58 @@
       }
     }
 
+    // ── Hospedagem: extrai nome do hotel, cidade, categoria, valores ──
+    if (parsed && parsed.type === 'hotel') {
+      const txt = String(text || '');
+      const norm = txt.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+      // Nome — captura texto após "hotel/pousada/resort"
+      const nomeRe = /(?:hotel|h[oó]tel|pousada|resort|hostel)\s+(?:chamad[ao]\s+)?["""]?(.+?)["""]?\s*(?:,|$|\bcom\b|\bcusto\b|\bpre[cç]o\b|\bdi[áa]ria\b|\bstatus\b|\bcategoria\b|\bcidade\b|\bno\s+pacote\b)/i;
+      const nm = txt.match(nomeRe);
+      if (nm) entities.hotel_nome = nm[1].replace(/\s+/g, ' ').trim();
+      // Fallback: nome no fim
+      if (!entities.hotel_nome) {
+        const nm2 = txt.match(/(?:hotel|h[oó]tel|pousada|resort|hostel)\s+["""]?([^,."""\n]{2,40})["""]?\s*$/i);
+        if (nm2) entities.hotel_nome = nm2[1].trim();
+      }
+
+      // Cidade
+      const cidM = txt.match(/(?:em\s+|cidade\s+|de\s+)?(Dubai|Abu\s*Dhabi|Sharjah|S[ãa]o\s+Paulo|Rio(?:\s+de\s+Janeiro)?|Miami|Maldivas|Paris)/i);
+      if (cidM) entities.hotel_cidade = cidM[1].replace(/\s+/g,' ').trim();
+
+      // Categoria/estrelas
+      const estM = txt.match(/(\d)\s*(?:estrelas?|stars?)/i);
+      if (estM) entities.hotel_estrelas = parseInt(estM[1]);
+      const catM = norm.match(/\b(luxo|econom|standard|premium|boutique|resort)\w*/);
+      if (catM) entities.hotel_categoria = catM[1];
+
+      // Diária B2B — "diária b2b 300 AED" / "custo b2b R$500"
+      const db2b = txt.match(/(?:di[áa]ria|custo)\s+(?:b2b|fly)\s+(?:de\s+)?(?:R?\$\s*)?(\d[\d.,]*)\s*(?:AED|R\$|reais)?/i);
+      if (db2b) entities.hotel_diaria_b2b = parseFloat(db2b[1].replace(/\./g,'').replace(',','.'));
+
+      // Diária pública
+      const dpub = txt.match(/(?:di[áa]ria|pre[cç]o)\s+(?:p[úu]blic[ao]|venda)\s+(?:de\s+)?(?:R?\$\s*)?(\d[\d.,]*)\s*(?:AED|R\$|reais)?/i);
+      if (dpub) entities.hotel_diaria_pub = parseFloat(dpub[1].replace(/\./g,'').replace(',','.'));
+
+      // Fallback: valor genérico como diária
+      if (!entities.hotel_diaria_b2b && !entities.hotel_diaria_pub) {
+        const valM = txt.match(/(?:pra|para|por|de)\s+(?:R?\$\s*)?(\d[\d.,]*)\s*(?:AED|R\$|reais|por\s+noite)?/i);
+        if (valM) entities.hotel_diaria_b2b = parseFloat(valM[1].replace(/\./g,'').replace(',','.'));
+      }
+
+      // Campo a editar
+      const campoM = txt.match(/(?:muda|atualiza|altera|seta|define)\s+(?:o\s+|a\s+)?(\w[\w\s]*?)\s+(?:d[aoe]\s+|d[aoe]s?\s+)?(?:hotel|pousada|resort)/i);
+      if (campoM) entities.hotel_campo = campoM[1].trim().toLowerCase();
+
+      // Valor para edição
+      const valorM = txt.match(/(?:pra|para|por)\s+["""]?(.+?)["""]?\s*$/i);
+      if (valorM && !entities.hotel_nome) entities.hotel_valor = valorM[1].trim();
+
+      // Hóspede (pra reserva)
+      const hospM = txt.match(/(?:para|pra|do|da|hospede)\s+(?:o\s+|a\s+)?([A-ZÀ-Ú][a-zà-ú]+(?:\s+[A-ZÀ-Ú][a-zà-ú]+)*)/);
+      if (hospM) entities.hotel_hospede = hospM[1].trim();
+    }
+
     entities.raw = text;
     return entities;
   }
@@ -985,6 +1037,85 @@
         }];
       },
     },
+
+    /* === HOSPEDAGEM === */
+    hotel_add: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{
+          id: 'add', label: 'Cadastrando hotel',
+          action: 'hotel_add',
+          getParams: (e) => ({
+            nome: e.hotel_nome || e.raw,
+            cidade: e.hotel_cidade,
+            categoria: e.hotel_categoria,
+            estrelas: e.hotel_estrelas,
+            diaria_b2b: e.hotel_diaria_b2b,
+            diaria_pub: e.hotel_diaria_pub,
+          }),
+        }];
+      },
+    },
+    hotel_edit: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{
+          id: 'edit', label: 'Editando hotel',
+          action: 'hotel_edit',
+          getParams: (e) => ({
+            nome: e.hotel_nome || e.raw,
+            campo: e.hotel_campo,
+            valor: e.hotel_valor,
+          }),
+        }];
+      },
+    },
+    hotel_delete: {
+      requiresConfirmation: true, riskLevel: 'medium',
+      getSteps(e) {
+        return [{
+          id: 'delete', label: 'Removendo hotel',
+          action: 'hotel_delete',
+          getParams: (e) => ({ nome: e.hotel_nome || e.raw }),
+        }];
+      },
+    },
+    hotel_list: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{
+          id: 'list', label: 'Listando hotéis',
+          action: 'hotel_list',
+          getParams: () => ({}),
+        }];
+      },
+    },
+    hotel_query: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{
+          id: 'query', label: 'Consultando hotéis',
+          action: 'hotel_query',
+          getParams: (e) => ({ q: e.hotel_nome || e.raw }),
+        }];
+      },
+    },
+    hotel_reserva: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{
+          id: 'reserva', label: 'Criando reserva',
+          action: 'hotel_reserva',
+          getParams: (e) => ({
+            hotel: e.hotel_nome,
+            checkin: e.hotel_checkin,
+            checkout: e.hotel_checkout,
+            hospede: e.client_name || e.hotel_hospede,
+            quartos: e.hotel_quartos || 1,
+          }),
+        }];
+      },
+    },
   };
 
   function planActions(parsed, entities) {
@@ -1030,6 +1161,19 @@
     }
     if (subtype === 'atracao_sell') {
       if (!entities.atr_nome) missing.push({ key: 'atr_nome', question: 'Chefe, qual atração foi vendida?' });
+    }
+    // Hospedagem
+    if (subtype === 'hotel_add') {
+      if (!entities.hotel_nome) missing.push({ key: 'hotel_nome', question: 'Chefe, qual o nome do hotel?' });
+    }
+    if (subtype === 'hotel_edit') {
+      if (!entities.hotel_nome) missing.push({ key: 'hotel_nome', question: 'Chefe, qual hotel você quer editar?' });
+    }
+    if (subtype === 'hotel_delete') {
+      if (!entities.hotel_nome) missing.push({ key: 'hotel_nome', question: 'Chefe, qual hotel quer remover?' });
+    }
+    if (subtype === 'hotel_reserva') {
+      if (!entities.hotel_nome) missing.push({ key: 'hotel_nome', question: 'Chefe, reserva em qual hotel?' });
     }
     return missing;
   }
@@ -1107,6 +1251,24 @@
       s.push('Lista as vendas do mês');
       s.push('Quantas atrações vendemos esse mês');
       if (entities.atr_nome) s.push(`Detalhes de ${entities.atr_nome}`);
+    }
+    // Hospedagem
+    if (subtype === 'hotel_add') {
+      s.push('Lista os hotéis');
+      if (entities.hotel_nome) s.push(`Edita o hotel ${entities.hotel_nome}`);
+      s.push('Quantos hotéis temos');
+    }
+    if (subtype === 'hotel_edit' || subtype === 'hotel_delete') {
+      s.push('Lista os hotéis');
+      s.push('Quantos hotéis temos');
+    }
+    if (subtype === 'hotel_list' || subtype === 'hotel_query') {
+      s.push('Adiciona hotel novo');
+      s.push('Cria uma reserva');
+    }
+    if (subtype === 'hotel_reserva') {
+      s.push('Lista os hotéis');
+      s.push('Quantos hotéis temos');
     }
     return s;
   }
@@ -1714,9 +1876,9 @@
     const sug = [
       'Cria uma atração nova',
       'Lista as atrações',
-      'Quantas atrações temos',
+      'Adiciona hotel novo',
+      'Lista os hotéis',
       'Registra venda da atração',
-      'Mostra alertas',
     ];
 
     // Saudações
@@ -1734,6 +1896,7 @@
         type: 'executed',
         text: 'Chefe, aqui vai o que sei fazer agora:\n\n'
           + '🎯 **Atrações**: "cria atração Jet Ski", "edita atração X", "remove atração Y", "lista atrações"\n'
+          + '🏨 **Hospedagem**: "adiciona hotel Atlantis", "lista hotéis", "cria reserva no hotel X", "quantos hotéis temos"\n'
           + '💰 **Vendas**: "registra venda da atração Z", "quantas vendas esse mês"\n'
           + '📊 **Consultas**: "quantas atrações temos", "quais atrações de deserto", "maior margem"\n'
           + '📦 **Pacotes**: "vincula atração ao pacote Dubai Explorer"\n\n'
@@ -1796,10 +1959,28 @@
       }
     }
 
+    // Referência a hotel / hospedagem
+    if (/\b(hotel|hot[ée]is|pousada|resort|hostel|hospedagem|di[áa]ria|reserva)\b/.test(norm) && !/atra[cç]/.test(norm)) {
+      const api = window.__flyHospedagem;
+      if (api) {
+        const s = api.summary();
+        return {
+          type: 'executed',
+          text: `Chefe, no módulo de hospedagem temos ${s.total} hot${s.total!==1?'éis':'el'} cadastrado${s.total!==1?'s':''}, ${s.ativos} ativo${s.ativos!==1?'s':''}. Diária média B2B: R$ ${(s.mediaB2B||0).toFixed(0)}. Use "adiciona hotel [nome]" pra cadastrar, ou "lista hotéis" pra ver todos.`,
+          suggestions: ['Adiciona hotel novo', 'Lista os hotéis', 'Cria uma reserva', 'Quantos hotéis temos'],
+        };
+      }
+      return {
+        type: 'executed',
+        text: 'Chefe, o módulo de hospedagem está disponível! Posso cadastrar hotéis, criar reservas, consultar diárias e vincular a pacotes. Use "adiciona hotel [nome]" pra começar.',
+        suggestions: ['Adiciona hotel novo', 'Lista os hotéis', 'Ajuda'],
+      };
+    }
+
     // Genérico — resposta útil ao invés de "modo simulado"
     return {
       type: 'executed',
-      text: 'Chefe, não entendi bem esse comando, mas estou 100% operacional! 🎯 Posso criar/editar/remover atrações, registrar vendas, consultar margens e muito mais. Diz "ajuda" pra ver os comandos disponíveis.',
+      text: 'Chefe, não entendi bem esse comando, mas estou 100% operacional! 🎯 Posso criar/editar/remover atrações, gerenciar hotéis/hospedagem, registrar vendas, consultar margens e muito mais. Diz "ajuda" pra ver os comandos disponíveis.',
       suggestions: sug,
     };
   }

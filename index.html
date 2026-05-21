@@ -17746,6 +17746,745 @@
       };
     })();
 
+    /* ============================================================
+       HOSPEDAGEM · Central de Hospedagem Fly
+       Controle de hotéis, tarifas, pacotes, reservas, parcerias e mídia.
+       format='hospedagem', data em item.hoteis[]
+       ============================================================ */
+    function _hospInjectStyles() {
+      if (document.getElementById('hosp-fly-styles')) return;
+      const s = document.createElement('style');
+      s.id = 'hosp-fly-styles';
+      s.textContent = `
+        .hosp-module{max-width:1280px;margin:0 auto;padding:0 16px 60px;color:#fff;--hosp-blue:#4A90D9;--hosp-blue-b:#7AB8FF;--hosp-border:rgba(74,144,217,.25);--hosp-pos:#6FE3A8;--hosp-warn:#F2C26B;--hosp-neg:#FF6B6B;}
+        .hosp-hero{position:relative;min-height:240px;border-radius:24px;overflow:hidden;margin-bottom:24px;border:1px solid var(--hosp-border);background:linear-gradient(180deg,#0D1520 0%,#0B0B0B 60%,#080808 100%);}
+        .hosp-hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 100% 0%, rgba(74,144,217,.22), transparent 55%),radial-gradient(ellipse at 0% 100%, rgba(110,200,160,.10), transparent 45%);pointer-events:none;}
+        .hosp-hero-content{position:relative;z-index:2;padding:30px 34px 26px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;}
+        .hosp-eyebrow{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:rgba(74,144,217,.85);margin:0 0 10px;font-weight:700;}
+        .hosp-hero-text h1{margin:0;font-size:42px;letter-spacing:4px;font-weight:200;background:linear-gradient(180deg,#fff 0%,#4A90D9 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+        .hosp-hero-text p{margin:12px 0 0;font-size:13px;letter-spacing:1.5px;color:rgba(255,255,255,.65);max-width:560px;line-height:1.55;}
+        .hosp-hero-actions{display:flex;gap:8px;flex-wrap:wrap;}
+        .hosp-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:24px;}
+        .hosp-stat{padding:18px 20px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid var(--hosp-border);transition:border-color .2s,transform .2s;}
+        .hosp-stat:hover{border-color:rgba(74,144,217,.45);transform:translateY(-1px);}
+        .hosp-stat .lbl{font-size:9px;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:2.5px;font-weight:600;}
+        .hosp-stat .val{font-size:26px;font-weight:300;color:var(--hosp-blue-b);margin-top:8px;line-height:1.1;}
+        .hosp-stat .val.small{font-size:15px;font-weight:500;letter-spacing:.5px;line-height:1.3;}
+        .hosp-stat .sub{font-size:10px;color:rgba(255,255,255,.4);margin-top:6px;letter-spacing:.5px;}
+        .hosp-stat.warn{background:linear-gradient(180deg,rgba(255,107,107,.06),rgba(0,0,0,.4));border-color:rgba(255,107,107,.32);}
+        .hosp-stat.warn .val{color:var(--hosp-neg);}
+        .hosp-stat.ok{background:linear-gradient(180deg,rgba(111,227,168,.06),rgba(0,0,0,.4));border-color:rgba(111,227,168,.32);}
+        .hosp-stat.ok .val{color:var(--hosp-pos);}
+        .hosp-tabs{display:flex;flex-wrap:wrap;gap:4px;padding:6px;margin-bottom:22px;background:rgba(255,255,255,.025);border:1px solid var(--hosp-border);border-radius:18px;}
+        .hosp-tab{background:transparent;border:0;color:rgba(255,255,255,.65);padding:10px 14px;border-radius:12px;font-size:11px;letter-spacing:1.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;display:inline-flex;align-items:center;gap:6px;text-transform:uppercase;}
+        .hosp-tab:hover{color:#fff;background:rgba(74,144,217,.08);}
+        .hosp-tab.active{background:linear-gradient(180deg,var(--hosp-blue-b),var(--hosp-blue));color:#fff;box-shadow:0 0 18px rgba(74,144,217,.35);}
+        .hosp-tab-n{display:inline-block;min-width:18px;padding:1px 7px;background:rgba(0,0,0,.35);color:inherit;border-radius:9px;font-size:10px;font-weight:700;}
+        .hosp-block{margin-bottom:22px;padding:20px 22px;background:rgba(255,255,255,.025);border:1px solid rgba(74,144,217,.14);border-radius:18px;}
+        .hosp-block-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+        .hosp-block-head h3{margin:0;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--hosp-blue-b);font-weight:700;}
+        .hosp-block-head .hosp-block-sub{font-size:11px;color:rgba(255,255,255,.5);}
+        .hosp-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;}
+        .hosp-filters .hosp-search{flex:1;min-width:200px;padding:10px 12px;background:#000;border:1px solid rgba(74,144,217,.25);color:#fff;border-radius:8px;}
+        .hosp-filters select{padding:10px 12px;background:#000;border:1px solid rgba(74,144,217,.25);color:#fff;border-radius:8px;font-size:12px;}
+        .hosp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
+        .hosp-empty{grid-column:1/-1;text-align:center;padding:60px 20px;background:rgba(0,0,0,.3);border:1px dashed rgba(74,144,217,.25);border-radius:12px;}
+        .hosp-empty-ico{font-size:48px;margin-bottom:10px;}
+        .hosp-empty h3{margin:0 0 6px;color:#fff;} .hosp-empty p{margin:0;color:rgba(255,255,255,.55);font-size:13px;}
+        .hosp-card{background:linear-gradient(180deg,rgba(74,144,217,.04),rgba(0,0,0,.5));border:1px solid rgba(74,144,217,.18);border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;display:flex;flex-direction:column;}
+        .hosp-card:hover{transform:translateY(-2px);border-color:rgba(74,144,217,.45);box-shadow:0 8px 24px rgba(0,0,0,.5);}
+        .hosp-card-media{position:relative;aspect-ratio:16/10;background:#111;overflow:hidden;}
+        .hosp-card-media img{width:100%;height:100%;object-fit:cover;display:block;}
+        .hosp-card-media-empty{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:46px;opacity:.4;}
+        .hosp-card-status{position:absolute;top:8px;right:8px;font-size:10px;padding:3px 7px;border-radius:5px;text-transform:uppercase;letter-spacing:.5px;font-weight:600;backdrop-filter:blur(4px);}
+        .hosp-card-stars{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.7);color:#FFD700;padding:3px 7px;font-size:11px;border-radius:5px;backdrop-filter:blur(4px);letter-spacing:1px;}
+        .hosp-card-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1;}
+        .hosp-card-title{font-size:15px;font-weight:700;color:#fff;line-height:1.25;}
+        .hosp-card-meta{display:flex;gap:6px;flex-wrap:wrap;}
+        .hosp-chip{display:inline-block;padding:3px 8px;background:rgba(74,144,217,.12);color:var(--hosp-blue-b);border:1px solid rgba(74,144,217,.25);border-radius:5px;font-size:10px;}
+        .hosp-chip.muted{background:rgba(255,255,255,.05);color:rgba(255,255,255,.55);border-color:rgba(255,255,255,.12);}
+        .hosp-chip.mini{font-size:9px;padding:2px 6px;}
+        .hosp-card-prices{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:auto;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);}
+        .hosp-card-prices > div{display:flex;flex-direction:column;}
+        .hosp-card-prices .lbl{font-size:9px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.5px;}
+        .hosp-card-prices strong{font-size:12px;color:#fff;margin-top:2px;}
+        .hosp-card-prices .pos strong{color:var(--hosp-pos);}
+        .hosp-card-prices .warn strong{color:var(--hosp-warn);}
+        .hosp-card-prices .neg strong{color:var(--hosp-neg);}
+        .hosp-card-beneficios{display:flex;flex-wrap:wrap;gap:3px;font-size:14px;}
+        .hosp-card-actions{display:flex;gap:6px;margin-top:6px;}
+        .hosp-card-actions .apple-btn.small{padding:5px 10px;font-size:11px;flex:1;}
+        .hosp-callout{padding:12px 16px;background:rgba(74,144,217,.06);border:1px solid rgba(74,144,217,.25);color:#a8d6ff;border-radius:12px;font-size:12px;line-height:1.5;margin-bottom:16px;}
+        .hosp-callout.success{background:rgba(111,227,168,.06);border-color:rgba(111,227,168,.28);color:var(--hosp-pos);}
+        .hosp-callout.danger{background:rgba(255,107,107,.07);border-color:rgba(255,107,107,.3);color:var(--hosp-neg);}
+        .hosp-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;color:rgba(255,255,255,.88);border-radius:12px;overflow:hidden;border:1px solid var(--hosp-border);}
+        .hosp-table th{padding:11px 12px;text-align:left;color:rgba(255,255,255,.6);text-transform:uppercase;font-size:10px;letter-spacing:2px;font-weight:700;background:rgba(74,144,217,.07);border-bottom:1px solid var(--hosp-border);}
+        .hosp-table td{padding:11px 12px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle;}
+        .hosp-table tr:last-child td{border-bottom:none;}
+        .hosp-table tbody tr{transition:background .15s;}
+        .hosp-table tbody tr:hover td{background:rgba(74,144,217,.06);}
+        .hosp-table .pos{color:var(--hosp-pos);font-weight:600;}
+        .hosp-table .neg{color:var(--hosp-neg);font-weight:600;}
+        .hosp-table .warn{color:var(--hosp-warn);font-weight:600;}
+        .hosp-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(6px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto;}
+        .hosp-modal{width:min(980px,100%);max-height:90vh;background:#0a0a0a;border:1px solid rgba(74,144,217,.28);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;}
+        .hosp-modal-head{padding:16px 20px;border-bottom:1px solid rgba(74,144,217,.18);display:flex;justify-content:space-between;align-items:center;}
+        .hosp-modal-head h3{margin:0;color:var(--hosp-blue-b);}
+        .hosp-modal-close{background:transparent;border:1px solid rgba(255,255,255,.18);color:#fff;width:32px;height:32px;border-radius:6px;cursor:pointer;font-size:16px;}
+        .hosp-modal-body{padding:18px 20px;overflow-y:auto;flex:1;}
+        .hosp-modal-actions{padding:14px 20px;border-top:1px solid rgba(74,144,217,.18);display:flex;justify-content:flex-end;gap:8px;}
+        .hosp-form-section{margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.06);}
+        .hosp-form-section:last-child{border-bottom:none;}
+        .hosp-form-section h4{margin:0 0 12px;color:var(--hosp-blue-b);font-size:13px;text-transform:uppercase;letter-spacing:.6px;}
+        .hosp-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;}
+        .hosp-form-grid label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:rgba(255,255,255,.65);text-transform:uppercase;letter-spacing:.5px;}
+        .hosp-form-grid label.full{grid-column:1/-1;}
+        .hosp-form-grid input,.hosp-form-grid select,.hosp-form-grid textarea{padding:9px 11px;background:#000;border:1px solid rgba(74,144,217,.22);color:#fff;border-radius:6px;font-size:13px;font-family:inherit;}
+        .hosp-form-grid textarea{resize:vertical;}
+        .hosp-form-checks{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:4px;}
+        .hosp-form-checks label{flex-direction:row;align-items:center;gap:6px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:12px;}
+        .hosp-form-checks input[type=checkbox]{width:16px;height:16px;accent-color:var(--hosp-blue);}
+        .hosp-modal-detail{width:min(1024px,100%);}
+        .hosp-detail-hero{position:relative;aspect-ratio:21/9;background:#111 center/cover no-repeat;display:flex;align-items:flex-end;}
+        .hosp-detail-hero .hosp-modal-close{position:absolute;top:14px;right:14px;background:rgba(0,0,0,.6);}
+        .hosp-detail-hero-grad{width:100%;padding:24px;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent);}
+        .hosp-detail-hero-grad h2{margin:6px 0 4px;font-size:28px;color:#fff;}
+        .hosp-detail-meta{font-size:12px;color:rgba(255,255,255,.7);}
+        .hosp-detail-body{padding:18px 22px;overflow-y:auto;}
+        .hosp-detail-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:16px;}
+        .hosp-detail-kpis > div{padding:10px;background:rgba(74,144,217,.06);border:1px solid rgba(74,144,217,.18);border-radius:8px;}
+        .hosp-detail-kpis .lbl{font-size:10px;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.6px;}
+        .hosp-detail-kpis strong{display:block;font-size:16px;color:var(--hosp-blue-b);margin-top:4px;}
+        .hosp-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+        .hosp-detail-block{padding:12px 14px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.08);border-radius:10px;}
+        .hosp-detail-block h4{margin:0 0 8px;color:var(--hosp-blue-b);font-size:11px;text-transform:uppercase;letter-spacing:.6px;}
+        .hosp-detail-block dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:12px;}
+        .hosp-detail-block dt{color:rgba(255,255,255,.5);} .hosp-detail-block dd{margin:0;color:#fff;}
+        .hosp-alerts{display:flex;flex-direction:column;gap:8px;}
+        .hosp-alert{display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:12px;border:1px solid;}
+        .hosp-alert.sev-high{background:rgba(255,107,107,.07);border-color:rgba(255,107,107,.3);}
+        .hosp-alert.sev-medium{background:rgba(242,194,107,.06);border-color:rgba(242,194,107,.28);}
+        .hosp-alert.sev-low{background:rgba(126,207,255,.05);border-color:rgba(126,207,255,.22);}
+        .hosp-alert-ico{font-size:24px;flex-shrink:0;}
+        .hosp-alert-body{flex:1;min-width:0;}
+        .hosp-alert-msg{font-size:13px;font-weight:600;letter-spacing:.3px;}
+        .hosp-alert.sev-high .hosp-alert-msg{color:#ffb088;}
+        .hosp-alert.sev-medium .hosp-alert-msg{color:var(--hosp-warn);}
+        .hosp-alert.sev-low .hosp-alert-msg{color:#a8d6ff;}
+        .hosp-alert-atr{font-size:11px;color:rgba(255,255,255,.55);margin-top:3px;}
+        .hosp-rankings{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:16px;}
+        .hosp-rank-block{padding:16px 18px;background:rgba(255,255,255,.025);border:1px solid var(--hosp-border);border-radius:14px;}
+        .hosp-rank-block h4{margin:0 0 12px;color:var(--hosp-blue-b);font-size:11px;letter-spacing:2px;font-weight:700;}
+        .hosp-rank-block ol{margin:0;padding-left:22px;font-size:12px;color:rgba(255,255,255,.85);}
+        .hosp-rank-block ol li{padding:4px 0;display:flex;justify-content:space-between;gap:10px;}
+        .hosp-rank-block strong{color:var(--hosp-blue-b);flex-shrink:0;font-weight:600;}
+        .hosp-pacote-card{background:linear-gradient(180deg,rgba(74,144,217,.07),rgba(255,255,255,.02));border:1px solid var(--hosp-border);border-radius:16px;padding:18px 20px;margin-bottom:14px;}
+        .hosp-pacote-head h3{margin:0 0 6px;color:var(--hosp-blue-b);font-size:15px;font-weight:600;}
+        .hosp-pacote-kpis{font-size:11px;color:rgba(255,255,255,.65);display:flex;flex-wrap:wrap;gap:0 10px;margin-bottom:12px;}
+        .hosp-pacote-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;}
+        .hosp-pacote-item{display:flex;gap:12px;align-items:center;padding:10px;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.06);border-radius:10px;cursor:pointer;transition:all .15s;}
+        .hosp-pacote-item:hover{border-color:rgba(74,144,217,.4);transform:translateY(-1px);}
+        .hosp-mkt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;}
+        .hosp-mkt-card{cursor:pointer;border-radius:12px;overflow:hidden;background:#111;border:1px solid var(--hosp-border);transition:transform .2s;}
+        .hosp-mkt-card:hover{transform:scale(1.03);border-color:rgba(74,144,217,.5);}
+        .hosp-mkt-media{aspect-ratio:1;background:#000 center/cover no-repeat;position:relative;display:flex;align-items:center;justify-content:center;font-size:32px;opacity:.85;}
+        .hosp-mkt-name{padding:10px 12px;font-size:12px;color:#fff;font-weight:600;text-align:center;}
+        .format-card.hospedagem{background:linear-gradient(135deg,rgba(74,144,217,.10),rgba(110,200,160,.06));border-color:rgba(74,144,217,.30);}
+        .format-opt.active .format-card.hospedagem,.format-opt input:checked ~ .format-card.hospedagem,.format-opt:has(input:checked) .format-card.hospedagem{border-color:rgba(74,144,217,.65);background:linear-gradient(135deg,rgba(74,144,217,.18),rgba(110,200,160,.10));}
+        .hosp-james-float{display:none;position:fixed;bottom:24px;right:24px;z-index:999;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--hosp-blue),var(--hosp-blue-b));color:#fff;font-size:24px;border:none;box-shadow:0 4px 18px rgba(74,144,217,.45);cursor:pointer;}
+        .status-ativo{background:rgba(70,200,120,.85);color:#000;} .status-parceiro-fly{background:linear-gradient(90deg,#4A90D9,#7AB8FF);color:#fff;}
+        .status-em-negociacao{background:rgba(126,207,255,.85);color:#000;} .status-hotel-principal{background:rgba(255,215,0,.85);color:#000;}
+        .status-hotel-reserva{background:rgba(200,200,200,.85);color:#000;} .status-lotado{background:rgba(255,90,80,.9);color:#fff;}
+        .status-reserva-pendente{background:rgba(245,182,66,.9);color:#000;} .status-confirmado{background:rgba(70,200,120,.85);color:#000;}
+        .status-preco-vencido{background:rgba(255,90,80,.85);color:#fff;} .status-contrato-pendente{background:rgba(245,182,66,.9);color:#000;}
+        @media(max-width:720px){
+          .hosp-hero{min-height:auto;border-radius:16px;}.hosp-hero-content{padding:20px 16px 16px;flex-direction:column;align-items:flex-start;}
+          .hosp-hero-text h1{font-size:26px;letter-spacing:2px;}.hosp-hero-actions{width:100%;flex-direction:column;gap:6px;}
+          .hosp-summary{grid-template-columns:repeat(2,1fr);gap:8px;}.hosp-stat{padding:12px 14px;}.hosp-stat .val{font-size:20px;}
+          .hosp-tabs{gap:2px;padding:4px;overflow-x:auto;flex-wrap:nowrap;}.hosp-tab{padding:8px 10px;font-size:10px;white-space:nowrap;flex-shrink:0;}
+          .hosp-filters{flex-direction:column;gap:6px;}.hosp-filters .hosp-search{min-width:unset;width:100%;}.hosp-filters select{width:100%;}
+          .hosp-grid{grid-template-columns:1fr;}.hosp-form-grid{grid-template-columns:1fr;}.hosp-detail-grid{grid-template-columns:1fr;}
+          .hosp-detail-kpis{grid-template-columns:repeat(2,1fr);}.hosp-modal{width:100%;max-height:95vh;border-radius:10px;margin:8px;}
+          .hosp-table{font-size:10px;display:block;overflow-x:auto;}.hosp-rankings{grid-template-columns:1fr;}
+          .hosp-james-float{display:flex;align-items:center;justify-content:center;}.hosp-card-prices{grid-template-columns:1fr 1fr;}
+        }
+      `;
+      document.head.appendChild(s);
+    }
+
+    function renderHospedagemFlyItemView(item, topicData, idx) {
+      _hospInjectStyles();
+      itemView.innerHTML = '';
+      const topicName = (currentTopic && currentTopic.name) || 'tópico';
+      const back = document.createElement('div');
+      back.className = 'hier-back-bar';
+      back.innerHTML = `<button class="apple-btn" id="hosp-back"><span class="apple-icon">←</span><span>Voltar para ${escapeHtml(topicName)}</span></button>`;
+      itemView.appendChild(back);
+      back.querySelector('#hosp-back').addEventListener('click', () => { switchTo('topic'); showTopic(currentTopic); });
+
+      if (!Array.isArray(item.hoteis)) item.hoteis = [];
+
+      const wrap = document.createElement('div');
+      wrap.className = 'hosp-module';
+      itemView.appendChild(wrap);
+
+      const getList = () => Array.isArray(item.hoteis) ? item.hoteis : (item.hoteis = []);
+      const getById = (id) => getList().find(h => h.id === id);
+      const persist = () => { try { saveData(); } catch (e) {} };
+      const newId = () => 'htl-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+      const fmtBRL = (v) => 'R$ ' + (Number(v) || 0).toLocaleString('pt-BR', { maximumFractionDigits: 0 });
+      const margin = (pv, cb) => { const p = Number(pv)||0, c = Number(cb)||0; return { abs: p - c, pct: p > 0 ? ((p - c) / p * 100) : 0 }; };
+      const starsStr = (n) => '★'.repeat(Math.min(Number(n)||0,5));
+
+      const BENEFICIOS_ICONS = {cafe:'☕',piscina:'🏊',academia:'💪',rooftop:'🌇',spa:'🧖',praia:'🏖️',transfer:'🚗',kidsclub:'👶',allInclusive:'🍽️',wifi:'📶',estacionamento:'🅿️',roomService:'🛎️',restaurante:'🍴',lavanderia:'👔'};
+
+      function computeSummary() {
+        const list = getList();
+        const ativos = list.filter(h => (h.status || 'ativo') === 'ativo' || h.status === 'parceiro-fly' || h.status === 'hotel-principal' || h.status === 'confirmado').length;
+        const parcerias = list.filter(h => h.status === 'parceiro-fly' || (h.statusParceria||'') === 'parceiro' || (h.statusParceria||'') === 'contrato-assinado').length;
+        const diarias = list.filter(h => Number(h.precoB2B) > 0);
+        const mediaDiaria = diarias.length ? diarias.reduce((s,h) => s + Number(h.precoB2B), 0) / diarias.length : 0;
+        const menorCusto = diarias.length ? diarias.reduce((min,h) => Number(h.precoB2B) < min.v ? {v:Number(h.precoB2B),n:h.nome} : min, {v:Infinity,n:'—'}) : {v:0,n:'—'};
+        const reservasPend = list.filter(h => h.status === 'reserva-pendente').length;
+        const precosVencidos = list.filter(h => { if (!h.validadeTarifa) return false; const d = new Date(h.validadeTarifa); d.setHours(0,0,0,0); return d < new Date(); }).length;
+        const pendencias = list.filter(h => { const s = h.status||'ativo'; return s.includes('pendente') || s === 'preco-vencido' || s === 'lotado' || s === 'problema-operacional'; }).length;
+        return { total: list.length, ativos, parcerias, mediaDiaria, menorCusto: menorCusto.n, menorCustoVal: menorCusto.v === Infinity ? 0 : menorCusto.v, reservasPend, precosVencidos, pendencias };
+      }
+
+      function renderCard(h) {
+        const m = margin(h.precoPublico, h.precoB2B);
+        const foto = (h.fotoUrl || '').trim();
+        const status = h.status || 'ativo';
+        const mClass = m.abs < 0 ? 'neg' : (m.pct < 25 ? 'warn' : 'pos');
+        const bens = Object.keys(BENEFICIOS_ICONS).filter(k => h[k]).map(k => BENEFICIOS_ICONS[k]);
+        const pacs = Array.isArray(h.pacotes) ? h.pacotes : [];
+        return `
+          <div class="hosp-card" data-id="${escapeHtml(h.id)}">
+            <div class="hosp-card-media">
+              ${foto ? `<img src="${escapeHtml(foto)}" alt="" loading="lazy">` : `<div class="hosp-card-media-empty">🏨</div>`}
+              ${h.estrelas ? `<span class="hosp-card-stars">${starsStr(h.estrelas)}</span>` : ''}
+              <span class="hosp-card-status status-${escapeHtml(status)}">${escapeHtml(status)}</span>
+            </div>
+            <div class="hosp-card-body">
+              <div class="hosp-card-title">${escapeHtml(h.nome || 'Sem nome')}</div>
+              <div class="hosp-card-meta">
+                ${h.regiao ? `<span class="hosp-chip">${escapeHtml(h.regiao)}</span>` : ''}
+                ${h.cidade ? `<span class="hosp-chip muted">${escapeHtml(h.cidade)}</span>` : ''}
+                ${h.nivelFly ? `<span class="hosp-chip mini">${escapeHtml(h.nivelFly)}</span>` : ''}
+              </div>
+              ${bens.length ? `<div class="hosp-card-beneficios" title="Benefícios">${bens.slice(0,8).join(' ')}</div>` : ''}
+              <div class="hosp-card-prices">
+                <div><span class="lbl">B2B/dia</span><strong>${fmtBRL(h.precoB2B)}</strong></div>
+                <div><span class="lbl">Público</span><strong>${fmtBRL(h.precoPublico)}</strong></div>
+                <div class="${mClass}"><span class="lbl">Margem</span><strong>${fmtBRL(m.abs)}</strong></div>
+              </div>
+              ${pacs.length ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;">${pacs.slice(0,3).map(p=>`<span class="hosp-chip mini">${escapeHtml(p)}</span>`).join('')}${pacs.length>3?`<span class="hosp-chip mini muted">+${pacs.length-3}</span>`:''}</div>` : ''}
+              <div class="hosp-card-actions">
+                <button class="apple-btn small" data-act="detail">👁 Detalhes</button>
+                <button class="apple-btn small" data-act="edit">✎ Editar</button>
+                <button class="apple-btn small danger" data-act="delete" title="Excluir" style="flex:0 0 auto;">🗑</button>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      function applyFilters() {
+        const q = (wrap.querySelector('.hosp-search')?.value || '').toLowerCase().trim();
+        const reg = (wrap.querySelector('.hosp-fregiao')?.value || '').toLowerCase();
+        const stt = (wrap.querySelector('.hosp-fstatus')?.value || '').toLowerCase();
+        const pac = (wrap.querySelector('.hosp-fpacote')?.value || '').toLowerCase();
+        const niv = (wrap.querySelector('.hosp-fnivel')?.value || '').toLowerCase();
+        const est = (wrap.querySelector('.hosp-festrelas')?.value || '');
+        wrap.querySelectorAll('.hosp-card').forEach(card => {
+          const h = getById(card.getAttribute('data-id')) || {};
+          const hay = ((h.nome||'')+' '+(h.regiao||'')+' '+(h.cidade||'')+' '+(h.rede||'')+' '+(h.nivelFly||'')).toLowerCase();
+          const okQ = !q || hay.includes(q);
+          const okReg = !reg || (h.regiao||'').toLowerCase() === reg;
+          const okStt = !stt || (h.status||'ativo').toLowerCase() === stt;
+          const pacs = (h.pacotes||[]).map(p=>p.toLowerCase());
+          const okPac = !pac || (pac==='__sem' ? pacs.length===0 : pacs.includes(pac));
+          const okNiv = !niv || (h.nivelFly||'').toLowerCase() === niv;
+          const okEst = !est || String(h.estrelas||0) === est;
+          card.style.display = (okQ && okReg && okStt && okPac && okNiv && okEst) ? '' : 'none';
+        });
+      }
+
+      let _hospTab = 'todos';
+      const PACOTES_FLY = ['Dubai Explorer','Dubai Family','Dubai In Love','Dubai GTA','Dubai Billionaire','Fly Network','Customizado'];
+      const REGIOES = ['Downtown','Business Bay','Marina','JBR','Palm Jumeirah','Deira','Abu Dhabi','Yas Island'];
+      const NIVEIS = ['econômico premium','business','luxo','ultra luxo','resort'];
+      const STATUS_LIST = ['ativo','pausado','em-negociacao','parceiro-fly','contrato-pendente','preco-pendente','preco-vencido','hotel-principal','hotel-reserva','lotado','reserva-pendente','confirmado','problema-operacional','premium','arquivado'];
+
+      function render() {
+        const list = getList();
+        const s = computeSummary();
+        const TABS = [
+          { id: 'todos', label: '🏨 Todos os Hotéis', n: list.length },
+          { id: 'por-pacote', label: '📦 Por Pacote' },
+          { id: 'precos', label: '💰 Preços & Médias' },
+          { id: 'reservas', label: '📋 Reservas' },
+          { id: 'marketing', label: '📱 Marketing' },
+          { id: 'parcerias', label: '🤝 Parcerias' },
+          { id: 'alertas', label: '🚨 Alertas', n: s.pendencias },
+        ];
+        wrap.innerHTML = `
+          <div class="hosp-hero">
+            <div class="hosp-hero-content">
+              <div class="hosp-hero-text">
+                <div class="hosp-eyebrow">CENTRAL · HOSPEDAGEM FLY</div>
+                <h1>🏨 HOSPEDAGEM</h1>
+                <p>Controle hotéis, tarifas B2B, reservas, pacotes, parcerias com redes hoteleiras e marketing visual. Cada hotel tem preço por diária, média mensal, benefícios e margem.</p>
+              </div>
+              <div class="hosp-hero-actions">
+                <button class="apple-btn" data-act="add">＋ Adicionar Hotel</button>
+                <button class="apple-btn ghost" data-act="add-reserva">📋 Adicionar Reserva</button>
+                <button class="apple-btn ghost" data-act="report">📊 Gerar Relatório</button>
+                <button class="apple-btn ghost" data-act="talk-james">🤖 Falar com James</button>
+              </div>
+            </div>
+          </div>
+          <div class="hosp-summary">
+            <div class="hosp-stat"><div class="lbl">Hotéis Ativos</div><div class="val">${s.ativos}</div><div class="sub">${s.total} cadastrados</div></div>
+            <div class="hosp-stat ${s.parcerias?'ok':''}"><div class="lbl">Com Parceria</div><div class="val">${s.parcerias}</div><div class="sub">B2B / contrato</div></div>
+            <div class="hosp-stat"><div class="lbl">Média Diária</div><div class="val small">${fmtBRL(s.mediaDiaria)}</div><div class="sub">preço B2B</div></div>
+            <div class="hosp-stat"><div class="lbl">Menor Custo</div><div class="val small">${escapeHtml(s.menorCusto)}</div><div class="sub">${fmtBRL(s.menorCustoVal)}/dia</div></div>
+            <div class="hosp-stat ${s.reservasPend?'warn':''}"><div class="lbl">Reservas Pend.</div><div class="val">${s.reservasPend}</div><div class="sub">sem confirmação</div></div>
+            <div class="hosp-stat ${s.precosVencidos?'warn':''}"><div class="lbl">Preços Vencidos</div><div class="val">${s.precosVencidos}</div><div class="sub">atualizar tarifa</div></div>
+            <div class="hosp-stat"><div class="lbl">Por Pacote</div><div class="val">${getList().filter(h=>(h.pacotes||[]).length>0).length}</div><div class="sub">vinculados</div></div>
+            <div class="hosp-stat ${s.pendencias?'warn':''}"><div class="lbl">Pendências</div><div class="val">${s.pendencias}</div><div class="sub">críticas</div></div>
+          </div>
+          <div class="hosp-tabs">
+            ${TABS.map(t => `<button class="hosp-tab ${_hospTab===t.id?'active':''}" data-tab="${t.id}">${t.label}${t.n?` <span class="hosp-tab-n">${t.n}</span>`:''}</button>`).join('')}
+          </div>
+          <div id="hosp-tab-content"></div>
+          <button class="hosp-james-float" data-act="float-james" title="Falar com James">🤖</button>
+        `;
+        wrap.querySelector('[data-act="add"]').addEventListener('click', () => openEditor(null));
+        wrap.querySelector('[data-act="add-reserva"]')?.addEventListener('click', () => { _hospTab = 'reservas'; render(); });
+        wrap.querySelector('[data-act="report"]')?.addEventListener('click', () => { _hospTab = 'precos'; render(); });
+        wrap.querySelector('[data-act="talk-james"]')?.addEventListener('click', () => { try { window.__james?.open?.(); } catch(e){} });
+        wrap.querySelector('[data-act="float-james"]')?.addEventListener('click', () => { try { window.__james?.open?.(); } catch(e){} });
+        wrap.querySelectorAll('.hosp-tab').forEach(b => b.addEventListener('click', () => { _hospTab = b.dataset.tab; render(); }));
+        renderTab();
+      }
+
+      function renderTab() {
+        const cont = wrap.querySelector('#hosp-tab-content');
+        if (!cont) return;
+        cont.innerHTML = '';
+        switch (_hospTab) {
+          case 'todos': renderTodos(cont); break;
+          case 'por-pacote': renderPorPacote(cont); break;
+          case 'precos': renderPrecos(cont); break;
+          case 'reservas': renderReservas(cont); break;
+          case 'marketing': renderMarketing(cont); break;
+          case 'parcerias': renderParcerias(cont); break;
+          case 'alertas': renderAlertas(cont); break;
+          default: renderTodos(cont);
+        }
+      }
+
+      function renderTodos(cont) {
+        const list = getList();
+        const pacotesSet = new Set(); list.forEach(h => (h.pacotes||[]).forEach(p => pacotesSet.add(p)));
+        cont.innerHTML = `
+          <div class="hosp-filters">
+            <input class="hosp-search" type="search" placeholder="🔎 Buscar hotel, região, rede…">
+            <select class="hosp-fregiao"><option value="">Região · todas</option>${REGIOES.map(r=>`<option value="${r.toLowerCase()}">${r}</option>`).join('')}</select>
+            <select class="hosp-fstatus"><option value="">Status · todos</option>${STATUS_LIST.map(s=>`<option>${s}</option>`).join('')}</select>
+            <select class="hosp-fpacote"><option value="">Pacote · todos</option><option value="__sem">Sem pacote</option>${[...pacotesSet].sort().map(p=>`<option value="${escapeHtml(p.toLowerCase())}">${escapeHtml(p)}</option>`).join('')}</select>
+            <select class="hosp-fnivel"><option value="">Nível · todos</option>${NIVEIS.map(n=>`<option value="${n}">${n}</option>`).join('')}</select>
+            <select class="hosp-festrelas"><option value="">Estrelas</option>${[3,4,5].map(n=>`<option value="${n}">${n}★</option>`).join('')}</select>
+          </div>
+          <div class="hosp-grid">
+            ${list.length === 0 ? `<div class="hosp-empty"><div class="hosp-empty-ico">🏨</div><h3>Nenhum hotel cadastrado</h3><p>Clique em <strong>＋ Adicionar Hotel</strong> pra montar a biblioteca de hospedagem da Fly.</p></div>` : list.map(h => renderCard(h)).join('')}
+          </div>`;
+        ['.hosp-search','.hosp-fregiao','.hosp-fstatus','.hosp-fpacote','.hosp-fnivel','.hosp-festrelas'].forEach(sel => {
+          const el = cont.querySelector(sel);
+          if (el) el.addEventListener(el.tagName==='INPUT'?'input':'change', applyFilters);
+        });
+        cont.querySelectorAll('.hosp-card').forEach(card => {
+          const id = card.getAttribute('data-id');
+          card.querySelector('[data-act="detail"]')?.addEventListener('click', (e) => { e.stopPropagation(); openDetail(id); });
+          card.querySelector('[data-act="edit"]')?.addEventListener('click', (e) => { e.stopPropagation(); openEditor(id); });
+          card.querySelector('[data-act="delete"]')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const htl = getById(id); if (!htl) return;
+            if (!confirm(`Excluir "${htl.nome}"?`)) return;
+            item.hoteis = getList().filter(h => h.id !== id);
+            persist(); render();
+          });
+          card.addEventListener('click', () => openDetail(id));
+        });
+      }
+
+      function renderPorPacote(cont) {
+        const list = getList();
+        if (!list.length) { cont.innerHTML = `<div class="hosp-empty"><div class="hosp-empty-ico">📦</div><h3>Sem hotéis</h3></div>`; return; }
+        const byPac = {};
+        list.forEach(h => { const pacs = h.pacotes||[]; if (!pacs.length) (byPac['__sem']=byPac['__sem']||[]).push(h); else pacs.forEach(p => (byPac[p]=byPac[p]||[]).push(h)); });
+        cont.innerHTML = PACOTES_FLY.map(nome => {
+          const hoteis = byPac[nome] || [];
+          const custoMed = hoteis.length ? hoteis.reduce((s,h)=>s+(Number(h.precoB2B)||0),0)/hoteis.length : 0;
+          return `<div class="hosp-pacote-card"><div class="hosp-pacote-head"><h3>📦 ${escapeHtml(nome)}</h3>
+            <div class="hosp-pacote-kpis"><span>${hoteis.length} hotéis</span><span>· média ${fmtBRL(custoMed)}/dia</span></div></div>
+            <div class="hosp-pacote-list">${hoteis.length ? hoteis.map(h => `
+              <div class="hosp-pacote-item" data-id="${escapeHtml(h.id)}">
+                <div style="width:48px;height:48px;border-radius:8px;background:#000 center/cover no-repeat;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px;border:1px solid rgba(255,255,255,.06);${h.fotoUrl?`background-image:url('${escapeHtml(h.fotoUrl)}')`:''}">${h.fotoUrl?'':'🏨'}</div>
+                <div style="flex:1;min-width:0;"><strong style="font-size:13px;color:#fff;">${escapeHtml(h.nome)}</strong><br><span style="font-size:10px;color:rgba(255,255,255,.55);">${escapeHtml(h.regiao||'')} · ${starsStr(h.estrelas)} · ${escapeHtml(h.nivelFly||'')}</span></div>
+                <div style="text-align:right;"><span style="font-size:13px;color:var(--hosp-blue-b);font-weight:600;">${fmtBRL(h.precoB2B)}</span><br><small style="font-size:9px;color:rgba(255,255,255,.45);">/diária</small></div>
+              </div>`).join('') : '<p style="color:rgba(255,255,255,.45);font-size:12px;padding:10px;">Nenhum hotel vinculado.</p>'}</div></div>`;
+        }).join('') + (byPac['__sem'] ? `<div class="hosp-pacote-card" style="border-color:rgba(160,160,160,.22);"><div class="hosp-pacote-head"><h3 style="color:rgba(255,255,255,.6);">🏨 Sem pacote</h3></div><div class="hosp-pacote-list">${byPac['__sem'].map(h=>`<div class="hosp-pacote-item" data-id="${escapeHtml(h.id)}"><strong style="font-size:12px;color:#fff;">${escapeHtml(h.nome)}</strong></div>`).join('')}</div></div>` : '');
+        cont.querySelectorAll('.hosp-pacote-item').forEach(el => el.addEventListener('click', () => openDetail(el.dataset.id)));
+      }
+
+      function renderPrecos(cont) {
+        const list = getList();
+        if (!list.length) { cont.innerHTML = `<div class="hosp-empty"><div class="hosp-empty-ico">💰</div><h3>Sem hotéis</h3></div>`; return; }
+        const byB2B = [...list].filter(h=>Number(h.precoB2B)>0).sort((a,b)=>Number(a.precoB2B)-Number(b.precoB2B));
+        const byMargem = [...list].filter(h=>Number(h.precoPublico)>0).sort((a,b)=>margin(b.precoPublico,b.precoB2B).pct-margin(a.precoPublico,a.precoB2B).pct);
+        const totB2B = list.reduce((s,h)=>s+(Number(h.precoB2B)||0),0);
+        const totPubl = list.reduce((s,h)=>s+(Number(h.precoPublico)||0),0);
+        cont.innerHTML = `
+          <div class="hosp-block"><div class="hosp-block-head"><h3>🏆 Rankings</h3></div>
+            <div class="hosp-rankings">
+              <div class="hosp-rank-block"><h4>💵 Menor diária B2B</h4><ol>${byB2B.slice(0,7).map(h=>`<li><span>${escapeHtml(h.nome)}</span><strong>${fmtBRL(h.precoB2B)}</strong></li>`).join('')||'<li><em style="color:rgba(255,255,255,.4)">—</em></li>'}</ol></div>
+              <div class="hosp-rank-block"><h4>📈 Maior margem %</h4><ol>${byMargem.slice(0,7).map(h=>{const m=margin(h.precoPublico,h.precoB2B);return `<li><span>${escapeHtml(h.nome)}</span><strong>${m.pct.toFixed(0)}%</strong></li>`;}).join('')||'<li><em style="color:rgba(255,255,255,.4)">—</em></li>'}</ol></div>
+            </div>
+          </div>
+          <div class="hosp-block"><div class="hosp-block-head"><h3>📊 Portfólio · preços por hotel</h3></div>
+            <table class="hosp-table"><thead><tr><th>Hotel</th><th>Região</th><th>★</th><th>Nível</th><th>B2B/dia</th><th>Público</th><th>Margem</th><th>%</th><th>Pacotes</th><th>Status</th></tr></thead>
+            <tbody>${list.map(h=>{const m=margin(h.precoPublico,h.precoB2B);const mc=m.abs<0?'neg':(m.pct<25&&Number(h.precoPublico)>0?'warn':'pos');return `
+              <tr data-id="${escapeHtml(h.id)}" style="cursor:pointer"><td><strong>${escapeHtml(h.nome)}</strong></td><td>${escapeHtml(h.regiao||'')}</td><td>${h.estrelas||'—'}</td><td>${escapeHtml(h.nivelFly||'')}</td>
+              <td>${fmtBRL(h.precoB2B)}</td><td>${fmtBRL(h.precoPublico)}</td><td class="${mc}">${fmtBRL(m.abs)}</td><td class="${mc}">${m.pct.toFixed(0)}%</td>
+              <td>${(h.pacotes||[]).slice(0,2).map(p=>`<span class="hosp-chip mini">${escapeHtml(p)}</span>`).join(' ')}</td><td>${escapeHtml(h.status||'ativo')}</td></tr>`;}).join('')}</tbody></table>
+          </div>`;
+        cont.querySelectorAll('tr[data-id]').forEach(tr => tr.addEventListener('click', () => openDetail(tr.dataset.id)));
+      }
+
+      function renderReservas(cont) {
+        const list = getList();
+        const reservas = [];
+        list.forEach(h => (h.reservas||[]).forEach(r => reservas.push({...r, hotelNome: h.nome, hotelId: h.id})));
+        reservas.sort((a,b) => new Date(a.checkin||0) - new Date(b.checkin||0));
+        cont.innerHTML = `
+          <div style="margin-bottom:16px;"><button class="apple-btn small" data-act="nova-reserva">📋 Nova Reserva</button></div>
+          ${reservas.length ? `
+            <div class="hosp-block"><div class="hosp-block-head"><h3>📋 Reservas</h3><span class="hosp-block-sub">${reservas.length} registrada${reservas.length>1?'s':''}</span></div>
+            <table class="hosp-table"><thead><tr><th>Cliente</th><th>Hotel</th><th>Check-in</th><th>Check-out</th><th>Quarto</th><th>Pax</th><th>Status</th><th>Responsável</th></tr></thead>
+            <tbody>${reservas.map(r=>`<tr data-id="${escapeHtml(r.hotelId)}" style="cursor:pointer"><td><strong>${escapeHtml(r.cliente||'—')}</strong></td><td>${escapeHtml(r.hotelNome)}</td><td>${escapeHtml(r.checkin||'')}</td><td>${escapeHtml(r.checkout||'')}</td><td>${escapeHtml(r.quarto||'')}</td><td>${r.pax||'—'}</td><td>${escapeHtml(r.statusReserva||'pendente')}</td><td>${escapeHtml(r.responsavel||'—')}</td></tr>`).join('')}</tbody></table></div>
+          ` : `<div class="hosp-empty" style="padding:40px"><div class="hosp-empty-ico">📋</div><h3>Sem reservas</h3><p>Adicione reservas vinculando clientes a hotéis com check-in, check-out e status.</p></div>`}`;
+        cont.querySelector('[data-act="nova-reserva"]')?.addEventListener('click', () => {
+          const nome = prompt('Qual hotel pra a reserva?\\n\\n'+list.map(h=>h.nome).join(', '));
+          if (!nome) return;
+          const found = list.find(h => h.nome.toLowerCase().includes(nome.toLowerCase()));
+          if (!found) { alert('Hotel não encontrado.'); return; }
+          openReservaEditor(found.id);
+        });
+        cont.querySelectorAll('tr[data-id]').forEach(tr => tr.addEventListener('click', () => openDetail(tr.dataset.id)));
+      }
+
+      function renderMarketing(cont) {
+        const list = getList();
+        const withMedia = list.filter(h => (h.fotoUrl||'').trim());
+        const withoutMedia = list.filter(h => !(h.fotoUrl||'').trim());
+        cont.innerHTML = `
+          <div class="hosp-block"><div class="hosp-block-head"><h3>📱 Cobertura de mídia</h3></div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:12px;">
+              <div class="hosp-stat ok"><div class="lbl">Com mídia</div><div class="val">${withMedia.length}</div></div>
+              <div class="hosp-stat ${withoutMedia.length?'warn':''}"><div class="lbl">Sem mídia</div><div class="val">${withoutMedia.length}</div></div>
+            </div>
+          </div>
+          ${withMedia.length ? `<div class="hosp-block"><div class="hosp-block-head"><h3>📸 Galeria</h3></div><div class="hosp-mkt-grid">${withMedia.map(h=>`<div class="hosp-mkt-card" data-id="${escapeHtml(h.id)}"><div class="hosp-mkt-media" style="${h.fotoUrl?`background-image:url('${escapeHtml(h.fotoUrl)}')`:''}">${h.fotoUrl?'':'🏨'}</div><div class="hosp-mkt-name">${escapeHtml(h.nome)}</div></div>`).join('')}</div></div>` : ''}
+          ${withoutMedia.length ? `<div class="hosp-block" style="border-color:rgba(255,107,107,.28);"><div class="hosp-block-head"><h3 style="color:#ff8c8c;">⚠️ Sem mídia</h3></div><div style="display:flex;flex-wrap:wrap;gap:6px;">${withoutMedia.map(h=>`<button class="hosp-chip" data-id="${escapeHtml(h.id)}" type="button" style="cursor:pointer;border-color:rgba(255,140,140,.3);background:rgba(255,140,140,.08);color:#ffb088;">${escapeHtml(h.nome)}</button>`).join('')}</div></div>` : ''}`;
+        cont.querySelectorAll('.hosp-mkt-card,[data-id]').forEach(el => { if(el.dataset.id) el.addEventListener('click', () => openDetail(el.dataset.id)); });
+      }
+
+      function renderParcerias(cont) {
+        const list = getList();
+        const byRede = {};
+        list.forEach(h => { const r = (h.rede||'').trim()||'__sem'; (byRede[r]=byRede[r]||[]).push(h); });
+        cont.innerHTML = `
+          <div class="hosp-block"><div class="hosp-block-head"><h3>🤝 Parcerias por rede hoteleira</h3></div>
+          <table class="hosp-table"><thead><tr><th>Rede</th><th>Hotéis</th><th>Contato</th><th>WhatsApp</th><th>Parceria</th><th>Desconto</th><th>Contrato</th><th>Validade</th></tr></thead>
+          <tbody>${Object.entries(byRede).sort((a,b)=>a[0]==='__sem'?1:(b[0]==='__sem'?-1:a[0].localeCompare(b[0]))).map(([rede,hoteis])=>{
+            const contatos=[...new Set(hoteis.map(h=>(h.contatoComercial||'').trim()).filter(Boolean))];
+            const whats=[...new Set(hoteis.map(h=>(h.whatsappComercial||'').trim()).filter(Boolean))];
+            const parcs=[...new Set(hoteis.map(h=>(h.statusParceria||'').trim()).filter(Boolean))];
+            const descs=[...new Set(hoteis.map(h=>(h.descontoFly||'').trim()).filter(Boolean))];
+            return `<tr><td><strong>${rede==='__sem'?'<em style="color:#ff8c8c">— sem rede —</em>':escapeHtml(rede)}</strong></td>
+            <td>${hoteis.map(h=>`<span class="hosp-chip mini" data-id="${escapeHtml(h.id)}" style="cursor:pointer">${escapeHtml(h.nome)}</span>`).join(' ')}</td>
+            <td>${contatos.join(', ')||'—'}</td><td>${whats.join(', ')||'—'}</td><td>${parcs.join(', ')||'—'}</td><td>${descs.join(', ')||'—'}</td>
+            <td>${hoteis.some(h=>h.contratoAnexado)?'✅':'—'}</td><td>${hoteis.map(h=>h.validadeTarifa).filter(Boolean).sort()[0]||'—'}</td></tr>`;
+          }).join('')}</tbody></table></div>`;
+        cont.querySelectorAll('.hosp-chip[data-id]').forEach(el => el.addEventListener('click', () => openDetail(el.dataset.id)));
+      }
+
+      function renderAlertas(cont) {
+        const list = getList();
+        const alerts = [];
+        const today = new Date(); today.setHours(0,0,0,0);
+        list.forEach(h => {
+          if (!Number(h.precoB2B)) alerts.push({icon:'💰',sev:'high',msg:'Sem preço B2B definido',htl:h});
+          if (!(h.fotoUrl||'').trim()) alerts.push({icon:'📸',sev:'medium',msg:'Sem foto principal',htl:h});
+          if (h.validadeTarifa) { const d=new Date(h.validadeTarifa);d.setHours(0,0,0,0);const days=Math.floor((d-today)/(864e5)); if(days<0) alerts.push({icon:'⏰',sev:'high',msg:`Tarifa VENCIDA há ${-days}d`,htl:h}); else if(days<15) alerts.push({icon:'⏰',sev:'medium',msg:`Tarifa vence em ${days}d`,htl:h}); }
+          if (h.status==='reserva-pendente') alerts.push({icon:'📋',sev:'high',msg:'Reserva pendente de confirmação',htl:h});
+          if (h.status==='problema-operacional') alerts.push({icon:'🚨',sev:'high',msg:'Problema operacional reportado',htl:h});
+          if ((h.pacotes||[]).length===0 && (h.status||'ativo')==='ativo') alerts.push({icon:'📦',sev:'low',msg:'Ativo mas sem pacote vinculado',htl:h});
+          const m=margin(h.precoPublico,h.precoB2B); if(Number(h.precoPublico)>0&&m.pct<20) alerts.push({icon:'📉',sev:'medium',msg:`Margem baixa (${m.pct.toFixed(0)}%)`,htl:h});
+        });
+        if (!alerts.length) { cont.innerHTML = `<div class="hosp-empty" style="padding:50px"><div class="hosp-empty-ico">✅</div><h3>Nenhum alerta</h3><p>Todos os hotéis estão com preço, mídia e status em ordem.</p></div>`; return; }
+        alerts.sort((a,b)=>({high:0,medium:1,low:2})[a.sev]-({high:0,medium:1,low:2})[b.sev]);
+        cont.innerHTML = `<div class="hosp-callout danger">🚨 ${alerts.length} alerta(s)</div>
+          <div class="hosp-block"><div class="hosp-alerts">${alerts.map(al=>`
+            <div class="hosp-alert sev-${al.sev}"><span class="hosp-alert-ico">${al.icon}</span><div class="hosp-alert-body"><div class="hosp-alert-msg">${escapeHtml(al.msg)}</div><div class="hosp-alert-atr">${escapeHtml(al.htl.nome)}${al.htl.regiao?' · '+escapeHtml(al.htl.regiao):''}</div></div>
+            <button class="apple-btn small" data-act="alert-edit" data-id="${escapeHtml(al.htl.id)}">✎ Corrigir</button></div>`).join('')}</div></div>`;
+        cont.querySelectorAll('[data-act="alert-edit"]').forEach(b => b.addEventListener('click', () => openEditor(b.dataset.id)));
+      }
+
+      function openReservaEditor(hotelId) {
+        const h = getById(hotelId); if (!h) return;
+        const ov = document.createElement('div'); ov.className = 'hosp-modal-overlay';
+        ov.innerHTML = `<div class="hosp-modal" style="max-width:500px;"><div class="hosp-modal-head"><h3>📋 Nova Reserva · ${escapeHtml(h.nome)}</h3><button class="hosp-modal-close" type="button">✕</button></div>
+          <div class="hosp-modal-body"><div class="hosp-form-grid">
+            <label>Cliente*<input id="rv_cliente" type="text" placeholder="Nome do cliente"></label>
+            <label>Pacote<select id="rv_pacote"><option value="">—</option>${PACOTES_FLY.map(p=>`<option>${p}</option>`).join('')}</select></label>
+            <label>Check-in<input id="rv_checkin" type="date"></label><label>Check-out<input id="rv_checkout" type="date"></label>
+            <label>Tipo de quarto<input id="rv_quarto" type="text" placeholder="Duplo, Suíte…"></label>
+            <label>Nº Pessoas<input id="rv_pax" type="number" value="2"></label>
+            <label>Responsável<input id="rv_resp" type="text"></label>
+            <label class="full">Obs<input id="rv_obs" type="text"></label>
+          </div></div>
+          <div class="hosp-modal-actions"><button class="apple-btn ghost" data-act="cancel">Cancelar</button><button class="apple-btn" data-act="save-reserva">Salvar</button></div></div>`;
+        document.body.appendChild(ov);
+        const close = () => ov.remove();
+        ov.querySelector('.hosp-modal-close').addEventListener('click', close);
+        ov.querySelector('[data-act="cancel"]').addEventListener('click', close);
+        ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+        ov.querySelector('[data-act="save-reserva"]').addEventListener('click', () => {
+          const cliente = (ov.querySelector('#rv_cliente')?.value||'').trim();
+          if (!cliente) { alert('Nome do cliente é obrigatório.'); return; }
+          if (!Array.isArray(h.reservas)) h.reservas = [];
+          h.reservas.push({ id:'rsv-'+Date.now().toString(36), cliente, pacote:ov.querySelector('#rv_pacote')?.value||'', checkin:ov.querySelector('#rv_checkin')?.value||'', checkout:ov.querySelector('#rv_checkout')?.value||'', quarto:ov.querySelector('#rv_quarto')?.value||'', pax:Number(ov.querySelector('#rv_pax')?.value)||2, statusReserva:'pendente', responsavel:(ov.querySelector('#rv_resp')?.value||'').trim(), obs:(ov.querySelector('#rv_obs')?.value||'').trim(), criadoEm:Date.now() });
+          persist(); close(); render();
+        });
+      }
+
+      function openEditor(id) {
+        const h = id ? (getById(id) || {}) : {};
+        const isNew = !id;
+        const ov = document.createElement('div'); ov.className = 'hosp-modal-overlay';
+        ov.innerHTML = `<div class="hosp-modal"><div class="hosp-modal-head"><h3>${isNew?'＋ Novo Hotel':'✎ Editar Hotel'}</h3><button class="hosp-modal-close" type="button">✕</button></div>
+          <div class="hosp-modal-body">
+            <div class="hosp-form-section"><h4>📍 Identificação</h4><div class="hosp-form-grid">
+              <label class="full">Nome do hotel*<input id="hf_nome" type="text" value="${escapeHtml(h.nome||'')}" placeholder="Ex: Hilton Business Bay"></label>
+              <label>Rede hoteleira<input id="hf_rede" type="text" value="${escapeHtml(h.rede||'')}" placeholder="Ex: Hilton, Marriott"></label>
+              <label>Cidade<select id="hf_cidade"><option value="">—</option>${['Dubai','Abu Dhabi','Sharjah'].map(c=>`<option ${(h.cidade||'')===c?'selected':''}>${c}</option>`).join('')}</select></label>
+              <label>Região<select id="hf_regiao"><option value="">—</option>${REGIOES.map(r=>`<option ${(h.regiao||'')===r?'selected':''}>${r}</option>`).join('')}</select></label>
+              <label>Estrelas<select id="hf_estrelas">${[0,3,4,5].map(n=>`<option value="${n}" ${(h.estrelas||0)==n?'selected':''}>${n||'—'}</option>`).join('')}</select></label>
+              <label>Nível Fly<select id="hf_nivel"><option value="">—</option>${NIVEIS.map(n=>`<option ${(h.nivelFly||'')===n?'selected':''}>${n}</option>`).join('')}</select></label>
+              <label class="full">Link Google Maps<input id="hf_maps" type="url" value="${escapeHtml(h.mapsUrl||'')}"></label>
+              <label class="full">Descrição curta<input id="hf_descCurta" type="text" value="${escapeHtml(h.descricaoCurta||'')}"></label>
+              <label class="full">Descrição completa<textarea id="hf_descCompleta" rows="3">${escapeHtml(h.descricaoCompleta||'')}</textarea></label>
+              <label class="full">Tags<input id="hf_tags" type="text" value="${escapeHtml((h.tags||[]).join(', '))}" placeholder="luxo, vista mar, família"></label>
+            </div></div>
+            <div class="hosp-form-section"><h4>🎬 Mídia</h4><div class="hosp-form-grid">
+              <label class="full">Foto principal (URL)<input id="hf_fotoUrl" type="url" value="${escapeHtml(h.fotoUrl||'')}"></label>
+              <label class="full">Vídeo (URL)<input id="hf_videoUrl" type="url" value="${escapeHtml(h.videoUrl||'')}"></label>
+            </div></div>
+            <div class="hosp-form-section"><h4>🏊 Estrutura & Benefícios</h4>
+              <div class="hosp-form-checks">
+                ${Object.entries({cafe:'☕ Café da manhã',piscina:'🏊 Piscina',academia:'💪 Academia',rooftop:'🌇 Rooftop',spa:'🧖 Spa',praia:'🏖️ Praia',transfer:'🚗 Transfer',kidsclub:'👶 Kids club',allInclusive:'🍽️ All inclusive',wifi:'📶 Wi-Fi',estacionamento:'🅿️ Estacionamento',roomService:'🛎️ Room service',restaurante:'🍴 Restaurante',lavanderia:'👔 Lavanderia'}).map(([k,label])=>`<label><input type="checkbox" id="hf_${k}" ${h[k]?'checked':''}>${label}</label>`).join('')}
+              </div>
+            </div>
+            <div class="hosp-form-section"><h4>💰 Preços</h4><div class="hosp-form-grid">
+              <label>Preço B2B / diária (R$)<input id="hf_precoB2B" type="number" step="0.01" value="${h.precoB2B||''}"></label>
+              <label>Preço público / diária (R$)<input id="hf_precoPublico" type="number" step="0.01" value="${h.precoPublico||''}"></label>
+              <label>Média mensal (R$)<input id="hf_mediaMensal" type="number" step="0.01" value="${h.mediaMensal||''}"></label>
+              <label>Comissão %<input id="hf_comissao" type="number" step="0.1" value="${h.comissao||''}"></label>
+              <label>Validade da tarifa<input id="hf_validade" type="date" value="${escapeHtml(h.validadeTarifa||'')}"></label>
+              <label>Tipo de quarto principal<input id="hf_quartoTipo" type="text" value="${escapeHtml(h.quartoTipo||'')}" placeholder="Duplo Standard"></label>
+            </div></div>
+            <div class="hosp-form-section"><h4>🤝 Relacionamento</h4><div class="hosp-form-grid">
+              <label>Contato comercial<input id="hf_contato" type="text" value="${escapeHtml(h.contatoComercial||'')}"></label>
+              <label>WhatsApp<input id="hf_whatsapp" type="text" value="${escapeHtml(h.whatsappComercial||'')}" placeholder="+971…"></label>
+              <label>E-mail<input id="hf_email" type="email" value="${escapeHtml(h.emailComercial||'')}"></label>
+              <label>Status parceria<select id="hf_statusParceria"><option value="">—</option>${['sem-contato','contato-iniciado','negociando','parceiro','contrato-assinado','prioridade-fly'].map(s=>`<option ${(h.statusParceria||'')===s?'selected':''}>${s}</option>`).join('')}</select></label>
+              <label>Desconto Fly %<input id="hf_desconto" type="text" value="${escapeHtml(h.descontoFly||'')}"></label>
+              <label>Responsável interno<input id="hf_responsavel" type="text" value="${escapeHtml(h.responsavel||'')}"></label>
+            </div></div>
+            <div class="hosp-form-section"><h4>⚙️ Operação</h4><div class="hosp-form-grid">
+              <label>Check-in<input id="hf_checkinHora" type="text" value="${escapeHtml(h.checkinHora||'')}" placeholder="15:00"></label>
+              <label>Check-out<input id="hf_checkoutHora" type="text" value="${escapeHtml(h.checkoutHora||'')}" placeholder="12:00"></label>
+              <label>Prazo mín. reserva<input id="hf_prazoReserva" type="text" value="${escapeHtml(h.prazoReserva||'')}" placeholder="48h antes"></label>
+              <label class="full">Política cancelamento<input id="hf_politica" type="text" value="${escapeHtml(h.politicaCancelamento||'')}"></label>
+              <label class="full">Obs internas<textarea id="hf_obs" rows="2">${escapeHtml(h.obsInternas||'')}</textarea></label>
+            </div></div>
+            <div class="hosp-form-section"><h4>📦 Vínculos & Status</h4><div class="hosp-form-grid">
+              <label class="full">Pacotes vinculados<input id="hf_pacotes" type="text" value="${escapeHtml((h.pacotes||[]).join(', '))}" placeholder="Dubai Explorer, Dubai Family"></label>
+              <label class="full">Status<select id="hf_status">${STATUS_LIST.map(s=>`<option ${(h.status||'ativo')===s?'selected':''}>${s}</option>`).join('')}</select></label>
+            </div></div>
+          </div>
+          <div class="hosp-modal-actions"><button class="apple-btn ghost" data-act="cancel">Cancelar</button><button class="apple-btn" data-act="save">Salvar</button></div></div>`;
+        document.body.appendChild(ov);
+        const close = () => ov.remove();
+        ov.querySelector('.hosp-modal-close').addEventListener('click', close);
+        ov.querySelector('[data-act="cancel"]').addEventListener('click', close);
+        ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+        ov.querySelector('[data-act="save"]').addEventListener('click', () => {
+          const get = (id) => ov.querySelector('#'+id)?.value;
+          const nome = (get('hf_nome')||'').trim();
+          if (!nome) { alert('Nome é obrigatório.'); return; }
+          const pacStr = (get('hf_pacotes')||'').trim();
+          const pacotes = pacStr ? pacStr.split(',').map(s=>s.trim()).filter(Boolean) : [];
+          const tagsStr = (get('hf_tags')||'').trim();
+          const tags = tagsStr ? tagsStr.split(',').map(s=>s.trim()).filter(Boolean) : [];
+          const bens = {};
+          ['cafe','piscina','academia','rooftop','spa','praia','transfer','kidsclub','allInclusive','wifi','estacionamento','roomService','restaurante','lavanderia'].forEach(k => { bens[k] = !!ov.querySelector('#hf_'+k)?.checked; });
+          const payload = {
+            id: h.id || newId(), nome,
+            rede: (get('hf_rede')||'').trim(), cidade: get('hf_cidade')||'', regiao: get('hf_regiao')||'',
+            estrelas: Number(get('hf_estrelas'))||0, nivelFly: get('hf_nivel')||'',
+            mapsUrl: (get('hf_maps')||'').trim(), descricaoCurta: (get('hf_descCurta')||'').trim(),
+            descricaoCompleta: (get('hf_descCompleta')||'').trim(), tags,
+            fotoUrl: (get('hf_fotoUrl')||'').trim(), videoUrl: (get('hf_videoUrl')||'').trim(),
+            ...bens,
+            precoB2B: Number(get('hf_precoB2B'))||0, precoPublico: Number(get('hf_precoPublico'))||0,
+            mediaMensal: Number(get('hf_mediaMensal'))||0, comissao: Number(get('hf_comissao'))||0,
+            validadeTarifa: get('hf_validade')||'', quartoTipo: (get('hf_quartoTipo')||'').trim(),
+            contatoComercial: (get('hf_contato')||'').trim(), whatsappComercial: (get('hf_whatsapp')||'').trim(),
+            emailComercial: (get('hf_email')||'').trim(), statusParceria: get('hf_statusParceria')||'',
+            descontoFly: (get('hf_desconto')||'').trim(), responsavel: (get('hf_responsavel')||'').trim(),
+            checkinHora: (get('hf_checkinHora')||'').trim(), checkoutHora: (get('hf_checkoutHora')||'').trim(),
+            prazoReserva: (get('hf_prazoReserva')||'').trim(), politicaCancelamento: (get('hf_politica')||'').trim(),
+            obsInternas: (get('hf_obs')||'').trim(),
+            pacotes, status: get('hf_status')||'ativo',
+            reservas: h.reservas || [],
+            criadoEm: h.criadoEm || Date.now(), atualizadoEm: Date.now(),
+          };
+          const list = getList();
+          const ix = list.findIndex(x => x.id === payload.id);
+          if (ix >= 0) list[ix] = { ...list[ix], ...payload };
+          else list.push(payload);
+          persist(); close(); render();
+        });
+      }
+
+      function openDetail(id) {
+        const h = getById(id); if (!h) return;
+        const m = margin(h.precoPublico, h.precoB2B);
+        const ov = document.createElement('div'); ov.className = 'hosp-modal-overlay';
+        const heroBg = (h.fotoUrl||'').trim() ? `style="background-image:url('${escapeHtml(h.fotoUrl)}')"` : '';
+        const bens = Object.entries(BENEFICIOS_ICONS).filter(([k])=>h[k]).map(([k,ico])=>ico+' '+k.replace(/([A-Z])/g,' $1'));
+        const reservas = h.reservas || [];
+        ov.innerHTML = `<div class="hosp-modal hosp-modal-detail">
+          <div class="hosp-detail-hero" ${heroBg}>
+            <button class="hosp-modal-close" type="button">✕</button>
+            <div class="hosp-detail-hero-grad">
+              <span class="hosp-card-status status-${escapeHtml(h.status||'ativo')}">${escapeHtml(h.status||'ativo')}</span>
+              ${h.estrelas?`<span style="color:#FFD700;font-size:16px;margin-left:8px;">${starsStr(h.estrelas)}</span>`:''}
+              <h2>${escapeHtml(h.nome)}</h2>
+              <div class="hosp-detail-meta">${[h.rede,h.regiao,h.cidade,h.nivelFly].filter(Boolean).map(x=>escapeHtml(x)).join(' · ')}</div>
+            </div>
+          </div>
+          <div class="hosp-detail-body">
+            <div class="hosp-detail-kpis">
+              <div><span class="lbl">B2B/dia</span><strong>${fmtBRL(h.precoB2B)}</strong></div>
+              <div><span class="lbl">Público</span><strong>${fmtBRL(h.precoPublico)}</strong></div>
+              <div><span class="lbl">Margem</span><strong>${fmtBRL(m.abs)}</strong></div>
+              <div><span class="lbl">Margem %</span><strong>${m.pct.toFixed(1)}%</strong></div>
+              ${h.mediaMensal?`<div><span class="lbl">Média/mês</span><strong>${fmtBRL(h.mediaMensal)}</strong></div>`:''}
+              ${h.comissao?`<div><span class="lbl">Comissão</span><strong>${h.comissao}%</strong></div>`:''}
+            </div>
+            ${h.descricaoCurta?`<p style="font-size:14px;color:rgba(255,255,255,.85);font-style:italic;border-left:2px solid var(--hosp-blue);padding-left:10px;margin:10px 0;">${escapeHtml(h.descricaoCurta)}</p>`:''}
+            ${h.descricaoCompleta?`<p style="font-size:13px;color:rgba(255,255,255,.75);line-height:1.6;margin:10px 0 16px;">${escapeHtml(h.descricaoCompleta)}</p>`:''}
+            ${bens.length?`<div style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:4px;">${bens.map(b=>`<span class="hosp-chip">${b}</span>`).join('')}</div>`:''}
+            <div class="hosp-detail-grid">
+              <div class="hosp-detail-block"><h4>⚙️ Operação</h4><dl>
+                ${h.quartoTipo?`<dt>Quarto</dt><dd>${escapeHtml(h.quartoTipo)}</dd>`:''}
+                ${h.checkinHora?`<dt>Check-in</dt><dd>${escapeHtml(h.checkinHora)}</dd>`:''}
+                ${h.checkoutHora?`<dt>Check-out</dt><dd>${escapeHtml(h.checkoutHora)}</dd>`:''}
+                ${h.prazoReserva?`<dt>Prazo reserva</dt><dd>${escapeHtml(h.prazoReserva)}</dd>`:''}
+                ${h.politicaCancelamento?`<dt>Cancelamento</dt><dd>${escapeHtml(h.politicaCancelamento)}</dd>`:''}
+              </dl></div>
+              <div class="hosp-detail-block"><h4>🤝 Parceria</h4><dl>
+                ${h.contatoComercial?`<dt>Contato</dt><dd>${escapeHtml(h.contatoComercial)}</dd>`:''}
+                ${h.whatsappComercial?`<dt>WhatsApp</dt><dd>${escapeHtml(h.whatsappComercial)}</dd>`:''}
+                ${h.emailComercial?`<dt>E-mail</dt><dd>${escapeHtml(h.emailComercial)}</dd>`:''}
+                ${h.statusParceria?`<dt>Parceria</dt><dd>${escapeHtml(h.statusParceria)}</dd>`:''}
+                ${h.descontoFly?`<dt>Desconto Fly</dt><dd>${escapeHtml(h.descontoFly)}</dd>`:''}
+                ${h.responsavel?`<dt>Responsável</dt><dd>${escapeHtml(h.responsavel)}</dd>`:''}
+              </dl></div>
+              <div class="hosp-detail-block"><h4>📦 Pacotes</h4>
+                <div style="display:flex;flex-wrap:wrap;gap:5px;">${(h.pacotes||[]).length?(h.pacotes||[]).map(p=>`<span class="hosp-chip">${escapeHtml(p)}</span>`).join(''):'<em style="color:rgba(255,255,255,.45);font-size:12px;">nenhum</em>'}</div>
+              </div>
+              ${h.mapsUrl?`<div class="hosp-detail-block"><h4>📍 Mapa</h4><a class="apple-btn ghost small" href="${escapeHtml(h.mapsUrl)}" target="_blank" rel="noopener">Google Maps ↗</a></div>`:''}
+            </div>
+            ${reservas.length?`<div class="hosp-detail-block" style="margin-top:14px;"><h4>📋 Reservas (${reservas.length})</h4>
+              <table class="hosp-table" style="font-size:11px;"><thead><tr><th>Cliente</th><th>Check-in</th><th>Check-out</th><th>Quarto</th><th>Status</th></tr></thead>
+              <tbody>${reservas.map(r=>`<tr><td>${escapeHtml(r.cliente||'—')}</td><td>${escapeHtml(r.checkin||'')}</td><td>${escapeHtml(r.checkout||'')}</td><td>${escapeHtml(r.quarto||'')}</td><td>${escapeHtml(r.statusReserva||'pendente')}</td></tr>`).join('')}</tbody></table></div>`:''}
+            <div class="hosp-detail-block" style="margin-top:14px;"><h4>📝 Histórico</h4><dl>
+              <dt>Criado em</dt><dd>${h.criadoEm?new Date(h.criadoEm).toLocaleString('pt-BR'):'—'}</dd>
+              <dt>Atualizado em</dt><dd>${h.atualizadoEm?new Date(h.atualizadoEm).toLocaleString('pt-BR'):'—'}</dd>
+            </dl></div>
+          </div>
+          <div class="hosp-modal-actions">
+            <button class="apple-btn ghost" data-act="close-detail">Fechar</button>
+            <button class="apple-btn" data-act="edit-from-detail">✎ Editar</button>
+          </div></div>`;
+        document.body.appendChild(ov);
+        const close = () => ov.remove();
+        ov.querySelector('.hosp-modal-close').addEventListener('click', close);
+        ov.querySelector('[data-act="close-detail"]').addEventListener('click', close);
+        ov.querySelector('[data-act="edit-from-detail"]').addEventListener('click', () => { close(); openEditor(h.id); });
+        ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+      }
+
+      render();
+    }
+
+    /* Hospedagem · API global window.__flyHospedagem */
+    (function _hospPublicAPI() {
+      function _root() { try { return (typeof data !== 'undefined' && (data['ECOSSISTEMA FLY'] || data)) || {}; } catch (e) { return {}; } }
+      function findHospItems() {
+        const out = []; const r = _root();
+        Object.keys(r).forEach(k => { const t = r[k]; if (t && Array.isArray(t.items)) t.items.forEach((it,idx) => { if (it && it.format === 'hospedagem' && Array.isArray(it.hoteis)) out.push({topic:k,item:it,idx}); }); });
+        return out;
+      }
+      function allHoteis() { const out = []; findHospItems().forEach(({item}) => (item.hoteis||[]).forEach(h => out.push(h))); return out; }
+      function _margin(pv,cb){const p=Number(pv)||0,c=Number(cb)||0;return{abs:p-c,pct:p>0?((p-c)/p*100):0};}
+      function summary() {
+        const list = allHoteis();
+        const ativos = list.filter(h=>{const s=h.status||'ativo';return s==='ativo'||s==='parceiro-fly'||s==='hotel-principal'||s==='confirmado';}).length;
+        const parcerias = list.filter(h=>h.status==='parceiro-fly'||(h.statusParceria||'')==='parceiro'||(h.statusParceria||'')==='contrato-assinado').length;
+        return { total:list.length, ativos, parcerias, regioes:[...new Set(list.map(h=>h.regiao).filter(Boolean))], pacotes:[...new Set(list.flatMap(h=>h.pacotes||[]))] };
+      }
+      function alerts() {
+        const list = allHoteis(); const out = []; const today = new Date(); today.setHours(0,0,0,0);
+        list.forEach(h => {
+          if (!Number(h.precoB2B)) out.push({icon:'💰',sev:'high',msg:'Sem preço B2B',nome:h.nome,id:h.id});
+          if (!(h.fotoUrl||'').trim()) out.push({icon:'📸',sev:'medium',msg:'Sem foto',nome:h.nome,id:h.id});
+          if (h.validadeTarifa){const d=new Date(h.validadeTarifa);d.setHours(0,0,0,0);if(d<today) out.push({icon:'⏰',sev:'high',msg:'Tarifa vencida',nome:h.nome,id:h.id});}
+        });
+        return out;
+      }
+      function findByName(nome) {
+        if (!nome) return null; const n = nome.toLowerCase();
+        const list = allHoteis();
+        return list.find(h=>(h.nome||'').toLowerCase()===n) || list.find(h=>(h.nome||'').toLowerCase().includes(n)) || null;
+      }
+      function create(data) {
+        const items = findHospItems(); if (!items.length) return {ok:false,msg:'Nenhum item hospedagem encontrado.'};
+        const item = items[0].item;
+        const id = 'htl-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
+        const h = {id,nome:data.nome||'Sem nome',rede:data.rede||'',cidade:data.cidade||'Dubai',regiao:data.regiao||'',estrelas:Number(data.estrelas)||0,nivelFly:data.nivelFly||'',precoB2B:Number(data.precoB2B)||0,precoPublico:Number(data.precoPublico)||0,pacotes:data.pacotes||[],status:'ativo',cafe:!!data.cafe,piscina:!!data.piscina,academia:!!data.academia,criadoEm:Date.now(),atualizadoEm:Date.now()};
+        item.hoteis.push(h);
+        try{if(typeof saveData==='function')saveData();}catch(e){}
+        return {ok:true,msg:`Hotel "${h.nome}" criado.`,data:h};
+      }
+      window.__flyHospedagem = { list:allHoteis, summary, alerts, findByName, findHospItems, allHoteis, create };
+    })();
+
     function renderMetasItemView(item, topicData, idx) {
       itemView.innerHTML = '';
       const topicName = (currentTopic && currentTopic.name) || 'tópico';
@@ -19116,7 +19855,7 @@
       it.id = it.id || base.id;
       it.categoria = it.categoria || '';
       it.folder = it.folder || '';
-      it.format = ['pacotes', 'presskit', 'hierarchy', 'bases', 'sellers', 'influencers', 'metas', 'operacoes', 'atracoes', 'default'].includes(it.format) ? it.format : 'default';
+      it.format = ['pacotes', 'presskit', 'hierarchy', 'bases', 'sellers', 'influencers', 'metas', 'operacoes', 'atracoes', 'hospedagem', 'default'].includes(it.format) ? it.format : 'default';
       it.descricao = it.descricao || '';
       it.inclui = Array.isArray(it.inclui) ? it.inclui : [];
       it.publico = it.publico || '';
@@ -24411,6 +25150,11 @@
           switchTo('item');
           return;
         }
+        if (it.format === 'hospedagem') {
+          renderHospedagemFlyItemView(it, topicData, idx);
+          switchTo('item');
+          return;
+        }
       }
 
       const hub = document.createElement('div');
@@ -25265,6 +26009,14 @@
                 <div class="format-desc">Biblioteca de experiências · custos B2B · margem · vínculo com pacotes · mídia · fornecedores · alertas do James</div>
               </div>
             </label>
+            <label class="format-opt ${it.format === 'hospedagem' ? 'active' : ''}">
+              <input type="radio" name="m_format" value="hospedagem" ${it.format === 'hospedagem' ? 'checked' : ''}>
+              <div class="format-card hospedagem">
+                <div class="format-ico">🏨</div>
+                <div class="format-name">Hospedagem <span class="format-badge">CENTRAL</span></div>
+                <div class="format-desc">Hotéis · tarifas B2B · reservas · média mensal · pacotes · parcerias · marketing · alertas James</div>
+              </div>
+            </label>
           </div>
 
           <!-- 🔗 CONNECTION REGISTRY · diagrama do format escolhido -->
@@ -25603,7 +26355,7 @@
         }
 
         const formatRadio = modal.querySelector('input[name="m_format"]:checked');
-        const chosenFormat = ['default', 'pacotes', 'presskit', 'hierarchy', 'bases', 'sellers', 'influencers', 'metas', 'operacoes', 'atracoes'].includes(formatRadio?.value) ? formatRadio.value : 'default';
+        const chosenFormat = ['default', 'pacotes', 'presskit', 'hierarchy', 'bases', 'sellers', 'influencers', 'metas', 'operacoes', 'atracoes', 'hospedagem'].includes(formatRadio?.value) ? formatRadio.value : 'default';
         const updated = {
           id: it.id,
           name: modal.querySelector('#m_name').value.trim(),

@@ -1532,10 +1532,122 @@
     },
   };
 
+  /* ======================== HOSPEDAGEM ======================== */
+  const HOSPEDAGEM = {
+    hotel_add: {
+      desc: 'Cadastra novo hotel na Central de Hospedagem',
+      params: {
+        nome: 'nome do hotel (obrigatório)',
+        cidade: 'cidade (ex: Dubai, Abu Dhabi)',
+        categoria: 'luxo | premium | standard | econômico | boutique | resort',
+        estrelas: 'número de estrelas (1-5)',
+        diaria_b2b: 'diária B2B em R$',
+        diaria_pub: 'diária pública em R$',
+      },
+      run(p) {
+        if (!p.nome) return { ok: false, msg: 'Nome do hotel é obrigatório.' };
+        const api = window.__flyHospedagem;
+        if (!api || !api.create) return { ok: false, msg: 'API de hospedagem não disponível. Navegue até um painel com formato "hospedagem" primeiro.' };
+        const result = api.create(p);
+        if (result.ok) dispatchUpdate({ entity: 'hotel', action: 'add', data: result.data });
+        return result;
+      },
+    },
+
+    hotel_edit: {
+      desc: 'Edita um hotel existente na Central de Hospedagem',
+      params: {
+        nome: 'nome ou ID do hotel a editar (obrigatório)',
+        campo: 'campo a alterar (opcional)',
+        valor: 'novo valor do campo (opcional)',
+      },
+      run(p) {
+        if (!p.nome) return { ok: false, msg: 'Informe o nome do hotel a editar.' };
+        const api = window.__flyHospedagem;
+        if (!api || !api.update) return { ok: false, msg: 'API de hospedagem não disponível.' };
+        const changes = {};
+        if (p.campo && p.valor) changes[p.campo] = p.valor;
+        Object.keys(p).forEach(k => { if (!['nome','campo','valor'].includes(k) && p[k] !== undefined) changes[k] = p[k]; });
+        return api.update(p.nome, changes);
+      },
+    },
+
+    hotel_delete: {
+      desc: 'Remove um hotel da Central de Hospedagem',
+      params: { nome: 'nome ou ID do hotel a remover (obrigatório)' },
+      run(p) {
+        if (!p.nome) return { ok: false, msg: 'Nome do hotel é obrigatório.' };
+        const api = window.__flyHospedagem;
+        if (!api || !api.remove) return { ok: false, msg: 'API de hospedagem não disponível.' };
+        return api.remove(p.nome);
+      },
+    },
+
+    hotel_list: {
+      desc: 'Lista todos os hotéis cadastrados na Central de Hospedagem',
+      params: {
+        cidade: 'filtro por cidade (opcional)',
+        categoria: 'filtro por categoria (opcional)',
+      },
+      run(p) {
+        const api = window.__flyHospedagem;
+        if (!api) return { ok: false, msg: 'API de hospedagem não disponível.' };
+        let list = api.list();
+        if (p.cidade) list = list.filter(h => (h.cidade||'').toLowerCase().includes(String(p.cidade).toLowerCase()));
+        if (p.categoria) list = list.filter(h => (h.categoria||'').toLowerCase() === String(p.categoria).toLowerCase());
+        if (!list.length) return { ok: true, msg: 'Nenhum hotel encontrado com esses filtros.' };
+        const names = list.map(h => {
+          const d = Number(h.diariaB2B) > 0 ? ` (B2B R$ ${Number(h.diariaB2B).toLocaleString('pt-BR')}/noite)` : '';
+          return `"${h.nome}"${d}`;
+        }).join(', ');
+        return { ok: true, msg: `${list.length} hotel(is): ${names}.` };
+      },
+    },
+
+    hotel_query: {
+      desc: 'Consulta/resumo de um hotel ou resumo geral da Central de Hospedagem',
+      params: { q: 'nome do hotel ou query (se omitido, retorna resumo geral)' },
+      run(p) {
+        const api = window.__flyHospedagem;
+        if (!api) return { ok: false, msg: 'API de hospedagem não disponível.' };
+        if (p.q) {
+          const h = api.findByName(p.q);
+          if (!h) return { ok: false, msg: `Hotel "${p.q}" não encontrado.` };
+          const parts = [`🏨 "${h.nome}"`];
+          if (h.cidade) parts.push(`cidade: ${h.cidade}`);
+          if (h.estrelas) parts.push(`${h.estrelas}★`);
+          if (Number(h.diariaB2B)) parts.push(`B2B: R$ ${Number(h.diariaB2B).toLocaleString('pt-BR')}/noite`);
+          if (Number(h.diariaPublica)) parts.push(`público: R$ ${Number(h.diariaPublica).toLocaleString('pt-BR')}/noite`);
+          parts.push(`status: ${h.status || 'ativo'}`);
+          return { ok: true, msg: parts.join(' · ') };
+        }
+        const s = api.summary();
+        return { ok: true, msg: `Central de Hospedagem: ${s.total} hotel(is), ${s.ativos} ativo(s). Diária média B2B: R$ ${(s.mediaB2B||0).toFixed(0)}.` };
+      },
+    },
+
+    hotel_reserva: {
+      desc: 'Cria uma reserva em um hotel',
+      params: {
+        hotel: 'nome do hotel (obrigatório)',
+        checkin: 'data de check-in (YYYY-MM-DD)',
+        checkout: 'data de check-out (YYYY-MM-DD)',
+        hospede: 'nome do hóspede',
+        quartos: 'número de quartos (default: 1)',
+      },
+      run(p) {
+        if (!p.hotel) return { ok: false, msg: 'Nome do hotel é obrigatório.' };
+        const api = window.__flyHospedagem;
+        if (!api || !api.addReserva) return { ok: false, msg: 'API de hospedagem não disponível.' };
+        return api.addReserva(p);
+      },
+    },
+  };
+
   /* ----------------------------------------------------------
      CATÁLOGO COMPLETO + RUNNER
      ---------------------------------------------------------- */
-  const ALL_ACTIONS = Object.assign({}, NAVIGATION, COFRE, VENDAS, FLY_CUP, WAR, PROJETOS, FASE3, PACOTES, ATRACOES);
+  const ALL_ACTIONS = Object.assign({}, NAVIGATION, COFRE, VENDAS, FLY_CUP, WAR, PROJETOS, FASE3, PACOTES, ATRACOES, HOSPEDAGEM);
 
   function listActions() {
     return Object.entries(ALL_ACTIONS).map(([name, def]) => ({

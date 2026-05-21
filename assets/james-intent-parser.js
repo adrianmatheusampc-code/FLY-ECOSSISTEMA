@@ -79,6 +79,58 @@
       confidence: 0.88, requiresConfirmation: false,
     },
 
+    /* === HOSPEDAGEM · CENTRAL DE HOSPEDAGEM (ALTA PRIORIDADE) ===
+       Padrões para criar/editar/listar/consultar hotéis na Central de Hospedagem.
+       Precisam vir ANTES dos padrões de pacotes. */
+    {
+      // "cria/cadastra/adiciona hotel [nome]"
+      re: /\b(?:cri[ae]|cadastra|adicion[ae]|registr[ae])\s+(?:um?\s+|novo?\s+|um\s+novo\s+|uma\s+nova\s+)?(?:hotel|h[oó]tel|pousada|resort|hostel|hospedagem)\b/i,
+      type: 'hotel', subtype: 'hotel_add', category: 'hospedagem',
+      confidence: 0.98, requiresConfirmation: false,
+    },
+    {
+      // "edita/atualiza/muda o hotel [nome]"
+      re: /\b(?:edita|edit[ae]r|atualiza|muda|altera|modifica)\s+(?:o\s+|a\s+)?(?:hotel|h[oó]tel|pousada|resort|hostel)\b/i,
+      type: 'hotel', subtype: 'hotel_edit', category: 'hospedagem',
+      confidence: 0.98, requiresConfirmation: false,
+    },
+    {
+      // "muda/atualiza o preço/diária/status/categoria do hotel [nome]"
+      re: /\b(?:muda|atualiza|altera|troca|seta|define)\s+(?:o\s+|a\s+)?(?:pre[cç]o|di[áa]ria|tarifa|status|categoria|estrelas?|contato|endere[cç]o|cidade)\s+(?:d[aoe]\s+|d[aoe]s?\s+)?(?:hotel|h[oó]tel|pousada|resort)\b/i,
+      type: 'hotel', subtype: 'hotel_edit', category: 'hospedagem',
+      confidence: 0.92, requiresConfirmation: false,
+    },
+    {
+      // "remove/exclui/deleta/apaga hotel [nome]"
+      re: /\b(?:remove|exclui|tira|apag[ae]|deleta)\s+(?:o\s+|a\s+)?(?:hotel|h[oó]tel|pousada|resort|hostel)\b/i,
+      type: 'hotel', subtype: 'hotel_delete', category: 'hospedagem',
+      confidence: 0.98, requiresConfirmation: true,
+    },
+    {
+      // "lista/quais/mostra hotéis" / "que hotéis temos"
+      re: /\b(?:lista|liste|quais|que|mostra|mostre|todos)\s+(?:os\s+|as\s+)?(?:hot[ée]is|pousadas|resorts|hospedagens)\b/i,
+      type: 'hotel', subtype: 'hotel_list', category: 'hospedagem',
+      confidence: 0.97, requiresConfirmation: false,
+    },
+    {
+      // "quantos hotéis" / "total de hotéis" / "resumo dos hotéis"
+      re: /\b(?:quantos?\s+hot[ée]is|total\s+de\s+hot[ée]is|resumo\s+(?:d[aoe]s?\s+)?(?:hot[ée]is|hospedagem))\b/i,
+      type: 'hotel', subtype: 'hotel_query', category: 'hospedagem',
+      confidence: 0.96, requiresConfirmation: false,
+    },
+    {
+      // "cria/adiciona reserva [hotel]" / "reserva no hotel [X]"
+      re: /\b(?:cri[ae]|cadastra|adicion[ae]|registr[ae]|faz|fa[cç]a)\s+(?:uma?\s+|nova?\s+)?reserva\b/i,
+      type: 'hotel', subtype: 'hotel_reserva', category: 'hospedagem',
+      confidence: 0.95, requiresConfirmation: false,
+    },
+    {
+      // "vincula/coloca hotel [X] no pacote [Y]"
+      re: /\b(?:vincula|coloca|inclui|p[ôo]e|adicion[ae])\s+(?:o?\s+)?(?:hotel|h[oó]tel)\s+(.+?)\s+(?:no|na|ao|em)\s+(?:pacote\s+)?/i,
+      type: 'hotel', subtype: 'hotel_edit', category: 'hospedagem',
+      confidence: 0.90, requiresConfirmation: false,
+    },
+
     /* === PACOTES · ALTA PRIORIDADE (vem antes de tudo pra não cair em CRM/vendas genéricos) ===
        Estes padrões só disparam quando há contexto claro de pacote/produto/passeio/passageiro
        ou quando o nome de um pacote (ex: "dubai", "explorer") aparece no comando. */
