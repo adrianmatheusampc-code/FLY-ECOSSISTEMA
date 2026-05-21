@@ -222,9 +222,9 @@
 
 .fly-detail__orbit {
   position: absolute;
-  top: 52%;
+  top: var(--fly-detail-orbit-top, 52%);
   left: 50%;
-  width: min(56vw, 590px);
+  width: var(--fly-detail-orbit-size, clamp(510px, 58vmin, 660px));
   aspect-ratio: 1;
   transform: translate(-50%, -50%) scale(0.9);
   border: 2px solid rgba(255, 188, 48, 0.86);
@@ -297,7 +297,7 @@
 
 .topic--structure {
   top: 22%;
-  right: 93%;
+  right: var(--fly-topic-diagonal-l, 93%);
   padding: 6px 12px 6px 0;
   transform: translateY(-50%);
   text-align: right;
@@ -311,7 +311,7 @@
 
 .topic--products {
   top: 25%;
-  left: 93%;
+  left: var(--fly-topic-diagonal-r, 93%);
   padding: 6px 0 6px 12px;
   transform: translateY(-50%);
   text-align: left;
@@ -327,7 +327,7 @@
 
 .topic--sustainability {
   top: 50%;
-  left: 101%;
+  left: var(--fly-topic-cardinal-r, 101%);
   padding: 6px 0 6px 12px;
   transform: translateY(-50%);
   text-align: left;
@@ -335,7 +335,7 @@
 
 .topic--marketing {
   top: 78%;
-  left: 93%;
+  left: var(--fly-topic-diagonal-r, 93%);
   padding: 6px 0 6px 12px;
   transform: translateY(-50%);
   text-align: left;
@@ -356,7 +356,7 @@
 
 .topic--partners {
   top: 78%;
-  right: 93%;
+  right: var(--fly-topic-diagonal-l, 93%);
   padding: 6px 12px 6px 0;
   transform: translateY(-50%);
   text-align: right;
@@ -371,7 +371,7 @@
 
 .topic--network {
   top: 50%;
-  right: 101%;
+  right: var(--fly-topic-cardinal-l, 101%);
   padding: 6px 12px 6px 0;
   transform: translateY(-50%);
   text-align: right;
@@ -387,6 +387,26 @@
   50% {
     transform: scaleX(1);
     opacity: 1;
+  }
+}
+
+@media (min-width: 1440px) {
+  .fly-war-space-timeline {
+    --fly-detail-orbit-size: clamp(590px, 58vmin, 700px);
+    --fly-detail-orbit-top: 54%;
+    --fly-topic-diagonal-r: 91%;
+    --fly-topic-cardinal-r: 97%;
+    --fly-topic-diagonal-l: 91%;
+    --fly-topic-cardinal-l: 97%;
+  }
+
+  .fly-detail__center {
+    top: clamp(52px, 7vh, 76px);
+  }
+
+  .fly-topic {
+    max-width: 190px;
+    font-size: clamp(10px, 0.74vw, 13px);
   }
 }
 
@@ -6494,4 +6514,3 @@ body.fly-exp-open .fly-exp-trigger { opacity: 0; pointer-events: none; }
   .fly-mem-bar__track { width: 36px; }
   .fly-mem-bar__label { min-width: 36px; }
 }
-

@@ -265,12 +265,61 @@ export class FlyWarSpaceTimeline {
 
   getFocusCameraPosition(earth) {
     const base = earth.group.userData.basePosition;
-    return new THREE.Vector3(base.x, this.isMobile ? 0.1 : -0.12, this.isMobile ? 3.9 : 4.2);
+    const profile = this.getViewportProfile();
+    return new THREE.Vector3(base.x, profile.focusY, profile.focusZ);
   }
 
   getFocusCameraTarget(earth) {
     const base = earth.group.userData.basePosition;
     return new THREE.Vector3(base.x, base.y - earth.radius * 0.02, base.z);
+  }
+
+  getViewportProfile() {
+    const width = this.width || window.innerWidth || 1280;
+    const height = this.height || window.innerHeight || 720;
+    const isLargeDesktop = !this.isMobile && width >= 1440;
+    const isUltraWide = width / Math.max(1, height) >= 1.7;
+
+    if (this.isMobile) {
+      return { focusY: 0.1, focusZ: 3.95, focusScale: 1.02, detailLabelScale: 0.9, detailRouteScale: 0.92 };
+    }
+
+    if (isLargeDesktop) {
+      return {
+        focusY: isUltraWide ? -0.02 : -0.06,
+        focusZ: isUltraWide ? 4.75 : 4.6,
+        focusScale: isUltraWide ? 0.98 : 1,
+        detailLabelScale: 0.82,
+        detailRouteScale: 0.82
+      };
+    }
+
+    return { focusY: -0.12, focusZ: 4.25, focusScale: 1.04, detailLabelScale: 0.9, detailRouteScale: 0.9 };
+  }
+
+  updateResponsiveCssVars() {
+    if (!this.container) return;
+
+    const width = this.width || window.innerWidth || 1280;
+    const height = this.height || window.innerHeight || 720;
+    const isLargeDesktop = !this.isMobile && width >= 1440;
+    const orbitMin = isLargeDesktop ? 590 : 510;
+    const orbitMax = isLargeDesktop ? 700 : 660;
+    const orbitTarget = Math.min(width * (isLargeDesktop ? 0.44 : 0.48), height * (isLargeDesktop ? 0.62 : 0.58));
+    const orbitSize = THREE.MathUtils.clamp(orbitTarget, orbitMin, orbitMax);
+
+    this.container.style.setProperty('--fly-detail-orbit-size', `${Math.round(orbitSize)}px`);
+    this.container.style.setProperty('--fly-detail-orbit-top', isLargeDesktop ? '54%' : '52%');
+    this.container.style.setProperty('--fly-topic-diagonal-r', isLargeDesktop ? '91%' : '93%');
+    this.container.style.setProperty('--fly-topic-cardinal-r', isLargeDesktop ? '97%' : '101%');
+    this.container.style.setProperty('--fly-topic-diagonal-l', isLargeDesktop ? '91%' : '93%');
+    this.container.style.setProperty('--fly-topic-cardinal-l', isLargeDesktop ? '97%' : '101%');
+  }
+
+  getFocusEarthScale(earth) {
+    const profile = this.getViewportProfile();
+    const goldTrim = earth?.variant === 'gold' ? 0.96 : 1;
+    return profile.focusScale * goldTrim;
   }
 
   setOverviewZoom(value) {
@@ -293,6 +342,8 @@ export class FlyWarSpaceTimeline {
   applyLabelScaleToEarth(earth) {
     if (!earth) return;
     const scale = this.labelScale || 1;
+    const profile = this.getViewportProfile();
+    const isDetailEarth = this.viewMode === 'detail' && earth === this.selectedEarth;
     const sprites = [earth.labelSprite, ...(earth.routeLabels || [])].filter(Boolean);
 
     sprites.forEach((sprite) => {
@@ -301,7 +352,9 @@ export class FlyWarSpaceTimeline {
       if (!baseScale || !basePosition) return;
 
       const isTimelineLabel = sprite === earth.labelSprite;
-      const effectiveScale = isTimelineLabel ? scale : Math.max(1, scale * 0.9);
+      const effectiveScale = isTimelineLabel
+        ? scale * (isDetailEarth ? profile.detailLabelScale : 1)
+        : Math.max(0.82, scale * (isDetailEarth ? profile.detailRouteScale : 0.82));
       sprite.scale.set(baseScale.x * effectiveScale, baseScale.y * effectiveScale, baseScale.z);
       sprite.position.copy(basePosition);
       if (isTimelineLabel) {
@@ -445,6 +498,7 @@ export class FlyWarSpaceTimeline {
       });
     }
     this.tourTimeline?.kill();
+    this.applyLabelScaleToEarth(earth);
 
     this.earths.forEach((item) => {
       item.group.visible = item === earth;
@@ -460,10 +514,11 @@ export class FlyWarSpaceTimeline {
     }
 
     gsap.killTweensOf([this.camera.position, this.cameraTarget, earth.group.scale]);
+    const focusScale = this.getFocusEarthScale(earth);
     gsap.to(earth.group.scale, {
-      x: 1.08,
-      y: 1.08,
-      z: 1.08,
+      x: focusScale,
+      y: focusScale,
+      z: focusScale,
       duration: 1,
       ease: 'power3.out'
     });
@@ -501,6 +556,7 @@ export class FlyWarSpaceTimeline {
 
     this.earths.forEach((earth) => {
       earth.group.visible = true;
+      this.applyLabelScaleToEarth(earth);
       gsap.to(earth.group.scale, {
         x: 1,
         y: 1,
@@ -769,6 +825,7 @@ export class FlyWarSpaceTimeline {
     const rect = this.container.getBoundingClientRect();
     this.width = Math.max(1, rect.width || window.innerWidth);
     this.height = Math.max(1, rect.height || window.innerHeight);
+    this.updateResponsiveCssVars();
 
     if (this.renderer) {
       const pixelRatio = Math.min(window.devicePixelRatio || 1, this.isMobile ? 1.35 : 1.85);
@@ -790,6 +847,13 @@ export class FlyWarSpaceTimeline {
         this.camera.fov = 43; // desktop
       }
       this.camera.updateProjectionMatrix();
+
+      if (this.viewMode === 'detail' && this.selectedEarth) {
+        this.camera.position.copy(this.getFocusCameraPosition(this.selectedEarth));
+        this.cameraTarget.copy(this.getFocusCameraTarget(this.selectedEarth));
+        this.selectedEarth.group.scale.setScalar(this.getFocusEarthScale(this.selectedEarth));
+        this.applyLabelScaleToEarth(this.selectedEarth);
+      }
     }
 
     if (this.starfield?.material) {
