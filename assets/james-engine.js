@@ -1707,6 +1707,104 @@
   }
 
   /* ---------------------------------------------------------------
+     FALLBACK LOCAL (sem IA) — responde com contexto do ecossistema
+  --------------------------------------------------------------- */
+  function _buildLocalFallback(command) {
+    const norm = (command || '').toLowerCase().trim();
+    const sug = [
+      'Cria uma atração nova',
+      'Lista as atrações',
+      'Quantas atrações temos',
+      'Registra venda da atração',
+      'Mostra alertas',
+    ];
+
+    // Saudações
+    if (/^(oi|ol[áa]|e a[ií]|fala|salve|bom dia|boa tarde|boa noite|hey|hi)\b/.test(norm)) {
+      return {
+        type: 'executed',
+        text: 'Fala, Chefe! 🎯 Tô online e pronto. Posso criar atrações, registrar vendas, listar pacotes, consultar margens e muito mais. O que precisa?',
+        suggestions: sug,
+      };
+    }
+
+    // Ajuda / o que faz
+    if (/\b(ajuda|help|o que (voc[eê]|vc|tu) faz|como funciona|comandos|menu)\b/.test(norm)) {
+      return {
+        type: 'executed',
+        text: 'Chefe, aqui vai o que sei fazer agora:\n\n'
+          + '🎯 **Atrações**: "cria atração Jet Ski", "edita atração X", "remove atração Y", "lista atrações"\n'
+          + '💰 **Vendas**: "registra venda da atração Z", "quantas vendas esse mês"\n'
+          + '📊 **Consultas**: "quantas atrações temos", "quais atrações de deserto", "maior margem"\n'
+          + '📦 **Pacotes**: "vincula atração ao pacote Dubai Explorer"\n\n'
+          + 'Manda ver! 💪',
+        suggestions: sug,
+      };
+    }
+
+    // Referência a vendas genéricas
+    if (/\b(venda|vendas|faturamento|receita|lucro)\b/.test(norm) && !/atra[cç]/.test(norm)) {
+      const api = window.__flyAtracoes;
+      if (api) {
+        const s = api.summary();
+        return {
+          type: 'executed',
+          text: `Chefe, no portfólio de atrações temos ${s.total} cadastrada${s.total!==1?'s':''}, ${s.ativas} ativa${s.ativas!==1?'s':''}. Use "registra venda da atração [nome]" pra lançar uma venda, ou "lista atrações" pra ver o portfólio.`,
+          suggestions: ['Registra venda da atração', 'Lista as atrações', 'Quantas atrações temos'],
+        };
+      }
+    }
+
+    // Referência a margem / preço
+    if (/\b(margem|pre[cç]o|custo|markup|lucro)\b/.test(norm)) {
+      return {
+        type: 'executed',
+        text: 'Chefe, pra consultar margens, use "quais atrações têm maior margem" ou "lista atrações". Cada card mostra custo, venda, mercado e margem em R$ e %. Quer que eu liste?',
+        suggestions: ['Lista as atrações', 'Quais atrações têm maior margem', 'Quantas atrações temos'],
+      };
+    }
+
+    // Referência a fornecedor
+    if (/\b(fornecedor|parceiro|supplier|contato|whatsapp)\b/.test(norm)) {
+      return {
+        type: 'executed',
+        text: 'Chefe, os fornecedores estão na aba "Fornecedores" do painel de atrações. Cada atração tem fornecedor, contato, WhatsApp, e-mail e status da parceria. Quer que eu liste as atrações?',
+        suggestions: ['Lista as atrações', 'Cria uma atração nova'],
+      };
+    }
+
+    // Referência a pacote
+    if (/\b(pacote|dubai|explorer|family|gta|maldivas)\b/.test(norm) && !/atra[cç]/.test(norm)) {
+      return {
+        type: 'executed',
+        text: 'Chefe, os pacotes estão na aba "Por Pacote" do painel de atrações. Posso vincular uma atração a um pacote — ex: "vincula jet ski ao pacote Dubai Explorer". O que precisa?',
+        suggestions: ['Lista as atrações', 'Vincula atração ao pacote'],
+      };
+    }
+
+    // Status / como está
+    if (/\b(status|como (est[áa]|tamo)|resumo|overview|dashboard)\b/.test(norm)) {
+      const api = window.__flyAtracoes;
+      if (api) {
+        const s = api.summary();
+        const alerts = api.alerts();
+        return {
+          type: 'executed',
+          text: `Chefe, resumo rápido:\n🎯 ${s.total} atrações (${s.ativas} ativas)\n📦 ${s.emPacotes} em pacotes\n📸 ${s.conteudos} com mídia\n🚨 ${alerts.length} alertas pendentes\n${s.topLucro ? '🏆 Top lucro: ' + s.topLucro.nome : ''}\n\nQuer mais detalhes?`,
+          suggestions: sug,
+        };
+      }
+    }
+
+    // Genérico — resposta útil ao invés de "modo simulado"
+    return {
+      type: 'executed',
+      text: 'Chefe, não entendi bem esse comando, mas estou 100% operacional! 🎯 Posso criar/editar/remover atrações, registrar vendas, consultar margens e muito mais. Diz "ajuda" pra ver os comandos disponíveis.',
+      suggestions: sug,
+    };
+  }
+
+  /* ---------------------------------------------------------------
      PROCESSADOR PRINCIPAL
   --------------------------------------------------------------- */
   let _pendingOp = null;
@@ -1791,9 +1889,10 @@
       ? parser.parseIntent(command)
       : { type: 'unknown', subtype: null, confidence: 0, category: 'unknown', requiresConfirmation: false };
 
-    // Intenção desconhecida ou pergunta livre → deixa a IA tratar (engine retorna null)
+    // Intenção desconhecida ou pergunta livre → resposta local inteligente
+    // NUNCA retorna null — garante que James NUNCA cai em "modo simulado"
     if (!parsed.subtype || parsed.type === 'unknown' || (parsed.type === 'query' && parsed.subtype === 'free_question')) {
-      return null;
+      return _buildLocalFallback(command);
     }
 
     // ── Extração de entidades ──

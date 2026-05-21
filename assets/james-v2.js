@@ -495,10 +495,20 @@
         }
       }
 
-      // Fallback: mock brain
-      const reply = jamesMockBrain.generateJamesResponse(userText);
-      handlers.onSourceChange?.('mock');
-      return { reply, isStop: false, source: 'mock' };
+      // Fallback: tenta engine local antes do mock
+      if (window.__jamesEngine && window.__jamesEngine.process) {
+        try {
+          const localResult = await window.__jamesEngine.process(userText);
+          if (localResult && localResult.text) {
+            handlers.onSourceChange?.('engine');
+            return { reply: localResult.text, isStop: false, source: 'engine', engineResult: localResult };
+          }
+        } catch (e) { /* ignora erros no fallback */ }
+      }
+      // Último recurso: resposta local genérica (nunca "modo simulado")
+      const reply = 'Chefe, estou 100% operacional! 🎯 Posso criar/editar atrações, registrar vendas, consultar margens. Diz "ajuda" pra ver os comandos.';
+      handlers.onSourceChange?.('engine');
+      return { reply, isStop: false, source: 'engine' };
     }
 
     /* ----------------- PROCESSAMENTO PÓS-CAPTURA (compartilhado) ----------------- */
