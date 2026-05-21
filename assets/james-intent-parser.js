@@ -27,6 +27,52 @@
                        confidence base, requiresConfirmation
      ---------------------------------------------------------- */
   const PATTERNS = [
+    /* === ATRAÇÕES · CENTRAL DE ATRAÇÕES (MÁXIMA PRIORIDADE) ===
+       Padrões para criar/editar/listar/consultar atrações na Central de Atrações.
+       Precisam vir ANTES dos padrões de pacotes pra não cair em pacote_add_experiencia. */
+    {
+      // "cria/cadastra/adiciona atração [nome]"
+      re: /\b(?:cri[ae]|cadastra|adicion[ae]|registr[ae]|lan[cç][ae])\s+(?:uma?\s+|nova?\s+|um\s+novo\s+|uma\s+nova\s+)?(?:atra[cç][ãa]o|attra[cç][ãa]o)\b/i,
+      type: 'atracao', subtype: 'atracao_add', category: 'atracoes',
+      confidence: 0.98, requiresConfirmation: false,
+    },
+    {
+      // "edita/atualiza/muda a atração [nome]"
+      re: /\b(?:edita|edit[ae]r|atualiza|muda|altera|modifica)\s+(?:a\s+|o\s+)?(?:atra[cç][ãa]o|attra[cç][ãa]o)\b/i,
+      type: 'atracao', subtype: 'atracao_edit', category: 'atracoes',
+      confidence: 0.98, requiresConfirmation: false,
+    },
+    {
+      // "muda/atualiza o preço/custo/fornecedor/status do [nome da atração]"
+      re: /\b(?:muda|atualiza|altera|troca|seta|define)\s+(?:o\s+|a\s+)?(?:pre[cç]o|custo|fornecedor|status|categoria|cidade|hor[áa]rio|dura[cç][ãa]o)\s+(?:d[aoe]\s+|d[aoe]s?\s+)?(?:atra[cç][ãa]o\s+)?/i,
+      type: 'atracao', subtype: 'atracao_edit', category: 'atracoes',
+      confidence: 0.92, requiresConfirmation: false,
+    },
+    {
+      // "remove/exclui/deleta/apaga atração [nome]"
+      re: /\b(?:remove|exclui|tira|apag[ae]|deleta)\s+(?:a\s+|o\s+)?(?:atra[cç][ãa]o|attra[cç][ãa]o)\b/i,
+      type: 'atracao', subtype: 'atracao_delete', category: 'atracoes',
+      confidence: 0.98, requiresConfirmation: true,
+    },
+    {
+      // "lista/quais/mostra atrações" / "que atrações temos"
+      re: /\b(?:lista|liste|quais|que|mostra|mostre|todas)\s+(?:as\s+|os\s+)?(?:atra[cç][õo]es|attra[cç][õo]es)\b/i,
+      type: 'atracao', subtype: 'atracao_list', category: 'atracoes',
+      confidence: 0.97, requiresConfirmation: false,
+    },
+    {
+      // "quantas atrações" / "total de atrações"
+      re: /\b(?:quantas?\s+atra[cç][õo]es|total\s+de\s+atra[cç][õo]es|resumo\s+(?:das?\s+)?atra[cç][õo]es)\b/i,
+      type: 'atracao', subtype: 'atracao_query', category: 'atracoes',
+      confidence: 0.96, requiresConfirmation: false,
+    },
+    {
+      // "vincula/coloca [atração] no pacote [X]" / "coloca jet ski no dubai explorer"
+      re: /\b(?:vincula|coloca|inclui|p[ôo]e|adicion[ae])\s+(?:a?\s+)?(?:atra[cç][ãa]o\s+)?(.+?)\s+(?:no|na|ao|em)\s+(?:pacote\s+)?/i,
+      type: 'atracao', subtype: 'atracao_edit', category: 'atracoes',
+      confidence: 0.88, requiresConfirmation: false,
+    },
+
     /* === PACOTES · ALTA PRIORIDADE (vem antes de tudo pra não cair em CRM/vendas genéricos) ===
        Estes padrões só disparam quando há contexto claro de pacote/produto/passeio/passageiro
        ou quando o nome de um pacote (ex: "dubai", "explorer") aparece no comando. */
@@ -49,14 +95,14 @@
       confidence: 0.95, requiresConfirmation: false,
     },
     {
-      // "adiciona/cria passeio/experiência [nome]"
-      re: /\b(?:adicion[ae]|cria|cadastra|inclui|p[ôo]e|coloca)\s+(?:um\s+|uma\s+|novo\s+|nova\s+)?(?:passeio|experiencia|experi[êe]ncia|atra[cç][ãa]o|tour)\b/i,
+      // "adiciona/cria passeio/experiência [nome]" (NÃO inclui "atração" — vai pra Central de Atrações)
+      re: /\b(?:adicion[ae]|cria|cadastra|inclui|p[ôo]e|coloca)\s+(?:um\s+|uma\s+|novo\s+|nova\s+)?(?:passeio|experiencia|experi[êe]ncia|tour)\b/i,
       type: 'pacote', subtype: 'pacote_add_experiencia', category: 'pacotes',
       confidence: 0.96, requiresConfirmation: false,
     },
     {
-      // "remove/exclui passeio/experiência"
-      re: /\b(?:remove|exclui|tira|apag[ae]|deleta)\s+(?:o\s+|a\s+)?(?:passeio|experiencia|experi[êe]ncia|atra[cç][ãa]o|tour)\b/i,
+      // "remove/exclui passeio/experiência" (NÃO inclui "atração" — vai pra Central de Atrações)
+      re: /\b(?:remove|exclui|tira|apag[ae]|deleta)\s+(?:o\s+|a\s+)?(?:passeio|experiencia|experi[êe]ncia|tour)\b/i,
       type: 'pacote', subtype: 'pacote_remove_experiencia', category: 'pacotes',
       confidence: 0.97, requiresConfirmation: true,
     },
@@ -70,7 +116,8 @@
       // "adiciona custo do pacote / voo / hotel / passeio / passagem"
       // Custos DO PACOTE (por viagem) — voo, hotel, alimentação, jet ski, etc.
       // Tem prioridade sobre o padrão genérico "adiciona custo"
-      re: /\b(?:adicion[ae]|cria|cadastra|inclui|lan[cç][ae])\s+(?:um\s+|uma\s+|novo\s+|nova\s+|o\s+|a\s+)?(?:custo\s+do\s+pacote|voo|passagem|hotel|hospedagem|jet\s*ski|deserto|safari|burj|aquaventure|museu|cruise|alimenta[cç][ãa]o|ingresso|transfer|carro\s+de\s+passeio|passeio|atra[cç][ãa]o)\b/i,
+      // NÃO inclui "atração" — esse padrão agora vai pra Central de Atrações
+      re: /\b(?:adicion[ae]|cria|cadastra|inclui|lan[cç][ae])\s+(?:um\s+|uma\s+|novo\s+|nova\s+|o\s+|a\s+)?(?:custo\s+do\s+pacote|voo|passagem|hotel|hospedagem|jet\s*ski|deserto|safari|burj|aquaventure|museu|cruise|alimenta[cç][ãa]o|ingresso|transfer|carro\s+de\s+passeio|passeio)\b/i,
       type: 'pacote', subtype: 'pacote_add_custo_pacote', category: 'pacotes',
       confidence: 0.97, requiresConfirmation: false,
     },

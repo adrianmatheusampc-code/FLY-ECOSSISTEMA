@@ -17150,11 +17150,11 @@
     }
 
     /* ============================================================
-       ATRAÇÕES · API global window.__flyAtracoes (Phase 3)
-       Read-only API + sugestões/alertas heurísticos. Usada por:
+       ATRAÇÕES · API global window.__flyAtracoes (Phase 3 + 4)
+       Read + Write API + sugestões/alertas heurísticos. Usada por:
          • Aba "💡 Sugestões" do painel.
          • James brain (buildFlyContext injeta resumo).
-       Write commands (criar/editar via James) ficam pra Phase 4.
+         • James actions (atracao_add/edit/delete via james-actions.js).
        ============================================================ */
     (function _atrPublicAPI() {
       function _root() { try { return (typeof data !== 'undefined' && (data['ECOSSISTEMA FLY'] || data)) || {}; } catch (e) { return {}; } }
@@ -17282,9 +17282,105 @@
         return allAtracoes().filter(a => Array.isArray(a.pacotes) && a.pacotes.some(p => (p||'').toLowerCase().includes(q)));
       }
 
+      function create(payload) {
+        const entries = findAtracoesItems();
+        if (!entries.length) return { ok: false, msg: 'Nenhum painel de atrações encontrado. Crie um item com formato "atracoes" primeiro.' };
+        const { item } = entries[0];
+        if (!Array.isArray(item.atracoes)) item.atracoes = [];
+        const id = 'atr-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6);
+        const taxa = Number(payload.taxaCambio) || 1.47;
+        const custoAed = Number(payload.custoB2BAed) || 0;
+        const vendaAed = Number(payload.precoVendaAed) || 0;
+        const mercAed  = Number(payload.precoMercadoAed) || 0;
+        const atr = {
+          id,
+          nome: payload.nome || '',
+          categoria: payload.categoria || '',
+          cidade: payload.cidade || '',
+          localizacao: payload.localizacao || '',
+          mapsUrl: payload.mapsUrl || '',
+          descricaoCurta: payload.descricaoCurta || '',
+          descricaoCompleta: payload.descricaoCompleta || '',
+          fotoUrl: payload.fotoUrl || '',
+          videoUrl: payload.videoUrl || '',
+          taxaCambio: taxa,
+          custoB2BAed: custoAed,
+          custoB2B: Number(payload.custoB2B) || (custoAed ? Math.round(custoAed * taxa * 100) / 100 : 0),
+          precoMercadoAed: mercAed,
+          precoMercado: Number(payload.precoMercado) || (mercAed ? Math.round(mercAed * taxa * 100) / 100 : 0),
+          precoVendaAed: vendaAed,
+          precoVenda: Number(payload.precoVenda) || (vendaAed ? Math.round(vendaAed * taxa * 100) / 100 : 0),
+          moedaOriginal: payload.moedaOriginal || 'AED',
+          fornecedor: payload.fornecedor || '',
+          contatoFornecedor: payload.contatoFornecedor || '',
+          emailFornecedor: payload.emailFornecedor || '',
+          validadePreco: payload.validadePreco || '',
+          horario: payload.horario || '',
+          duracao: payload.duracao || '',
+          capacidade: Number(payload.capacidade) || 0,
+          idadeMin: Number(payload.idadeMin) || 0,
+          incluso: payload.incluso || '',
+          observacoesOp: payload.observacoesOp || '',
+          pacotes: Array.isArray(payload.pacotes) ? payload.pacotes : (payload.pacotes ? String(payload.pacotes).split(',').map(s => s.trim()).filter(Boolean) : []),
+          status: payload.status || 'ativa',
+          criadoEm: Date.now(),
+          atualizadoEm: Date.now(),
+        };
+        item.atracoes.push(atr);
+        try { saveData(); } catch (e) {}
+        window.dispatchEvent(new CustomEvent('fly:data-update', { detail: { entity: 'atracao', action: 'create', data: atr } }));
+        return { ok: true, msg: `Atração "${atr.nome}" criada com sucesso.`, data: atr };
+      }
+
+      function update(idOrName, changes) {
+        const all = allAtracoes();
+        let target;
+        if (idOrName) {
+          target = all.find(a => a.id === idOrName);
+          if (!target) {
+            const q = String(idOrName).toLowerCase().trim();
+            target = all.find(a => (a.nome||'').toLowerCase() === q) || all.find(a => (a.nome||'').toLowerCase().includes(q));
+          }
+        }
+        if (!target) return { ok: false, msg: `Atração "${idOrName}" não encontrada.` };
+        const updatable = ['nome','categoria','cidade','localizacao','mapsUrl','descricaoCurta','descricaoCompleta',
+          'fotoUrl','videoUrl','taxaCambio','custoB2BAed','custoB2B','precoMercadoAed','precoMercado',
+          'precoVendaAed','precoVenda','fornecedor','contatoFornecedor','emailFornecedor','validadePreco',
+          'horario','duracao','capacidade','idadeMin','incluso','observacoesOp','status'];
+        const changed = [];
+        updatable.forEach(k => {
+          if (changes[k] !== undefined && changes[k] !== null) { target[k] = changes[k]; changed.push(k); }
+        });
+        if (changes.pacotes !== undefined) {
+          target.pacotes = Array.isArray(changes.pacotes) ? changes.pacotes : String(changes.pacotes).split(',').map(s => s.trim()).filter(Boolean);
+          changed.push('pacotes');
+        }
+        if (!changed.length) return { ok: false, msg: 'Nenhum campo informado para atualizar.' };
+        target.atualizadoEm = Date.now();
+        try { saveData(); } catch (e) {}
+        window.dispatchEvent(new CustomEvent('fly:data-update', { detail: { entity: 'atracao', action: 'update', data: target } }));
+        return { ok: true, msg: `Atração "${target.nome}" atualizada: ${changed.join(', ')}.`, data: target };
+      }
+
+      function remove(idOrName) {
+        const entries = findAtracoesItems();
+        for (const { item: itm } of entries) {
+          const q = String(idOrName).toLowerCase().trim();
+          const idx = itm.atracoes.findIndex(a => a.id === idOrName || (a.nome||'').toLowerCase() === q || (a.nome||'').toLowerCase().includes(q));
+          if (idx >= 0) {
+            const removed = itm.atracoes.splice(idx, 1)[0];
+            try { saveData(); } catch (e) {}
+            window.dispatchEvent(new CustomEvent('fly:data-update', { detail: { entity: 'atracao', action: 'delete', data: removed } }));
+            return { ok: true, msg: `Atração "${removed.nome}" removida.`, data: removed };
+          }
+        }
+        return { ok: false, msg: `Atração "${idOrName}" não encontrada.` };
+      }
+
       window.__flyAtracoes = {
         list, summary, alerts, suggestions, findByName, byCategoria, byPacote,
         findAtracoesItems, allAtracoes,
+        create, update, remove,
       };
     })();
 

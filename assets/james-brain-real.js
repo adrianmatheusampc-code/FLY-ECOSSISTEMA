@@ -147,10 +147,10 @@
       }
     } catch (e) {}
 
-    // ATRAÇÕES — Central de Atrações Fly (read-only API)
-    // Resumo + top 10 atrações + alertas + sugestões. Permite ao James
-    // responder perguntas como "qual atração tem mais margem?", "quais
-    // estão sem fornecedor?", "sugira um pacote pra família".
+    // ATRAÇÕES — Central de Atrações Fly (read + write API)
+    // Resumo + top 10 atrações + alertas + sugestões. James pode criar,
+    // editar e remover atrações via ACTIONs: atracao_add, atracao_edit,
+    // atracao_delete, atracao_list, atracao_query, atracao_find.
     try {
       if (window.__flyAtracoes && window.__flyAtracoes.summary) {
         const sum = window.__flyAtracoes.summary();

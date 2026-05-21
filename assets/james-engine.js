@@ -1568,8 +1568,10 @@
       ? parser.parseIntent(command)
       : { type: 'unknown', subtype: null, confidence: 0, category: 'unknown', requiresConfirmation: false };
 
-    // Intenção desconhecida ou pergunta livre → deixa a IA tratar (engine retorna null)
-    if (!parsed.subtype || parsed.type === 'unknown' || (parsed.type === 'query' && parsed.subtype === 'free_question')) {
+    // Intenção desconhecida, pergunta livre ou atrações → deixa a IA tratar (engine retorna null)
+    if (!parsed.subtype || parsed.type === 'unknown'
+        || (parsed.type === 'query' && parsed.subtype === 'free_question')
+        || parsed.type === 'atracao') {
       return null;
     }
 

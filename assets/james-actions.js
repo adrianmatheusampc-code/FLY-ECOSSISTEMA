@@ -1345,9 +1345,169 @@
   };
 
   /* ----------------------------------------------------------
+     AÇÕES — Central de Atrações (experiências, passeios, atividades)
+     Operam via window.__flyAtracoes exposto em index.html (Phase 4 write API).
+     ---------------------------------------------------------- */
+  const ATRACOES = {
+    atracao_add: {
+      desc: 'Cria nova atração na Central de Atrações (experiência, passeio, atividade turística)',
+      params: {
+        nome: 'nome da atração (obrigatório, ex: Jet Ski, Burj Khalifa, Safari)',
+        categoria: 'Aquático | Deserto | Aventura | Esporte | Parque | Luxo | Família | Casal | Noturno | Gratuito',
+        cidade: 'Dubai | Abu Dhabi | Sharjah | Outras',
+        localizacao: 'bairro ou ponto (ex: Marina, Downtown)',
+        custoB2BAed: 'custo B2B em AED (o que a Fly paga ao fornecedor)',
+        custoB2B: 'custo B2B em R$',
+        precoVendaAed: 'preço de venda Fly em AED',
+        precoVenda: 'preço de venda Fly em R$',
+        precoMercadoAed: 'preço de mercado B2C em AED (o que o fornecedor cobra direto)',
+        precoMercado: 'preço de mercado em R$',
+        fornecedor: 'nome do fornecedor',
+        contatoFornecedor: 'telefone/WhatsApp do fornecedor',
+        emailFornecedor: 'e-mail do fornecedor',
+        pacotes: 'pacotes vinculados separados por vírgula (ex: Dubai GTA, Dubai Explorer)',
+        horario: 'horário de funcionamento (ex: 08h-22h)',
+        duracao: 'duração da atividade (ex: 2h)',
+        capacidade: 'capacidade por horário',
+        incluso: 'o que está incluso',
+        status: 'ativa | pausada | negociacao | preco-pendente | fornecedor-pendente | midia-pendente',
+        descricaoCurta: 'uma linha descritiva',
+        fotoUrl: 'URL da foto principal',
+        videoUrl: 'URL do vídeo (YouTube, Vimeo)',
+      },
+      run(p) {
+        if (!p.nome) return { ok: false, msg: 'Nome da atração é obrigatório.' };
+        const api = window.__flyAtracoes;
+        if (!api || !api.create) return { ok: false, msg: 'API de atrações não disponível. Navegue até um painel com formato "atracoes" primeiro.' };
+        const result = api.create(p);
+        if (result.ok) {
+          dispatchUpdate({ entity: 'atracao', action: 'add', data: result.data });
+        }
+        return result;
+      },
+    },
+
+    atracao_edit: {
+      desc: 'Edita uma atração existente na Central de Atrações (por nome ou ID)',
+      params: {
+        nome_busca: 'nome ou ID da atração a editar (obrigatório)',
+        nome: 'novo nome (opcional)',
+        categoria: 'nova categoria (opcional)',
+        cidade: 'nova cidade (opcional)',
+        custoB2BAed: 'novo custo B2B em AED',
+        custoB2B: 'novo custo B2B em R$',
+        precoVendaAed: 'novo preço venda em AED',
+        precoVenda: 'novo preço venda em R$',
+        precoMercadoAed: 'novo preço mercado em AED',
+        precoMercado: 'novo preço mercado em R$',
+        fornecedor: 'novo fornecedor',
+        contatoFornecedor: 'novo contato do fornecedor',
+        pacotes: 'pacotes vinculados (substitui os atuais)',
+        status: 'novo status',
+        horario: 'novo horário',
+        duracao: 'nova duração',
+        fotoUrl: 'nova URL de foto',
+        videoUrl: 'nova URL de vídeo',
+        descricaoCurta: 'nova descrição curta',
+        incluso: 'novo conteúdo do incluso',
+      },
+      run(p) {
+        if (!p.nome_busca) return { ok: false, msg: 'Informe o nome da atração a editar.' };
+        const api = window.__flyAtracoes;
+        if (!api || !api.update) return { ok: false, msg: 'API de atrações não disponível.' };
+        const changes = {};
+        Object.keys(p).forEach(k => { if (k !== 'nome_busca' && p[k] !== undefined) changes[k] = p[k]; });
+        return api.update(p.nome_busca, changes);
+      },
+    },
+
+    atracao_delete: {
+      desc: 'Remove uma atração da Central de Atrações (por nome ou ID)',
+      params: {
+        nome: 'nome ou ID da atração a remover (obrigatório)',
+      },
+      run(p) {
+        if (!p.nome) return { ok: false, msg: 'Nome da atração é obrigatório.' };
+        const api = window.__flyAtracoes;
+        if (!api || !api.remove) return { ok: false, msg: 'API de atrações não disponível.' };
+        return api.remove(p.nome);
+      },
+    },
+
+    atracao_list: {
+      desc: 'Lista todas as atrações cadastradas na Central de Atrações',
+      params: {
+        categoria: 'filtro por categoria (opcional)',
+        cidade: 'filtro por cidade (opcional)',
+        pacote: 'filtro por pacote vinculado (opcional)',
+      },
+      run(p) {
+        const api = window.__flyAtracoes;
+        if (!api) return { ok: false, msg: 'API de atrações não disponível.' };
+        let list = api.list();
+        if (p.categoria) list = list.filter(a => (a.categoria||'').toLowerCase() === String(p.categoria).toLowerCase());
+        if (p.cidade) list = list.filter(a => (a.cidade||'').toLowerCase() === String(p.cidade).toLowerCase());
+        if (p.pacote) {
+          const q = String(p.pacote).toLowerCase();
+          list = list.filter(a => Array.isArray(a.pacotes) && a.pacotes.some(pk => pk.toLowerCase().includes(q)));
+        }
+        if (!list.length) return { ok: true, msg: 'Nenhuma atração encontrada com esses filtros.' };
+        const names = list.map(a => {
+          const m = Number(a.precoVenda) > 0 ? ` (R$ ${Number(a.precoVenda).toLocaleString('pt-BR')})` : '';
+          return `"${a.nome}"${m}`;
+        }).join(', ');
+        return { ok: true, msg: `${list.length} atração(ões): ${names}.` };
+      },
+    },
+
+    atracao_query: {
+      desc: 'Consulta/resumo de uma atração específica ou resumo geral da Central de Atrações',
+      params: {
+        nome: 'nome da atração (se omitido, retorna resumo geral)',
+      },
+      run(p) {
+        const api = window.__flyAtracoes;
+        if (!api) return { ok: false, msg: 'API de atrações não disponível.' };
+        if (p.nome) {
+          const a = api.findByName(p.nome);
+          if (!a) return { ok: false, msg: `Atração "${p.nome}" não encontrada.` };
+          const m = Number(a.precoVenda) > 0 && Number(a.custoB2B) > 0
+            ? { abs: Number(a.precoVenda) - Number(a.custoB2B), pct: ((Number(a.precoVenda) - Number(a.custoB2B)) / Number(a.precoVenda) * 100) }
+            : null;
+          const parts = [`📍 "${a.nome}"`];
+          if (a.categoria) parts.push(`cat: ${a.categoria}`);
+          if (a.cidade) parts.push(`cidade: ${a.cidade}`);
+          if (Number(a.custoB2B)) parts.push(`custo B2B: R$ ${Number(a.custoB2B).toLocaleString('pt-BR')}${a.custoB2BAed ? ' (' + a.custoB2BAed + ' AED)' : ''}`);
+          if (Number(a.precoVenda)) parts.push(`venda Fly: R$ ${Number(a.precoVenda).toLocaleString('pt-BR')}${a.precoVendaAed ? ' (' + a.precoVendaAed + ' AED)' : ''}`);
+          if (m) parts.push(`margem: ${m.pct.toFixed(0)}% (R$ ${m.abs.toLocaleString('pt-BR')})`);
+          if (a.fornecedor) parts.push(`fornecedor: ${a.fornecedor}`);
+          if (a.pacotes && a.pacotes.length) parts.push(`pacotes: ${a.pacotes.join(', ')}`);
+          parts.push(`status: ${a.status || 'ativa'}`);
+          return { ok: true, msg: parts.join(' · ') };
+        }
+        const s = api.summary();
+        return { ok: true, msg: `Central de Atrações: ${s.total} atração(ões), ${s.ativas} ativa(s), ${s.emPacotes} em pacotes, ${s.pendentes} com pendência(s). ${s.topLucro ? 'Top lucro: ' + s.topLucro.nome + ' (R$ ' + s.topLucro.margem.toLocaleString('pt-BR') + '). ' : ''}${s.topMargem ? 'Maior margem: ' + s.topMargem.nome + ' (' + s.topMargem.pct.toFixed(0) + '%).' : ''}` };
+      },
+    },
+
+    atracao_find: {
+      desc: 'Busca uma atração por nome (fuzzy)',
+      params: { nome: 'nome ou parte do nome (obrigatório)' },
+      run(p) {
+        if (!p.nome) return { ok: false, msg: 'Nome é obrigatório.' };
+        const api = window.__flyAtracoes;
+        if (!api) return { ok: false, msg: 'API de atrações não disponível.' };
+        const a = api.findByName(p.nome);
+        if (!a) return { ok: false, msg: `Nenhuma atração encontrada com "${p.nome}".` };
+        return { ok: true, msg: `Encontrada: "${a.nome}" (${a.categoria || 'sem categoria'}, ${a.cidade || 'sem cidade'}) — venda R$ ${(Number(a.precoVenda)||0).toLocaleString('pt-BR')}, custo R$ ${(Number(a.custoB2B)||0).toLocaleString('pt-BR')}, status: ${a.status||'ativa'}.` };
+      },
+    },
+  };
+
+  /* ----------------------------------------------------------
      CATÁLOGO COMPLETO + RUNNER
      ---------------------------------------------------------- */
-  const ALL_ACTIONS = Object.assign({}, NAVIGATION, COFRE, VENDAS, FLY_CUP, WAR, PROJETOS, FASE3, PACOTES);
+  const ALL_ACTIONS = Object.assign({}, NAVIGATION, COFRE, VENDAS, FLY_CUP, WAR, PROJETOS, FASE3, PACOTES, ATRACOES);
 
   function listActions() {
     return Object.entries(ALL_ACTIONS).map(([name, def]) => ({
