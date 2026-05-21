@@ -370,6 +370,78 @@
       const m = String(text || '').match(/\bmeta(?:\s+de)?\s+([a-zà-úA-ZÀ-Ú\s]{3,30}?)(?=\s+(?:pra|para|em|de\s+\d|$|,|\.))/i);
       if (m) entities.meta_name = m[1].trim();
     }
+    // ── Atrações: extrai nome, categoria, cidade, valores AED/R$, fornecedor ──
+    if (parsed && parsed.type === 'atracao') {
+      const txt = String(text || '');
+      const norm = txt.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+      // Nome — captura texto após "atração" (até vírgula, "com", "custo", "preço", "fornecedor" ou fim)
+      const nomeRe = /(?:atra[cç][ãa]o|attra[cç][ãa]o)\s+(?:chamad[ao]\s+)?[""“]?(.+?)[""”]?\s*(?:,|$|\bcom\b|\bcusto\b|\bpre[cç]o\b|\bfornecedor\b|\bstatus\b|\bcategoria\b|\bcidade\b|\bde\s+(?:custo|pre[cç]o)|por\s+\d)/i;
+      const nm = txt.match(nomeRe);
+      if (nm) entities.atr_nome = titleCase(nm[1].replace(/\s+/g, ' ').trim());
+      // Fallback: nome no fim da frase
+      if (!entities.atr_nome) {
+        const nm2 = txt.match(/(?:atra[cç][ãa]o|attra[cç][ãa]o)\s+[""“]?([^,.""”\n]{2,40})[""”]?\s*$/i);
+        if (nm2) entities.atr_nome = titleCase(nm2[1].trim());
+      }
+
+      // Categoria
+      const CATS = ['aquático','deserto','aventura','esporte','parque','luxo','família','casal','noturno','gratuito'];
+      const catM = norm.match(/\b(aquat|deser|avent|esport|parqu|lux|famil|casal|noturn|gratuit)\w*/);
+      if (catM) { const c = CATS.find(x => x.normalize('NFD').replace(/[̀-ͯ]/g,'').startsWith(catM[1])); if (c) entities.atr_categoria = titleCase(c); }
+
+      // Cidade
+      const cidM = txt.match(/(?:em\s+|cidade\s+|de\s+)?(Dubai|Abu\s*Dhabi|Sharjah)/i);
+      if (cidM) entities.atr_cidade = titleCase(cidM[1].replace(/\s+/g,' '));
+
+      // Valores AED — "custo 200 AED", "vende a 500 AED", "mercado 300 AED"
+      const cAed = txt.match(/custo\s+(?:(?:B2B|fly)\s+)?(?:de\s+)?(\d[\d.,]*)\s*AED/i);
+      if (cAed) entities.atr_custoB2BAed = parseFloat(cAed[1].replace(',','.'));
+      const vAed = txt.match(/(?:vend[ae]|pre[cç]o(?:\s+de\s+venda)?)\s+(?:de\s+|a\s+|por\s+)?(\d[\d.,]*)\s*AED/i);
+      if (vAed) entities.atr_precoVendaAed = parseFloat(vAed[1].replace(',','.'));
+      const mAed = txt.match(/(?:mercado|B2C)\s+(?:de\s+)?(\d[\d.,]*)\s*AED/i);
+      if (mAed) entities.atr_precoMercadoAed = parseFloat(mAed[1].replace(',','.'));
+
+      // Valores R$ — "custo R$300", "vende a R$1.200"
+      const cBrl = txt.match(/custo\s+(?:de\s+)?R?\$\s*(\d[\d.,]*)/i);
+      if (cBrl) entities.atr_custoB2B = parseFloat(cBrl[1].replace(/\./g,'').replace(',','.'));
+      const vBrl = txt.match(/(?:vend[ae]|pre[cç]o)\s+(?:de\s+|a\s+|por\s+)?R?\$\s*(\d[\d.,]*)/i);
+      if (vBrl) entities.atr_precoVenda = parseFloat(vBrl[1].replace(/\./g,'').replace(',','.'));
+
+      // Fallback: dois valores AED genéricos → custo + venda
+      if (!entities.atr_custoB2BAed && !entities.atr_precoVendaAed) {
+        const gens = [...txt.matchAll(/(\d[\d.,]*)\s*AED/gi)];
+        if (gens.length >= 2) {
+          entities.atr_custoB2BAed = parseFloat(gens[0][1].replace(',','.'));
+          entities.atr_precoVendaAed = parseFloat(gens[1][1].replace(',','.'));
+        } else if (gens.length === 1) {
+          entities.atr_precoVendaAed = parseFloat(gens[0][1].replace(',','.'));
+        }
+      }
+
+      // Fornecedor
+      const fornM = txt.match(/fornecedor\s+(?:[eé]\s+|:?\s*)?[""]?(.+?)[""]?\s*(?:,|$)/i);
+      if (fornM) entities.atr_fornecedor = fornM[1].trim();
+
+      // Status
+      const stM = txt.match(/status\s+(?:para\s+|pra\s+)?[""]?(ativa|pausada|negociacao|preco-pendente|fornecedor-pendente|midia-pendente|contrato-pendente|alta-demanda|margem-baixa|premium|problema|arquivada)[""]?/i);
+      if (stM) entities.atr_status = stM[1].toLowerCase();
+
+      // Pacote (pra vincular)
+      const pacM = txt.match(/(?:no\s+|ao\s+|do\s+|pacote\s+)(Dubai\s+\w+|Fly\s+\w+|Maldivas|Customizado)/i);
+      if (pacM) entities.atr_pacote = titleCase(pacM[1]);
+
+      // Valor genérico (pra editar preço: "muda o custo do buggy pra 500 AED")
+      if (!entities.atr_custoB2BAed && !entities.atr_precoVendaAed) {
+        const valM = txt.match(/(?:pra|para|por)\s+(\d[\d.,]*)\s*(?:AED)?/i);
+        if (valM) {
+          const v = parseFloat(valM[1].replace(',','.'));
+          if (/custo/i.test(txt)) entities.atr_custoB2BAed = v;
+          else entities.atr_precoVendaAed = v;
+        }
+      }
+    }
+
     entities.raw = text;
     return entities;
   }
@@ -806,6 +878,98 @@
         ];
       },
     },
+
+    /* ── Atrações · Central de Atrações Fly ── */
+    atracao_add: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{
+          id: 'add', label: 'Criando atração',
+          action: 'atracao_add',
+          getParams: (e) => {
+            const p = { nome: e.atr_nome, cidade: e.atr_cidade || 'Dubai', status: e.atr_status || 'ativa' };
+            if (e.atr_categoria) p.categoria = e.atr_categoria;
+            if (e.atr_custoB2BAed) p.custoB2BAed = e.atr_custoB2BAed;
+            if (e.atr_precoVendaAed) p.precoVendaAed = e.atr_precoVendaAed;
+            if (e.atr_precoMercadoAed) p.precoMercadoAed = e.atr_precoMercadoAed;
+            if (e.atr_custoB2B) p.custoB2B = e.atr_custoB2B;
+            if (e.atr_precoVenda) p.precoVenda = e.atr_precoVenda;
+            if (e.atr_fornecedor) p.fornecedor = e.atr_fornecedor;
+            if (e.atr_pacote) p.pacotes = [e.atr_pacote];
+            return p;
+          },
+        }];
+      },
+    },
+    atracao_edit: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{
+          id: 'edit', label: 'Editando atração',
+          action: 'atracao_edit',
+          getParams: (e) => {
+            const p = { nome_busca: e.atr_nome };
+            if (e.atr_categoria) p.categoria = e.atr_categoria;
+            if (e.atr_cidade) p.cidade = e.atr_cidade;
+            if (e.atr_custoB2BAed) p.custoB2BAed = e.atr_custoB2BAed;
+            if (e.atr_precoVendaAed) p.precoVendaAed = e.atr_precoVendaAed;
+            if (e.atr_precoMercadoAed) p.precoMercadoAed = e.atr_precoMercadoAed;
+            if (e.atr_custoB2B) p.custoB2B = e.atr_custoB2B;
+            if (e.atr_precoVenda) p.precoVenda = e.atr_precoVenda;
+            if (e.atr_fornecedor) p.fornecedor = e.atr_fornecedor;
+            if (e.atr_status) p.status = e.atr_status;
+            if (e.atr_pacote) p.pacotes = [e.atr_pacote];
+            return p;
+          },
+        }];
+      },
+    },
+    atracao_delete: {
+      requiresConfirmation: true, riskLevel: 'critical',
+      getSteps(e) {
+        return [{
+          id: 'delete', label: 'Removendo atração',
+          action: 'atracao_delete',
+          getParams: (e) => ({ nome: e.atr_nome }),
+        }];
+      },
+    },
+    atracao_list: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{
+          id: 'list', label: 'Listando atrações',
+          action: 'atracao_list',
+          getParams: (e) => {
+            const p = {};
+            if (e.atr_categoria) p.categoria = e.atr_categoria;
+            if (e.atr_cidade) p.cidade = e.atr_cidade;
+            if (e.atr_pacote) p.pacote = e.atr_pacote;
+            return p;
+          },
+        }];
+      },
+    },
+    atracao_query: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{
+          id: 'query', label: 'Consultando atrações',
+          action: 'atracao_query',
+          getParams: (e) => ({ nome: e.atr_nome }),
+        }];
+      },
+    },
+    atracao_find: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{
+          id: 'find', label: 'Buscando atração',
+          action: 'atracao_find',
+          getParams: (e) => ({ q: e.atr_nome || e.raw }),
+        }];
+      },
+    },
   };
 
   function planActions(parsed, entities) {
@@ -835,6 +999,19 @@
     }
     if (['create_expense', 'create_income'].includes(subtype)) {
       if (!entities.sale_value) missing.push({ key: 'sale_value', question: 'Chefe, qual o valor?' });
+    }
+    // Atrações
+    if (subtype === 'atracao_add') {
+      if (!entities.atr_nome) missing.push({ key: 'atr_nome', question: 'Chefe, qual o nome da atração?' });
+    }
+    if (subtype === 'atracao_edit') {
+      if (!entities.atr_nome) missing.push({ key: 'atr_nome', question: 'Chefe, qual atração você quer editar?' });
+    }
+    if (subtype === 'atracao_delete') {
+      if (!entities.atr_nome) missing.push({ key: 'atr_nome', question: 'Chefe, qual atração quer remover?' });
+    }
+    if (subtype === 'atracao_find') {
+      if (!entities.atr_nome) missing.push({ key: 'atr_nome', question: 'Chefe, qual atração está procurando?' });
     }
     return missing;
   }
@@ -868,6 +1045,9 @@
     if (subtype === 'delete') {
       return `Chefe, essa ação vai excluir dados permanentemente. Confirma que deseja continuar?`;
     }
+    if (subtype === 'atracao_delete') {
+      return `Chefe, vou remover a atração "${e.atr_nome || '?'}". Ela será desvinculada de qualquer pacote. Confirma?`;
+    }
     return `Chefe, vou executar essa operação. Posso confirmar?`;
   }
 
@@ -891,6 +1071,19 @@
     if (['create_expense', 'create_income'].includes(subtype)) {
       s.push('Ver resumo financeiro do mês');
       s.push('Consultar saldo do Cofre');
+    }
+    if (subtype === 'atracao_add') {
+      s.push('Lista as atrações');
+      if (entities.atr_nome) s.push(`Edita a atração ${entities.atr_nome}`);
+      s.push('Quantas atrações temos');
+    }
+    if (subtype === 'atracao_edit') {
+      s.push('Lista as atrações');
+      s.push('Quantas atrações temos');
+    }
+    if (subtype === 'atracao_list' || subtype === 'atracao_query') {
+      s.push('Cria uma nova atração');
+      s.push('Quais atrações têm maior margem');
     }
     return s;
   }
@@ -918,6 +1111,12 @@
     if (subtype === 'create_transfer') return `Transferência de ${val} registrada, Chefe.`;
     if (subtype === 'create_task' || subtype === 'create_reminder' || subtype === 'create_followup') {
       return `Criado, Chefe. Anotado na lista de tarefas.`;
+    }
+    // Atrações — usa o msg retornado pela action (já formatado)
+    if (subtype?.startsWith?.('atracao_')) {
+      const r = results.find(r => r?.msg);
+      if (r?.msg) return 'Chefe, ' + (r.ok !== false ? '✅ ' : '⚠️ ') + r.msg;
+      return r?.ok !== false ? 'Operação na Central de Atrações concluída, Chefe.' : 'Houve um problema na operação, Chefe.';
     }
     const queryResult = results.find(r => r?.msg);
     if (queryResult?.msg) return queryResult.msg;
@@ -1529,6 +1728,7 @@
             const v = extractValue(trimmed) || parseFloat(trimmed.replace(/[^\d.,]/g, '').replace(',', '.'));
             if (v) _pendingOp.entities.sale_value = v;
           }
+          else if (key === 'atr_nome') _pendingOp.entities.atr_nome = titleCase(trimmed);
           mergeContext(_pendingOp.entities);
         }
       } else if (correctionKeys.length > 0) {
@@ -1568,10 +1768,8 @@
       ? parser.parseIntent(command)
       : { type: 'unknown', subtype: null, confidence: 0, category: 'unknown', requiresConfirmation: false };
 
-    // Intenção desconhecida, pergunta livre ou atrações → deixa a IA tratar (engine retorna null)
-    if (!parsed.subtype || parsed.type === 'unknown'
-        || (parsed.type === 'query' && parsed.subtype === 'free_question')
-        || parsed.type === 'atracao') {
+    // Intenção desconhecida ou pergunta livre → deixa a IA tratar (engine retorna null)
+    if (!parsed.subtype || parsed.type === 'unknown' || (parsed.type === 'query' && parsed.subtype === 'free_question')) {
       return null;
     }
 
@@ -1619,6 +1817,32 @@
       return {
         type: 'executed',
         text: responseText,
+        steps: plan.steps.map((s, i) => ({ ...s, status: results[i]?.ok !== false ? 'success' : 'error' })),
+        suggestions: generateSuggestions(parsed.subtype, entities),
+        data: results[0]?.data,
+      };
+    }
+
+    // ATRAÇÕES: executa direto (add/edit/list/query/find sem confirmação, delete com)
+    if (parsed.type === 'atracao') {
+      // Delete requer confirmação
+      if (plan.requiresConfirmation) {
+        _pendingOp = { command, parsed, entities, plan };
+        return {
+          type: 'confirmation_request',
+          text: buildConfirmationText(parsed.subtype, entities),
+          entities, plan,
+        };
+      }
+      const results = [];
+      for (const step of plan.steps) {
+        const r = await runStep(step, entities, command);
+        results.push(r);
+      }
+      createLog(command, parsed, entities, plan, results, 'completed');
+      return {
+        type: 'executed',
+        text: buildResponseText(parsed.subtype, entities, results),
         steps: plan.steps.map((s, i) => ({ ...s, status: results[i]?.ok !== false ? 'success' : 'error' })),
         suggestions: generateSuggestions(parsed.subtype, entities),
         data: results[0]?.data,
