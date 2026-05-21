@@ -17892,6 +17892,38 @@
         .format-card.hospedagem{background:linear-gradient(135deg,rgba(74,144,217,.10),rgba(110,200,160,.06));border-color:rgba(74,144,217,.30);}
         .format-opt.active .format-card.hospedagem,.format-opt input:checked ~ .format-card.hospedagem,.format-opt:has(input:checked) .format-card.hospedagem{border-color:rgba(74,144,217,.65);background:linear-gradient(135deg,rgba(74,144,217,.18),rgba(110,200,160,.10));}
         .hosp-james-float{display:none;position:fixed;bottom:24px;right:24px;z-index:999;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--hosp-blue),var(--hosp-blue-b));color:#fff;font-size:24px;border:none;box-shadow:0 4px 18px rgba(74,144,217,.45);cursor:pointer;}
+        .hosp-compare-grid{display:grid;gap:0;border:1px solid var(--hosp-border);border-radius:12px;overflow:hidden;font-size:12px;}
+        .hosp-compare-grid .cmp-row{display:grid;border-bottom:1px solid rgba(255,255,255,.06);}
+        .hosp-compare-grid .cmp-row:last-child{border-bottom:none;}
+        .hosp-compare-grid .cmp-label{padding:10px 14px;background:rgba(74,144,217,.07);color:rgba(255,255,255,.6);font-size:10px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;display:flex;align-items:center;}
+        .hosp-compare-grid .cmp-cell{padding:10px 14px;color:#fff;display:flex;align-items:center;border-left:1px solid rgba(255,255,255,.06);}
+        .hosp-compare-grid .cmp-cell.pos{color:var(--hosp-pos);font-weight:600;}
+        .hosp-compare-grid .cmp-cell.neg{color:var(--hosp-neg);font-weight:600;}
+        .hosp-compare-grid .cmp-cell.best{background:rgba(111,227,168,.06);}
+        .hosp-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:8px;}
+        .hosp-gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1px solid rgba(255,255,255,.1);cursor:pointer;transition:transform .15s,border-color .15s;}
+        .hosp-gallery img:hover{transform:scale(1.04);border-color:rgba(74,144,217,.5);}
+        .hosp-weekly-table{width:100%;border-collapse:separate;border-spacing:0;font-size:11px;border:1px solid var(--hosp-border);border-radius:10px;overflow:hidden;}
+        .hosp-weekly-table th{padding:9px 10px;background:rgba(74,144,217,.07);color:rgba(255,255,255,.6);text-transform:uppercase;font-size:9px;letter-spacing:1.5px;font-weight:700;text-align:center;border-bottom:1px solid var(--hosp-border);}
+        .hosp-weekly-table td{padding:8px 10px;text-align:center;color:rgba(255,255,255,.85);border-bottom:1px solid rgba(255,255,255,.05);}
+        .hosp-weekly-table tr:last-child td{border-bottom:none;}
+        .hosp-weekly-table tbody tr:hover td{background:rgba(74,144,217,.06);}
+        .hosp-weekly-table .min-val{color:var(--hosp-pos);font-weight:600;}
+        .hosp-weekly-table .max-val{color:var(--hosp-neg);font-weight:600;}
+        .hosp-food-section{padding:14px 16px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.08);border-radius:10px;margin-bottom:12px;}
+        .hosp-food-section h4{margin:0 0 10px;color:var(--hosp-blue-b);font-size:11px;text-transform:uppercase;letter-spacing:.6px;}
+        .hosp-food-section .food-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:12px;}
+        .hosp-food-section dt{color:rgba(255,255,255,.5);} .hosp-food-section dd{margin:0;color:#fff;}
+        .hosp-card-compare{position:absolute;bottom:8px;left:8px;z-index:3;display:none;}
+        .hosp-card-compare.visible{display:block;}
+        .hosp-card-compare input[type=checkbox]{width:18px;height:18px;accent-color:var(--hosp-blue);cursor:pointer;}
+        .hosp-rooms-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;}
+        .hosp-rooms-grid .room-item{display:flex;justify-content:space-between;padding:6px 10px;background:rgba(74,144,217,.05);border:1px solid rgba(74,144,217,.12);border-radius:6px;}
+        .hosp-rooms-grid .room-item .room-name{color:rgba(255,255,255,.8);}
+        .hosp-rooms-grid .room-item .room-price{color:var(--hosp-blue-b);font-weight:600;}
+        .hosp-month-selector{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px;}
+        .hosp-month-selector button{padding:5px 10px;background:rgba(255,255,255,.05);border:1px solid rgba(74,144,217,.2);color:rgba(255,255,255,.65);border-radius:6px;font-size:10px;cursor:pointer;font-family:inherit;}
+        .hosp-month-selector button.active{background:var(--hosp-blue);color:#fff;border-color:var(--hosp-blue);}
         .status-ativo{background:rgba(70,200,120,.85);color:#000;} .status-parceiro-fly{background:linear-gradient(90deg,#4A90D9,#7AB8FF);color:#fff;}
         .status-em-negociacao{background:rgba(126,207,255,.85);color:#000;} .status-hotel-principal{background:rgba(255,215,0,.85);color:#000;}
         .status-hotel-reserva{background:rgba(200,200,200,.85);color:#000;} .status-lotado{background:rgba(255,90,80,.9);color:#fff;}
@@ -17907,6 +17939,9 @@
           .hosp-detail-kpis{grid-template-columns:repeat(2,1fr);}.hosp-modal{width:100%;max-height:95vh;border-radius:10px;margin:8px;}
           .hosp-table{font-size:10px;display:block;overflow-x:auto;}.hosp-rankings{grid-template-columns:1fr;}
           .hosp-james-float{display:flex;align-items:center;justify-content:center;}.hosp-card-prices{grid-template-columns:1fr 1fr;}
+          .hosp-compare-grid .cmp-row{grid-template-columns:1fr!important;}.hosp-compare-grid .cmp-cell{border-left:none;border-top:1px solid rgba(255,255,255,.06);}
+          .hosp-gallery{grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px;}.hosp-weekly-table{font-size:9px;display:block;overflow-x:auto;}
+          .hosp-food-section .food-grid{grid-template-columns:1fr;}.hosp-rooms-grid{grid-template-columns:1fr;}
         }
       `;
       document.head.appendChild(s);
@@ -17964,6 +17999,7 @@
               ${foto ? `<img src="${escapeHtml(foto)}" alt="" loading="lazy">` : `<div class="hosp-card-media-empty">🏨</div>`}
               ${h.estrelas ? `<span class="hosp-card-stars">${starsStr(h.estrelas)}</span>` : ''}
               <span class="hosp-card-status status-${escapeHtml(status)}">${escapeHtml(status)}</span>
+              <label class="hosp-card-compare ${_hospCompareMode?'visible':''}"><input type="checkbox" data-compare-id="${escapeHtml(h.id)}" ${_hospCompareIds.includes(h.id)?'checked':''}></label>
             </div>
             <div class="hosp-card-body">
               <div class="hosp-card-title">${escapeHtml(h.nome || 'Sem nome')}</div>
@@ -17982,6 +18018,7 @@
               <div class="hosp-card-actions">
                 <button class="apple-btn small" data-act="detail">👁 Detalhes</button>
                 <button class="apple-btn small" data-act="edit">✎ Editar</button>
+                <button class="apple-btn small" data-act="duplicate" title="Duplicar">📋</button>
                 <button class="apple-btn small danger" data-act="delete" title="Excluir" style="flex:0 0 auto;">🗑</button>
               </div>
             </div>
@@ -18010,6 +18047,10 @@
       }
 
       let _hospTab = 'todos';
+      let _hospCompareMode = false;
+      let _hospCompareIds = [];
+      const MESES = ['janeiro','fevereiro','marco','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+      const MESES_LABEL = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
       const PACOTES_FLY = ['Dubai Explorer','Dubai Family','Dubai In Love','Dubai GTA','Dubai Billionaire','Fly Network','Customizado'];
       const REGIOES = ['Downtown','Business Bay','Marina','JBR','Palm Jumeirah','Deira','Abu Dhabi','Yas Island'];
       const NIVEIS = ['econômico premium','business','luxo','ultra luxo','resort'];
@@ -18040,6 +18081,7 @@
                 <button class="apple-btn ghost" data-act="add-reserva">📋 Adicionar Reserva</button>
                 <button class="apple-btn ghost" data-act="report">📊 Gerar Relatório</button>
                 <button class="apple-btn ghost" data-act="talk-james">🤖 Falar com James</button>
+                <button class="apple-btn ghost" data-act="compare-mode">⚖️ Comparar Hotéis</button>
               </div>
             </div>
           </div>
@@ -18064,6 +18106,10 @@
         wrap.querySelector('[data-act="report"]')?.addEventListener('click', () => { _hospTab = 'precos'; render(); });
         wrap.querySelector('[data-act="talk-james"]')?.addEventListener('click', () => { try { window.__james?.open?.(); } catch(e){} });
         wrap.querySelector('[data-act="float-james"]')?.addEventListener('click', () => { try { window.__james?.open?.(); } catch(e){} });
+        wrap.querySelector('[data-act="compare-mode"]')?.addEventListener('click', () => {
+          _hospCompareMode = !_hospCompareMode; _hospCompareIds = [];
+          _hospTab = 'todos'; render();
+        });
         wrap.querySelectorAll('.hosp-tab').forEach(b => b.addEventListener('click', () => { _hospTab = b.dataset.tab; render(); }));
         renderTab();
       }
@@ -18096,6 +18142,7 @@
             <select class="hosp-fnivel"><option value="">Nível · todos</option>${NIVEIS.map(n=>`<option value="${n}">${n}</option>`).join('')}</select>
             <select class="hosp-festrelas"><option value="">Estrelas</option>${[3,4,5].map(n=>`<option value="${n}">${n}★</option>`).join('')}</select>
           </div>
+          ${_hospCompareMode ? `<div class="hosp-callout" id="hosp-compare-bar">⚖️ Selecione 2 ou 3 hotéis para comparar. <button class="apple-btn small" data-act="run-compare" disabled>Comparar (0)</button> <button class="apple-btn small ghost" data-act="cancel-compare">Cancelar</button></div>` : ''}
           <div class="hosp-grid">
             ${list.length === 0 ? `<div class="hosp-empty"><div class="hosp-empty-ico">🏨</div><h3>Nenhum hotel cadastrado</h3><p>Clique em <strong>＋ Adicionar Hotel</strong> pra montar a biblioteca de hospedagem da Fly.</p></div>` : list.map(h => renderCard(h)).join('')}
           </div>`;
@@ -18103,10 +18150,31 @@
           const el = cont.querySelector(sel);
           if (el) el.addEventListener(el.tagName==='INPUT'?'input':'change', applyFilters);
         });
+        cont.querySelector('[data-act="cancel-compare"]')?.addEventListener('click', () => { _hospCompareMode = false; _hospCompareIds = []; render(); });
+        cont.querySelector('[data-act="run-compare"]')?.addEventListener('click', () => { if (_hospCompareIds.length >= 2) openCompare(_hospCompareIds); });
+        cont.querySelectorAll('input[data-compare-id]').forEach(cb => {
+          cb.addEventListener('change', (e) => {
+            e.stopPropagation();
+            const cid = cb.dataset.compareId;
+            if (cb.checked) { if (_hospCompareIds.length < 3) _hospCompareIds.push(cid); else { cb.checked = false; return; } }
+            else { _hospCompareIds = _hospCompareIds.filter(x => x !== cid); }
+            const btn = cont.querySelector('[data-act="run-compare"]');
+            if (btn) { btn.disabled = _hospCompareIds.length < 2; btn.textContent = 'Comparar (' + _hospCompareIds.length + ')'; }
+          });
+          cb.addEventListener('click', (e) => e.stopPropagation());
+        });
         cont.querySelectorAll('.hosp-card').forEach(card => {
           const id = card.getAttribute('data-id');
           card.querySelector('[data-act="detail"]')?.addEventListener('click', (e) => { e.stopPropagation(); openDetail(id); });
           card.querySelector('[data-act="edit"]')?.addEventListener('click', (e) => { e.stopPropagation(); openEditor(id); });
+          card.querySelector('[data-act="duplicate"]')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const src = getById(id); if (!src) return;
+            const dup = JSON.parse(JSON.stringify(src));
+            dup.id = newId(); dup.nome = (src.nome || 'Hotel') + ' (cópia)'; dup.criadoEm = Date.now(); dup.atualizadoEm = Date.now();
+            dup.reservas = [];
+            getList().push(dup); persist(); render();
+          });
           card.querySelector('[data-act="delete"]')?.addEventListener('click', (e) => {
             e.stopPropagation();
             const htl = getById(id); if (!htl) return;
@@ -18159,6 +18227,26 @@
               <td>${fmtBRL(h.precoB2B)}</td><td>${fmtBRL(h.precoPublico)}</td><td class="${mc}">${fmtBRL(m.abs)}</td><td class="${mc}">${m.pct.toFixed(0)}%</td>
               <td>${(h.pacotes||[]).slice(0,2).map(p=>`<span class="hosp-chip mini">${escapeHtml(p)}</span>`).join(' ')}</td><td>${escapeHtml(h.status||'ativo')}</td></tr>`;}).join('')}</tbody></table>
           </div>`;
+        /* Weekly prices section */
+        const withWeekly = list.filter(h => { const ps = h.precosSemanais||{}; return MESES.some(m => ps[m] && (ps[m].s1||ps[m].s2||ps[m].s3||ps[m].s4)); });
+        if (withWeekly.length) {
+          let wkRows = '';
+          withWeekly.forEach(h => { const ps = h.precosSemanais||{}; MESES.forEach((m,mi) => { const d = ps[m]; if (!d || !(d.s1||d.s2||d.s3||d.s4)) return; const vals=[d.s1||0,d.s2||0,d.s3||0,d.s4||0].filter(v=>v>0); const avg=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length):0; const mn=vals.length?Math.min(...vals):0; const mx=vals.length?Math.max(...vals):0; wkRows+='<tr data-id="'+escapeHtml(h.id)+'" style="cursor:pointer"><td><strong>'+escapeHtml(h.nome)+'</strong></td><td style="text-transform:capitalize">'+MESES_LABEL[mi]+'</td><td>'+(d.s1?fmtBRL(d.s1):'—')+'</td><td>'+(d.s2?fmtBRL(d.s2):'—')+'</td><td>'+(d.s3?fmtBRL(d.s3):'—')+'</td><td>'+(d.s4?fmtBRL(d.s4):'—')+'</td><td>'+fmtBRL(avg)+'</td><td class="min-val">'+fmtBRL(mn)+'</td><td class="max-val">'+fmtBRL(mx)+'</td></tr>'; }); });
+          cont.innerHTML += '<div class="hosp-block"><div class="hosp-block-head"><h3>📅 Preços Semanais por Hotel</h3><span class="hosp-block-sub">'+withWeekly.length+' hotel(is) com dados</span></div><table class="hosp-weekly-table"><thead><tr><th>Hotel</th><th>Mês</th><th>Sem 1</th><th>Sem 2</th><th>Sem 3</th><th>Sem 4</th><th>Média</th><th>Menor</th><th>Maior</th></tr></thead><tbody>'+wkRows+'</tbody></table></div>';
+        }
+        /* Best cost-benefit ranking */
+        const scored = list.filter(h=>Number(h.precoB2B)>0).map(h => {
+          const price = Number(h.precoB2B)||0;
+          const stars = Number(h.estrelas)||0;
+          const benCount = Object.keys(BENEFICIOS_ICONS).filter(k=>h[k]).length;
+          const score = (stars * 20 + benCount * 5) / (price > 0 ? price / 100 : 1);
+          return { h:h, score:score };
+        }).sort((a,b) => b.score - a.score);
+        if (scored.length) {
+          let cbItems = '';
+          scored.slice(0,10).forEach(({h:sh,score:sc}) => { cbItems += '<li><span>'+escapeHtml(sh.nome)+' ('+(sh.estrelas||0)+'★ · '+Object.keys(BENEFICIOS_ICONS).filter(k=>sh[k]).length+' benef.)</span><strong>'+sc.toFixed(1)+'pts</strong></li>'; });
+          cont.innerHTML += '<div class="hosp-block"><div class="hosp-block-head"><h3>💎 Best Cost-Benefit</h3><span class="hosp-block-sub">Ranking por preço + estrelas + benefícios</span></div><div class="hosp-rankings"><div class="hosp-rank-block"><h4>🏅 MELHOR CUSTO-BENEFÍCIO</h4><ol>'+cbItems+'</ol></div></div></div>';
+        }
         cont.querySelectorAll('tr[data-id]').forEach(tr => tr.addEventListener('click', () => openDetail(tr.dataset.id)));
       }
 
@@ -18232,7 +18320,18 @@
           if (h.status==='problema-operacional') alerts.push({icon:'🚨',sev:'high',msg:'Problema operacional reportado',htl:h});
           if ((h.pacotes||[]).length===0 && (h.status||'ativo')==='ativo') alerts.push({icon:'📦',sev:'low',msg:'Ativo mas sem pacote vinculado',htl:h});
           const m=margin(h.precoPublico,h.precoB2B); if(Number(h.precoPublico)>0&&m.pct<20) alerts.push({icon:'📉',sev:'medium',msg:`Margem baixa (${m.pct.toFixed(0)}%)`,htl:h});
+          /* New alert: contrato vencendo em 30 dias */
+          if (h.validadeContrato) { const dc=new Date(h.validadeContrato);dc.setHours(0,0,0,0);const daysc=Math.floor((dc-today)/(864e5)); if(daysc>=0&&daysc<=30) alerts.push({icon:'📄',sev:'high',msg:`Contrato vence em ${daysc}d`,htl:h}); else if(daysc<0) alerts.push({icon:'📄',sev:'high',msg:`Contrato VENCIDO há ${-daysc}d`,htl:h}); }
+          /* New alert: café marcado como incluso sem tipo */
+          if (h.cafe && !h.tipoCafe) alerts.push({icon:'☕',sev:'low',msg:'Café incluso mas sem tipo definido',htl:h});
+          /* New alert: hotel premium sem material marketing */
+          if (((h.nivelFly||'').includes('luxo') || (h.nivelFly||'').includes('ultra')) && !(h.fotoUrl||'').trim()) alerts.push({icon:'🖼️',sev:'medium',msg:'Hotel premium sem material de marketing',htl:h});
+          /* New alert: hotel ativo sem rede hoteleira */
+          if ((h.status||'ativo')==='ativo' && !(h.rede||'').trim()) alerts.push({icon:'🏢',sev:'low',msg:'Hotel ativo sem rede hoteleira definida',htl:h});
         });
+        /* New alert: custo hospedagem alto (B2B > average * 1.5) */
+        const avgB2B = (() => { const vals = list.filter(h=>Number(h.precoB2B)>0).map(h=>Number(h.precoB2B)); return vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : 0; })();
+        if (avgB2B > 0) list.forEach(h => { if (Number(h.precoB2B) > avgB2B * 1.5) alerts.push({icon:'💸',sev:'medium',msg:`B2B ${fmtBRL(h.precoB2B)} > 1.5x média (${fmtBRL(avgB2B)})`,htl:h}); });
         if (!alerts.length) { cont.innerHTML = `<div class="hosp-empty" style="padding:50px"><div class="hosp-empty-ico">✅</div><h3>Nenhum alerta</h3><p>Todos os hotéis estão com preço, mídia e status em ordem.</p></div>`; return; }
         alerts.sort((a,b)=>({high:0,medium:1,low:2})[a.sev]-({high:0,medium:1,low:2})[b.sev]);
         cont.innerHTML = `<div class="hosp-callout danger">🚨 ${alerts.length} alerta(s)</div>
@@ -18297,6 +18396,47 @@
                 ${Object.entries({cafe:'☕ Café da manhã',piscina:'🏊 Piscina',academia:'💪 Academia',rooftop:'🌇 Rooftop',spa:'🧖 Spa',praia:'🏖️ Praia',transfer:'🚗 Transfer',kidsclub:'👶 Kids club',allInclusive:'🍽️ All inclusive',wifi:'📶 Wi-Fi',estacionamento:'🅿️ Estacionamento',roomService:'🛎️ Room service',restaurante:'🍴 Restaurante',lavanderia:'👔 Lavanderia'}).map(([k,label])=>`<label><input type="checkbox" id="hf_${k}" ${h[k]?'checked':''}>${label}</label>`).join('')}
               </div>
             </div>
+            <div class="hosp-form-section"><h4>🍽️ Alimentação Detalhada</h4><div class="hosp-form-grid">
+              <label>Tipo de café da manhã<select id="hf_tipoCafe"><option value="">—</option>${['continental','americano','buffet','a-la-carte'].map(t=>`<option ${(h.tipoCafe||'')===t?'selected':''}>${t}</option>`).join('')}</select></label>
+              <label>Horário do café<input id="hf_horarioCafe" type="text" value="${escapeHtml(h.horarioCafe||'')}" placeholder="06:30-10:00"></label>
+              <label class="full">All inclusive detalhes<input id="hf_allInclusiveDetail" type="text" value="${escapeHtml(h.allInclusiveDetail||'')}" placeholder="Detalhes do all inclusive"></label>
+              <label>Restaurante parceiro<input id="hf_restauranteParceiro" type="text" value="${escapeHtml(h.restauranteParceiro||'')}"></label>
+              <label class="full">Obs alimentares<textarea id="hf_obsAlimentares" rows="2">${escapeHtml(h.obsAlimentares||'')}</textarea></label>
+            </div>
+            <div class="hosp-form-checks" style="margin-top:8px;">
+              <label><input type="checkbox" id="hf_meiaPensao" ${h.meiaPensao?'checked':''}>Meia pensão</label>
+              <label><input type="checkbox" id="hf_pensaoCompleta" ${h.pensaoCompleta?'checked':''}>Pensão completa</label>
+            </div></div>
+            <div class="hosp-form-section"><h4>🛏️ Quartos Detalhados</h4>
+              <div class="hosp-form-grid">
+                <label>Capacidade por quarto<input id="hf_capacidadeQuarto" type="number" value="${h.capacidadeQuarto||''}" placeholder="2"></label>
+                <label>Obs de quarto<input id="hf_obsQuarto" type="text" value="${escapeHtml(h.obsQuarto||'')}"></label>
+              </div>
+              <div style="margin-top:10px;">
+                <div class="hosp-form-grid">${[
+                  {key:'quartoDuplo',label:'Quarto Duplo',price:'quartoDuploPreco'},
+                  {key:'quartoTriplo',label:'Quarto Triplo',price:'quartoTriploPreco'},
+                  {key:'quartoFamilia',label:'Quarto Família',price:'quartoFamiliaPreco'},
+                  {key:'suite',label:'Suíte',price:'suitePreco'}
+                ].map(r => `<label style="flex-direction:row;align-items:center;gap:8px;"><input type="checkbox" id="hf_${r.key}" ${h[r.key]?'checked':''} style="width:16px;height:16px;accent-color:var(--hosp-blue);"> ${escapeHtml(r.label)}</label><label>Preço (R$)<input id="hf_${r.price}" type="number" step="0.01" value="${h[r.price]||''}"></label>`).join('')}</div>
+              </div>
+              <div class="hosp-form-checks" style="margin-top:8px;">
+                <label><input type="checkbox" id="hf_camaCasal" ${h.camaCasal?'checked':''}>Cama casal</label>
+                <label><input type="checkbox" id="hf_camaSolteiro" ${h.camaSolteiro?'checked':''}>Cama solteiro</label>
+                <label><input type="checkbox" id="hf_sofaCama" ${h.sofaCama?'checked':''}>Sofá-cama</label>
+                <label><input type="checkbox" id="hf_quartosConectados" ${h.quartosConectados?'checked':''}>Quartos conectados</label>
+                <label><input type="checkbox" id="hf_upgradeDisponivel" ${h.upgradeDisponivel?'checked':''}>Upgrade disponível</label>
+              </div>
+            </div>
+            <div class="hosp-form-section"><h4>📅 Preços Semanais</h4>
+              <div class="hosp-month-selector" id="hf_monthSelector">${MESES.map((m,i)=>`<button type="button" data-mes="${m}" class="${i===0?'active':''}">${MESES_LABEL[i]}</button>`).join('')}</div>
+              <div id="hf_weeklyPrices"><div class="hosp-form-grid">
+                <label>Semana 1 (R$)<input id="hf_sem1" type="number" step="0.01" value="${((h.precosSemanais||{})[MESES[0]]||{}).s1||''}"></label>
+                <label>Semana 2 (R$)<input id="hf_sem2" type="number" step="0.01" value="${((h.precosSemanais||{})[MESES[0]]||{}).s2||''}"></label>
+                <label>Semana 3 (R$)<input id="hf_sem3" type="number" step="0.01" value="${((h.precosSemanais||{})[MESES[0]]||{}).s3||''}"></label>
+                <label>Semana 4 (R$)<input id="hf_sem4" type="number" step="0.01" value="${((h.precosSemanais||{})[MESES[0]]||{}).s4||''}"></label>
+              </div></div>
+            </div>
             <div class="hosp-form-section"><h4>💰 Preços</h4><div class="hosp-form-grid">
               <label>Preço B2B / diária (R$)<input id="hf_precoB2B" type="number" step="0.01" value="${h.precoB2B||''}"></label>
               <label>Preço público / diária (R$)<input id="hf_precoPublico" type="number" step="0.01" value="${h.precoPublico||''}"></label>
@@ -18318,7 +18458,15 @@
               <label>Check-out<input id="hf_checkoutHora" type="text" value="${escapeHtml(h.checkoutHora||'')}" placeholder="12:00"></label>
               <label>Prazo mín. reserva<input id="hf_prazoReserva" type="text" value="${escapeHtml(h.prazoReserva||'')}" placeholder="48h antes"></label>
               <label class="full">Política cancelamento<input id="hf_politica" type="text" value="${escapeHtml(h.politicaCancelamento||'')}"></label>
+              <label>Early check-in<input id="hf_earlyCheckin" type="text" value="${escapeHtml(h.earlyCheckin||'')}" placeholder="Mediante disponibilidade"></label>
+              <label>Late check-out<input id="hf_lateCheckout" type="text" value="${escapeHtml(h.lateCheckout||'')}" placeholder="Até 14h"></label>
+              <label class="full">Política de no-show<input id="hf_politicaNoShow" type="text" value="${escapeHtml(h.politicaNoShow||'')}" placeholder="Cobrança de 1 diária"></label>
+              <label>Depósito caução<input id="hf_depositoCaucao" type="text" value="${escapeHtml(h.depositoCaucao||'')}" placeholder="R$ 500"></label>
+              <label class="full">Obs para cliente<textarea id="hf_obsCliente" rows="2">${escapeHtml(h.obsCliente||'')}</textarea></label>
               <label class="full">Obs internas<textarea id="hf_obs" rows="2">${escapeHtml(h.obsInternas||'')}</textarea></label>
+            </div>
+            <div class="hosp-form-checks" style="margin-top:4px;">
+              <label><input type="checkbox" id="hf_voucherNecessario" ${h.voucherNecessario?'checked':''}>Voucher necessário</label>
             </div></div>
             <div class="hosp-form-section"><h4>📦 Vínculos & Status</h4><div class="hosp-form-grid">
               <label class="full">Pacotes vinculados<input id="hf_pacotes" type="text" value="${escapeHtml((h.pacotes||[]).join(', '))}" placeholder="Dubai Explorer, Dubai Family"></label>
@@ -18328,6 +18476,23 @@
           <div class="hosp-modal-actions"><button class="apple-btn ghost" data-act="cancel">Cancelar</button><button class="apple-btn" data-act="save">Salvar</button></div></div>`;
         document.body.appendChild(ov);
         const close = () => ov.remove();
+        /* --- Precos Semanais month selector logic --- */
+        const _weeklyData = JSON.parse(JSON.stringify(h.precosSemanais || {}));
+        let _curMonth = MESES[0];
+        ov.querySelectorAll('#hf_monthSelector button').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            _weeklyData[_curMonth] = { s1:Number(ov.querySelector('#hf_sem1')?.value)||0, s2:Number(ov.querySelector('#hf_sem2')?.value)||0, s3:Number(ov.querySelector('#hf_sem3')?.value)||0, s4:Number(ov.querySelector('#hf_sem4')?.value)||0 };
+            _curMonth = btn.dataset.mes;
+            ov.querySelectorAll('#hf_monthSelector button').forEach(b=>b.classList.remove('active'));
+            btn.classList.add('active');
+            const md = _weeklyData[_curMonth] || {};
+            ov.querySelector('#hf_sem1').value = md.s1 || '';
+            ov.querySelector('#hf_sem2').value = md.s2 || '';
+            ov.querySelector('#hf_sem3').value = md.s3 || '';
+            ov.querySelector('#hf_sem4').value = md.s4 || '';
+          });
+        });
         ov.querySelector('.hosp-modal-close').addEventListener('click', close);
         ov.querySelector('[data-act="cancel"]').addEventListener('click', close);
         ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
@@ -18358,6 +18523,35 @@
             checkinHora: (get('hf_checkinHora')||'').trim(), checkoutHora: (get('hf_checkoutHora')||'').trim(),
             prazoReserva: (get('hf_prazoReserva')||'').trim(), politicaCancelamento: (get('hf_politica')||'').trim(),
             obsInternas: (get('hf_obs')||'').trim(),
+            /* Alimentação Detalhada */
+            tipoCafe: get('hf_tipoCafe')||'', horarioCafe: (get('hf_horarioCafe')||'').trim(),
+            meiaPensao: !!ov.querySelector('#hf_meiaPensao')?.checked,
+            pensaoCompleta: !!ov.querySelector('#hf_pensaoCompleta')?.checked,
+            allInclusiveDetail: (get('hf_allInclusiveDetail')||'').trim(),
+            restauranteParceiro: (get('hf_restauranteParceiro')||'').trim(),
+            obsAlimentares: (get('hf_obsAlimentares')||'').trim(),
+            /* Quartos Detalhados */
+            quartoDuplo: !!ov.querySelector('#hf_quartoDuplo')?.checked, quartoDuploPreco: Number(get('hf_quartoDuploPreco'))||0,
+            quartoTriplo: !!ov.querySelector('#hf_quartoTriplo')?.checked, quartoTriploPreco: Number(get('hf_quartoTriploPreco'))||0,
+            quartoFamilia: !!ov.querySelector('#hf_quartoFamilia')?.checked, quartoFamiliaPreco: Number(get('hf_quartoFamiliaPreco'))||0,
+            suite: !!ov.querySelector('#hf_suite')?.checked, suitePreco: Number(get('hf_suitePreco'))||0,
+            capacidadeQuarto: Number(get('hf_capacidadeQuarto'))||0,
+            camaCasal: !!ov.querySelector('#hf_camaCasal')?.checked,
+            camaSolteiro: !!ov.querySelector('#hf_camaSolteiro')?.checked,
+            sofaCama: !!ov.querySelector('#hf_sofaCama')?.checked,
+            quartosConectados: !!ov.querySelector('#hf_quartosConectados')?.checked,
+            upgradeDisponivel: !!ov.querySelector('#hf_upgradeDisponivel')?.checked,
+            obsQuarto: (get('hf_obsQuarto')||'').trim(),
+            /* Preços Semanais */
+            precosSemanais: (() => { _weeklyData[_curMonth] = { s1:Number(ov.querySelector('#hf_sem1')?.value)||0, s2:Number(ov.querySelector('#hf_sem2')?.value)||0, s3:Number(ov.querySelector('#hf_sem3')?.value)||0, s4:Number(ov.querySelector('#hf_sem4')?.value)||0 }; const clean = {}; MESES.forEach(m => { const d = _weeklyData[m]; if (d && (d.s1||d.s2||d.s3||d.s4)) clean[m] = d; }); return clean; })(),
+            /* Extra Operação */
+            earlyCheckin: (get('hf_earlyCheckin')||'').trim(), lateCheckout: (get('hf_lateCheckout')||'').trim(),
+            politicaNoShow: (get('hf_politicaNoShow')||'').trim(),
+            voucherNecessario: !!ov.querySelector('#hf_voucherNecessario')?.checked,
+            depositoCaucao: (get('hf_depositoCaucao')||'').trim(),
+            obsCliente: (get('hf_obsCliente')||'').trim(),
+            /* Galeria (preserve existing) */
+            galeria: h.galeria || [],
             pacotes, status: get('hf_status')||'ativo',
             reservas: h.reservas || [],
             criadoEm: h.criadoEm || Date.now(), atualizadoEm: Date.now(),
@@ -18399,13 +18593,53 @@
             ${h.descricaoCurta?`<p style="font-size:14px;color:rgba(255,255,255,.85);font-style:italic;border-left:2px solid var(--hosp-blue);padding-left:10px;margin:10px 0;">${escapeHtml(h.descricaoCurta)}</p>`:''}
             ${h.descricaoCompleta?`<p style="font-size:13px;color:rgba(255,255,255,.75);line-height:1.6;margin:10px 0 16px;">${escapeHtml(h.descricaoCompleta)}</p>`:''}
             ${bens.length?`<div style="margin-bottom:12px;display:flex;flex-wrap:wrap;gap:4px;">${bens.map(b=>`<span class="hosp-chip">${b}</span>`).join('')}</div>`:''}
+            ${(h.tipoCafe||h.horarioCafe||h.meiaPensao||h.pensaoCompleta||h.allInclusiveDetail||h.restauranteParceiro) ? `
+            <div class="hosp-food-section"><h4>🍽️ Alimentação</h4><dl class="food-grid">
+              ${h.tipoCafe?`<dt>Tipo café</dt><dd>${escapeHtml(h.tipoCafe)}</dd>`:''}
+              ${h.horarioCafe?`<dt>Horário café</dt><dd>${escapeHtml(h.horarioCafe)}</dd>`:''}
+              ${h.meiaPensao?`<dt>Meia pensão</dt><dd>Sim</dd>`:''}
+              ${h.pensaoCompleta?`<dt>Pensão completa</dt><dd>Sim</dd>`:''}
+              ${h.allInclusiveDetail?`<dt>All inclusive</dt><dd>${escapeHtml(h.allInclusiveDetail)}</dd>`:''}
+              ${h.restauranteParceiro?`<dt>Restaurante</dt><dd>${escapeHtml(h.restauranteParceiro)}</dd>`:''}
+            </dl></div>` : ''}
+            ${(h.quartoDuplo||h.quartoTriplo||h.quartoFamilia||h.suite) ? `
+            <div class="hosp-detail-block" style="margin-bottom:12px;"><h4>🛏️ Quartos Disponíveis</h4>
+              <div class="hosp-rooms-grid">
+                ${h.quartoDuplo?`<div class="room-item"><span class="room-name">Duplo</span><span class="room-price">${fmtBRL(h.quartoDuploPreco)}</span></div>`:''}
+                ${h.quartoTriplo?`<div class="room-item"><span class="room-name">Triplo</span><span class="room-price">${fmtBRL(h.quartoTriploPreco)}</span></div>`:''}
+                ${h.quartoFamilia?`<div class="room-item"><span class="room-name">Família</span><span class="room-price">${fmtBRL(h.quartoFamiliaPreco)}</span></div>`:''}
+                ${h.suite?`<div class="room-item"><span class="room-name">Suíte</span><span class="room-price">${fmtBRL(h.suitePreco)}</span></div>`:''}
+              </div>
+              <div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:4px;">
+                ${h.camaCasal?'<span class="hosp-chip mini">Cama casal</span>':''}
+                ${h.camaSolteiro?'<span class="hosp-chip mini">Cama solteiro</span>':''}
+                ${h.sofaCama?'<span class="hosp-chip mini">Sofá-cama</span>':''}
+                ${h.quartosConectados?'<span class="hosp-chip mini">Quartos conectados</span>':''}
+                ${h.upgradeDisponivel?'<span class="hosp-chip mini" style="border-color:rgba(111,227,168,.3);color:var(--hosp-pos);">Upgrade disponível</span>':''}
+                ${h.capacidadeQuarto?`<span class="hosp-chip mini muted">Cap. ${h.capacidadeQuarto} pax</span>`:''}
+              </div>
+            </div>` : ''}
+            ${(() => { const ps = h.precosSemanais||{}; const meses = MESES.filter(m=>ps[m]&&(ps[m].s1||ps[m].s2||ps[m].s3||ps[m].s4)); if(!meses.length) return ''; return `
+            <div class="hosp-detail-block" style="margin-bottom:12px;"><h4>📅 Preços Semanais</h4>
+              <table class="hosp-weekly-table"><thead><tr><th>Mês</th><th>Sem 1</th><th>Sem 2</th><th>Sem 3</th><th>Sem 4</th><th>Média</th></tr></thead>
+              <tbody>${meses.map(m=>{const d=ps[m];const vals=[d.s1||0,d.s2||0,d.s3||0,d.s4||0].filter(v=>v>0);const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0;return `<tr><td style="font-weight:600;text-transform:capitalize;">${escapeHtml(m)}</td><td>${d.s1?fmtBRL(d.s1):'—'}</td><td>${d.s2?fmtBRL(d.s2):'—'}</td><td>${d.s3?fmtBRL(d.s3):'—'}</td><td>${d.s4?fmtBRL(d.s4):'—'}</td><td style="color:var(--hosp-blue-b);font-weight:600;">${fmtBRL(avg)}</td></tr>`;}).join('')}</tbody></table>
+            </div>`; })()}
+            ${(Array.isArray(h.galeria) && h.galeria.length) ? `
+            <div class="hosp-detail-block" style="margin-bottom:12px;"><h4>📸 Galeria</h4>
+              <div class="hosp-gallery">${h.galeria.map(url=>`<img src="${escapeHtml(url)}" alt="" loading="lazy">`).join('')}</div>
+            </div>` : ''}
             <div class="hosp-detail-grid">
               <div class="hosp-detail-block"><h4>⚙️ Operação</h4><dl>
                 ${h.quartoTipo?`<dt>Quarto</dt><dd>${escapeHtml(h.quartoTipo)}</dd>`:''}
                 ${h.checkinHora?`<dt>Check-in</dt><dd>${escapeHtml(h.checkinHora)}</dd>`:''}
                 ${h.checkoutHora?`<dt>Check-out</dt><dd>${escapeHtml(h.checkoutHora)}</dd>`:''}
+                ${h.earlyCheckin?`<dt>Early check-in</dt><dd>${escapeHtml(h.earlyCheckin)}</dd>`:''}
+                ${h.lateCheckout?`<dt>Late check-out</dt><dd>${escapeHtml(h.lateCheckout)}</dd>`:''}
                 ${h.prazoReserva?`<dt>Prazo reserva</dt><dd>${escapeHtml(h.prazoReserva)}</dd>`:''}
                 ${h.politicaCancelamento?`<dt>Cancelamento</dt><dd>${escapeHtml(h.politicaCancelamento)}</dd>`:''}
+                ${h.politicaNoShow?`<dt>No-show</dt><dd>${escapeHtml(h.politicaNoShow)}</dd>`:''}
+                ${h.voucherNecessario?`<dt>Voucher</dt><dd>Necessário</dd>`:''}
+                ${h.depositoCaucao?`<dt>Caução</dt><dd>${escapeHtml(h.depositoCaucao)}</dd>`:''}
               </dl></div>
               <div class="hosp-detail-block"><h4>🤝 Parceria</h4><dl>
                 ${h.contatoComercial?`<dt>Contato</dt><dd>${escapeHtml(h.contatoComercial)}</dd>`:''}
@@ -18437,6 +18671,54 @@
         ov.querySelector('.hosp-modal-close').addEventListener('click', close);
         ov.querySelector('[data-act="close-detail"]').addEventListener('click', close);
         ov.querySelector('[data-act="edit-from-detail"]').addEventListener('click', () => { close(); openEditor(h.id); });
+        ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
+      }
+
+      function openCompare(ids) {
+        const hotels = ids.map(id => getById(id)).filter(Boolean);
+        if (hotels.length < 2) return;
+        const cols = hotels.length;
+        const gridCols = `140px repeat(${cols}, 1fr)`;
+        const ov = document.createElement('div'); ov.className = 'hosp-modal-overlay';
+        function row(label, fn) {
+          const cells = hotels.map(h => { const r = fn(h); return `<div class="cmp-cell${r.cls?' '+r.cls:''}">${r.val}</div>`; }).join('');
+          return `<div class="cmp-row" style="grid-template-columns:${gridCols}"><div class="cmp-label">${label}</div>${cells}</div>`;
+        }
+        function bestMin(vals) { const n = vals.map(Number).filter(v=>v>0); if(!n.length) return -1; const m = Math.min(...n); return vals.indexOf(String(m)); }
+        function bestMax(vals) { const n = vals.map(Number); if(!n.length) return -1; const m = Math.max(...n); return vals.indexOf(String(m)); }
+        const b2bVals = hotels.map(h=>String(Number(h.precoB2B)||0));
+        const bestB2B = bestMin(b2bVals);
+        const margVals = hotels.map(h=>String(margin(h.precoPublico,h.precoB2B).pct.toFixed(1)));
+        const bestMarg = bestMax(margVals);
+        const benCounts = hotels.map(h=>Object.keys(BENEFICIOS_ICONS).filter(k=>h[k]).length);
+        const bestBen = benCounts.indexOf(Math.max(...benCounts));
+
+        ov.innerHTML = `<div class="hosp-modal" style="max-width:${Math.min(300+cols*250,1100)}px;">
+          <div class="hosp-modal-head"><h3>⚖️ Comparar Hotéis</h3><button class="hosp-modal-close" type="button">✕</button></div>
+          <div class="hosp-modal-body" style="padding:12px;">
+            <div class="hosp-compare-grid">
+              ${row('Hotel', h => ({val:`<strong>${escapeHtml(h.nome)}</strong>`}))}
+              ${row('Região', h => ({val:escapeHtml(h.regiao||'—')}))}
+              ${row('Estrelas', h => ({val:starsStr(h.estrelas)+' ('+String(h.estrelas||0)+')'}))}
+              ${row('Nível Fly', h => ({val:escapeHtml(h.nivelFly||'—')}))}
+              ${row('B2B/dia', (h,i) => { const idx = hotels.indexOf(h); return {val:fmtBRL(h.precoB2B), cls:idx===bestB2B?'best pos':''}; })}
+              ${row('Público', h => ({val:fmtBRL(h.precoPublico)}))}
+              ${row('Margem R$', h => { const m=margin(h.precoPublico,h.precoB2B); return {val:fmtBRL(m.abs), cls:m.abs<0?'neg':'pos'}; })}
+              ${row('Margem %', (h,i) => { const m=margin(h.precoPublico,h.precoB2B); const idx = hotels.indexOf(h); return {val:m.pct.toFixed(1)+'%', cls:(idx===bestMarg?'best ':'')+(m.pct<20?'neg':'pos')}; })}
+              ${row('Benefícios', (h,i) => { const c = Object.keys(BENEFICIOS_ICONS).filter(k=>h[k]).length; const idx = hotels.indexOf(h); return {val:c+' total', cls:idx===bestBen?'best pos':''}; })}
+              ${row('Benefícios list', h => ({val:Object.entries(BENEFICIOS_ICONS).filter(([k])=>h[k]).map(([,ico])=>ico).join(' ')||'—'}))}
+              ${row('Pacotes', h => ({val:(h.pacotes||[]).map(p=>escapeHtml(p)).join(', ')||'—'}))}
+              ${row('Status', h => ({val:`<span class="hosp-card-status status-${escapeHtml(h.status||'ativo')}" style="position:static;display:inline-block;">${escapeHtml(h.status||'ativo')}</span>`}))}
+              ${row('Rede', h => ({val:escapeHtml(h.rede||'—')}))}
+              ${row('Comissão', h => ({val:h.comissao?h.comissao+'%':'—'}))}
+            </div>
+          </div>
+          <div class="hosp-modal-actions"><button class="apple-btn ghost" data-act="close-compare">Fechar</button></div></div>`;
+        document.body.appendChild(ov);
+        _hospCompareMode = false; _hospCompareIds = [];
+        const close = () => { ov.remove(); render(); };
+        ov.querySelector('.hosp-modal-close').addEventListener('click', close);
+        ov.querySelector('[data-act="close-compare"]').addEventListener('click', close);
         ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
       }
 
