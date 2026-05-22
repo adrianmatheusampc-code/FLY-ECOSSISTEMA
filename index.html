@@ -18857,14 +18857,9 @@
         .com-badge.cliente_recorrente{background:rgba(74,144,217,.18);color:var(--com-blue);}
         .com-badge.perdido{background:rgba(158,158,158,.12);color:#9E9E9E;}
         .com-badge.nao_respondeu{background:rgba(121,85,72,.15);color:#A1887F;}
-        .com-badge.tipo-pessoa{background:rgba(74,144,217,.12);color:var(--com-blue);}
-        .com-badge.tipo-marca{background:rgba(198,168,90,.12);color:var(--com-gold-b);}
-        .com-badge.tipo-local{background:rgba(111,227,168,.12);color:var(--com-green);}
-        .com-badge.tipo-fornecedor{background:rgba(171,71,188,.12);color:#CE93D8;}
-        .com-badge.tipo-instituicao{background:rgba(255,138,101,.12);color:#FF8A65;}
-        .com-badge.tipo-projeto{background:rgba(0,188,212,.12);color:#26C6DA;}
-        .com-badge.tipo-cliente{background:rgba(156,39,176,.12);color:#CE93D8;}
-        .com-badge.tipo-parceiro{background:rgba(255,152,0,.12);color:#FFB74D;}
+        .com-badge.tipo-celebridade{background:rgba(224,64,251,.12);color:#E040FB;}
+        .com-badge.tipo-cliente{background:rgba(74,144,217,.12);color:var(--com-blue);}
+        .com-badge.tipo-parceiro{background:rgba(198,168,90,.12);color:var(--com-gold-b);}
         .com-card-metrics{display:flex;gap:0;border-top:1px solid rgba(74,144,217,.1);margin-top:10px;}
         .com-card-metric{flex:1;padding:10px;text-align:center;border-right:1px solid rgba(74,144,217,.06);}
         .com-card-metric:last-child{border-right:none;}
@@ -18953,35 +18948,10 @@
       const fmtNum = (n) => { n=Number(n)||0; if(n>=1e6){const v=(n/1e6).toFixed(1).replace('.',',');return (v.endsWith(',0')?v.slice(0,-2):v)+'M';} if(n>=1e3){const v=(n/1e3).toFixed(1).replace('.',',');return (v.endsWith(',0')?v.slice(0,-2):v)+'k';} return String(n); };
       const fmtBRL = (v) => 'R$ ' + (Number(v)||0).toLocaleString('pt-BR',{maximumFractionDigits:0});
 
-      const TIPOS = ['pessoa','marca','local','fornecedor','instituicao','projeto','cliente','parceiro'];
-      const TIPO_LABEL = {pessoa:'Pessoa',marca:'Empresa / Marca',local:'Local / Espaço',fornecedor:'Fornecedor',instituicao:'Instituição',projeto:'Projeto / Comunidade',cliente:'Cliente',parceiro:'Parceiro Estratégico'};
-      const TIPO_ICO = {pessoa:'👤',marca:'🏢',local:'📍',fornecedor:'🔧',instituicao:'🏛️',projeto:'🌐',cliente:'💎',parceiro:'🤝'};
-
-      const CATEGORIAS_PESSOA = [
-        'Artista','Influenciador','Atleta','Celebridade','Empresário','Cliente','Cliente VIP','Aluno','Afiliado','Criador de conteúdo','Comunicador','Jornalista','Apresentador','Streamer','Jogador amador','Jogador profissional','Presidente de time','Representante de clube','Investidor','Sócio','Embaixador Fly','Convidado especial','Funcionário','Fornecedor pessoa física','Contato estratégico',
-        'Cantor','MC','DJ','Ator','Atriz','Humorista','Dançarino','Produtor musical','Compositor','Influenciador musical','Artista dono de time','Artista convidado','Artista parceiro','Artista prospectado',
-        'Influenciador geral','Influenciador de esporte','Influenciador de viagem','Influenciador de lifestyle','Influenciador de luxo','Influenciador de humor','Influenciador fitness','Influenciador gamer','Influenciador de futebol','Influenciador de surf','Influenciador de futevôlei','Influenciador de moda','Influenciador de família','Influenciador teen','Influenciador de negócios','Microinfluenciador','Macroinfluenciador','Celebridade digital','Influenciador viajante','Influenciador de review','Influenciador de comédia','Influenciador de passeios','Influenciador de outfit','Influenciador de comidas',
-        'Atleta de futebol','Atleta de futevôlei','Atleta de tênis','Atleta de beach tennis','Atleta de surf','Atleta de skate','Atleta de basquete','Atleta de kart','Atleta de corrida','Atleta de luta','Atleta de crossfit','Atleta fitness','Ex-jogador','Atleta convidado','Atleta embaixador','Atleta patrocinado',
-        'Empresário C-level','Empresário infoprodutor','Empresário investidor'];
-      const CATEGORIAS_MARCA = [
-        'Marca parceira','Marca patrocinadora','Marca prospectada','Marca de luxo','Marca esportiva','Marca de bebida','Marca de alimentação','Marca de moda','Marca fitness','Marca de tecnologia','Marca automotiva','Marca de turismo','Marca de hotelaria','Marca de entretenimento','Marca de mídia','Marca de apostas','Marca financeira','Banco','Investidora','Fundo','Startup','Agência','Produtora','Fornecedor empresa',
-        'Agência de turismo','Agência de publicidade','Agência de marketing','Agência de influenciadores','Agência de artistas','Agência de eventos','Agência de viagem parceira','Agência internacional','Agência nacional','Agência local','Agência de mídia','Agência de casting'];
-      const CATEGORIAS_LOCAL = [
-        'Hotel parceiro','Restaurante parceiro','Beach club','Clube','CT esportivo','Condomínio','Arena esportiva','Campo de futebol','Quadra de tênis','Quadra de futevôlei','Kartódromo','Pista de skate','Praia','Casa de evento','Boate','Lounge','Atração turística','Passeio','Base Fly','Aeroporto','Espaço corporativo','Espaço de networking',
-        'Hotel 4 estrelas','Hotel 5 estrelas','Hotel luxo','Hotel prospectado','Resort','Airbnb','Apartamento','Villa','Mansão','Hospedagem corporativa','Hospedagem para grupo','Hospedagem VIP',
-        'Atração Dubai','Atração Abu Dhabi','Passeio aquático','Passeio no deserto','Passeio de aventura','Passeio cultural','Passeio gastronômico','Passeio de luxo','Passeio esportivo','Parque temático','Experiência radical','Experiência premium','Experiência família','Experiência romântica','Experiência corporativa'];
-      const CATEGORIAS_FORN = [
-        'Filmmaker','Fotógrafo','Editor de vídeo','Designer','Social media','Narrador','Árbitro','Produtor de evento','Segurança','Motorista','Guia turístico','Tradutor','Buffet','Som e iluminação','Decoração','Estrutura de evento','Tenda','Backdrop','Uniforme','Gráfica','Transporte','Van','Carro executivo','Fornecedor Dubai','Fornecedor Brasil'];
-      const CATEGORIAS_INST = [
-        'Federação esportiva','Clube esportivo','Associação','Governo','Secretaria','Prefeitura','Consulado','Embaixada','Universidade','Escola','Condomínio','Instituto','Fundação','Órgão de turismo','Entidade internacional'];
-      const CATEGORIAS_PROJ = [
-        'Fly Cup','Copa Fly','Fly Network','Fly Summit','Fly Club','Fly Elite','Fly World','Clube dos Imortais','Fly Reality','Fly Festival','Fly Experience','Fly Produtora','Fly Viagens','Fly Dubai','Fly Sports','Fly Business','Fly Educação',
-        'Comunidade esportiva','Comunidade de clientes','Comunidade de artistas','Comunidade de empresários','Comunidade de atletas'];
-      const CATEGORIAS_CLIENTE = [
-        'Cliente Fly','Cliente Dubai Explorer','Cliente Dubai Family','Cliente Dubai in Love','Cliente Dubai GTA','Cliente Billionaire','Cliente Fly Network','Cliente corporativo','Cliente recorrente','Cliente VIP','Cliente prospect','Cliente indicado','Cliente em negociação','Cliente confirmado','Cliente pós-viagem',
-        'Cliente de excursão','Cliente de viagem personalizada','Cliente formando','Cliente intercambista','Cliente corporativo bonificação','Cliente corporativo confraternização'];
-      const CATEGORIAS_PARC = [
-        'Parceiro estratégico','Parceiro comercial','Parceiro operacional','Parceiro de mídia','Parceiro de conteúdo','Parceiro de turismo','Parceiro de evento','Parceiro esportivo','Parceiro local','Parceiro internacional','Parceiro institucional','Parceiro Dubai','Parceiro Brasil','Parceiro de captação','Parceiro de vendas','Parceiro afiliado'];
+      const TIPOS = ['celebridade','cliente','parceiro'];
+      const TIPO_LABEL = {celebridade:'Celebridade',cliente:'Cliente',parceiro:'Parceiro',pessoa:'Celebridade',marca:'Parceiro',local:'Parceiro',fornecedor:'Parceiro',instituicao:'Parceiro',projeto:'Parceiro'};
+      const TIPO_ICO = {celebridade:'⭐',cliente:'💎',parceiro:'🤝',pessoa:'⭐',marca:'🤝',local:'🤝',fornecedor:'🤝',instituicao:'🤝',projeto:'🤝'};
+      function _eTipo(t){if(t==='pessoa')return'celebridade';if(t==='marca'||t==='local'||t==='fornecedor'||t==='instituicao'||t==='projeto')return'parceiro';return t;}
 
       const PAPEIS = [
         'Participante','Convidado','Embaixador','Patrocinador','Parceiro','Fornecedor','Cliente','Investidor','Afiliado','Presidente de time','Dono de clube','Atleta convidado','Artista participante','Influenciador de divulgação','Criador de conteúdo','Host do evento','Palestrante','Mentor','Responsável operacional','Contato de acesso','Intermediador','Decisor','Comprador','Prospect'];
@@ -18993,89 +18963,68 @@
 
       const POTENCIAIS = ['Mídia','Vendas','Patrocínio','Autoridade','Networking','Acesso a artistas','Acesso a marcas','Acesso a investidores','Acesso a governo','Conteúdo','Conversão p/ Dubai','Fortalecimento de marca','Operação','Fornecedor essencial','Expansão internacional','Comunidade esportiva','Eventos','Recorrência','Upsell'];
 
-      function getCats(tipo) {
-        if(tipo==='pessoa') return CATEGORIAS_PESSOA;
-        if(tipo==='marca') return CATEGORIAS_MARCA;
-        if(tipo==='local') return CATEGORIAS_LOCAL;
-        if(tipo==='fornecedor') return CATEGORIAS_FORN;
-        if(tipo==='instituicao') return CATEGORIAS_INST;
-        if(tipo==='projeto') return CATEGORIAS_PROJ;
-        if(tipo==='cliente') return CATEGORIAS_CLIENTE;
-        if(tipo==='parceiro') return CATEGORIAS_PARC;
-        return CATEGORIAS_PESSOA;
-      }
-
       const CAT_GROUPS = {
-        pessoa: {
-          'Pessoas':['Artista','Influenciador','Atleta','Celebridade','Empresário','Cliente','Cliente VIP','Aluno','Afiliado','Criador de conteúdo','Comunicador','Jornalista','Apresentador','Streamer','Jogador amador','Jogador profissional','Presidente de time','Representante de clube','Investidor','Sócio','Embaixador Fly','Convidado especial','Funcionário','Fornecedor pessoa física','Contato estratégico','Empresário C-level','Empresário infoprodutor','Empresário investidor'],
-          'Artistas':['Cantor','MC','DJ','Ator','Atriz','Humorista','Dançarino','Produtor musical','Compositor','Influenciador musical','Artista dono de time','Artista convidado','Artista parceiro','Artista prospectado'],
-          'Influenciadores':['Influenciador geral','Influenciador de esporte','Influenciador de viagem','Influenciador de lifestyle','Influenciador de luxo','Influenciador de humor','Influenciador fitness','Influenciador gamer','Influenciador de futebol','Influenciador de surf','Influenciador de futevôlei','Influenciador de moda','Influenciador de família','Influenciador teen','Influenciador de negócios','Microinfluenciador','Macroinfluenciador','Celebridade digital','Influenciador viajante','Influenciador de review','Influenciador de comédia','Influenciador de passeios','Influenciador de outfit','Influenciador de comidas'],
-          'Atletas':['Atleta de futebol','Atleta de futevôlei','Atleta de tênis','Atleta de beach tennis','Atleta de surf','Atleta de skate','Atleta de basquete','Atleta de kart','Atleta de corrida','Atleta de luta','Atleta de crossfit','Atleta fitness','Ex-jogador','Atleta convidado','Atleta embaixador','Atleta patrocinado']
+        celebridade: {
+          'Artistas':['Artista','Cantor','MC','DJ','Ator','Atriz','Humorista','Dançarino','Produtor musical','Compositor','Influenciador musical','Artista dono de time','Artista convidado','Artista parceiro','Artista prospectado'],
+          'Influenciadores':['Influenciador','Influenciador geral','Influenciador de esporte','Influenciador de viagem','Influenciador de lifestyle','Influenciador de luxo','Influenciador de humor','Influenciador fitness','Influenciador gamer','Influenciador de futebol','Influenciador de surf','Influenciador de futevôlei','Influenciador de moda','Influenciador de família','Influenciador teen','Influenciador de negócios','Microinfluenciador','Macroinfluenciador','Celebridade digital','Influenciador viajante','Influenciador de review','Influenciador de comédia','Influenciador de passeios','Influenciador de outfit','Influenciador de comidas'],
+          'Atletas':['Atleta','Atleta de futebol','Atleta de futevôlei','Atleta de tênis','Atleta de beach tennis','Atleta de surf','Atleta de skate','Atleta de basquete','Atleta de kart','Atleta de corrida','Atleta de luta','Atleta de crossfit','Atleta fitness','Ex-jogador','Jogador profissional','Jogador amador','Atleta convidado','Atleta embaixador','Atleta patrocinado'],
+          'Celebridades':['Celebridade','Celebridade digital','Convidado especial','Embaixador Fly'],
+          'Empresários':['Empresário','Empresário C-level','Empresário infoprodutor','Empresário investidor','Investidor','Sócio','Presidente de time','Representante de clube'],
+          'Comunicadores':['Comunicador','Jornalista','Apresentador','Streamer','Criador de conteúdo','Aluno','Afiliado','Contato estratégico','Funcionário']
         },
-        marca: {
+        cliente: {
+          'Dubai':['Cliente Dubai Explorer','Cliente Dubai Family','Cliente Dubai in Love','Cliente Dubai GTA','Cliente Billionaire'],
+          'Fly':['Cliente Fly','Cliente Fly Network','Cliente VIP','Cliente recorrente'],
+          'Viagem':['Cliente de excursão','Cliente de viagem personalizada'],
+          'Educação':['Cliente formando','Cliente intercambista'],
+          'Corporativo':['Cliente corporativo','Cliente corporativo bonificação','Cliente corporativo confraternização'],
+          'Status':['Cliente prospect','Cliente indicado','Cliente em negociação','Cliente confirmado','Cliente pós-viagem']
+        },
+        parceiro: {
           'Marcas':['Marca parceira','Marca patrocinadora','Marca prospectada','Marca de luxo','Marca esportiva','Marca de bebida','Marca de alimentação','Marca de moda','Marca fitness','Marca de tecnologia','Marca automotiva','Marca de turismo','Marca de hotelaria','Marca de entretenimento','Marca de mídia','Marca de apostas','Marca financeira','Banco','Investidora','Fundo','Startup','Produtora','Fornecedor empresa'],
-          'Agências':['Agência','Agência de turismo','Agência de publicidade','Agência de marketing','Agência de influenciadores','Agência de artistas','Agência de eventos','Agência de viagem parceira','Agência internacional','Agência nacional','Agência local','Agência de mídia','Agência de casting']
-        },
-        local: {
-          'Locais':['Hotel parceiro','Restaurante parceiro','Beach club','Clube','CT esportivo','Condomínio','Arena esportiva','Campo de futebol','Quadra de tênis','Quadra de futevôlei','Kartódromo','Pista de skate','Praia','Casa de evento','Boate','Lounge','Atração turística','Passeio','Base Fly','Aeroporto','Espaço corporativo','Espaço de networking'],
-          'Hotéis':['Hotel 4 estrelas','Hotel 5 estrelas','Hotel luxo','Hotel prospectado','Resort','Airbnb','Apartamento','Villa','Mansão','Hospedagem corporativa','Hospedagem para grupo','Hospedagem VIP'],
-          'Atrações':['Atração Dubai','Atração Abu Dhabi','Passeio aquático','Passeio no deserto','Passeio de aventura','Passeio cultural','Passeio gastronômico','Passeio de luxo','Passeio esportivo','Parque temático','Experiência radical','Experiência premium','Experiência família','Experiência romântica','Experiência corporativa']
-        },
-        fornecedor: {'Fornecedores':['Filmmaker','Fotógrafo','Editor de vídeo','Designer','Social media','Narrador','Árbitro','Produtor de evento','Segurança','Motorista','Guia turístico','Tradutor','Buffet','Som e iluminação','Decoração','Estrutura de evento','Tenda','Backdrop','Uniforme','Gráfica','Transporte','Van','Carro executivo','Fornecedor Dubai','Fornecedor Brasil']},
-        instituicao: {'Instituições':['Federação esportiva','Clube esportivo','Associação','Governo','Secretaria','Prefeitura','Consulado','Embaixada','Universidade','Escola','Condomínio','Instituto','Fundação','Órgão de turismo','Entidade internacional']},
-        projeto: {'Projetos':['Fly Cup','Copa Fly','Fly Network','Fly Summit','Fly Club','Fly Elite','Fly World','Clube dos Imortais','Fly Reality','Fly Festival','Fly Experience','Fly Produtora','Fly Viagens','Fly Dubai','Fly Sports','Fly Business','Fly Educação','Comunidade esportiva','Comunidade de clientes','Comunidade de artistas','Comunidade de empresários','Comunidade de atletas']},
-        cliente: {'Clientes':['Cliente Fly','Cliente Dubai Explorer','Cliente Dubai Family','Cliente Dubai in Love','Cliente Dubai GTA','Cliente Billionaire','Cliente Fly Network','Cliente corporativo','Cliente recorrente','Cliente VIP','Cliente prospect','Cliente indicado','Cliente em negociação','Cliente confirmado','Cliente pós-viagem','Cliente de excursão','Cliente de viagem personalizada','Cliente formando','Cliente intercambista','Cliente corporativo bonificação','Cliente corporativo confraternização']},
-        parceiro: {'Parceiros':['Parceiro estratégico','Parceiro comercial','Parceiro operacional','Parceiro de mídia','Parceiro de conteúdo','Parceiro de turismo','Parceiro de evento','Parceiro esportivo','Parceiro local','Parceiro internacional','Parceiro institucional','Parceiro Dubai','Parceiro Brasil','Parceiro de captação','Parceiro de vendas','Parceiro afiliado']}
+          'Agências':['Agência','Agência de turismo','Agência de publicidade','Agência de marketing','Agência de influenciadores','Agência de artistas','Agência de eventos','Agência de viagem parceira','Agência internacional','Agência nacional','Agência local','Agência de mídia','Agência de casting'],
+          'Locais / Espaços':['Hotel parceiro','Restaurante parceiro','Beach club','Clube','CT esportivo','Condomínio','Arena esportiva','Campo de futebol','Quadra de tênis','Quadra de futevôlei','Kartódromo','Pista de skate','Praia','Casa de evento','Boate','Lounge','Base Fly','Aeroporto','Espaço corporativo','Espaço de networking'],
+          'Hotéis / Hospedagem':['Hotel 4 estrelas','Hotel 5 estrelas','Hotel luxo','Hotel prospectado','Resort','Airbnb','Apartamento','Villa','Mansão','Hospedagem corporativa','Hospedagem para grupo','Hospedagem VIP'],
+          'Atrações / Experiências':['Atração turística','Atração Dubai','Atração Abu Dhabi','Passeio','Passeio aquático','Passeio no deserto','Passeio de aventura','Passeio cultural','Passeio gastronômico','Passeio de luxo','Passeio esportivo','Parque temático','Experiência radical','Experiência premium','Experiência família','Experiência romântica','Experiência corporativa'],
+          'Fornecedores':['Filmmaker','Fotógrafo','Editor de vídeo','Designer','Social media','Narrador','Árbitro','Produtor de evento','Segurança','Motorista','Guia turístico','Tradutor','Buffet','Som e iluminação','Decoração','Estrutura de evento','Tenda','Backdrop','Uniforme','Gráfica','Transporte','Van','Carro executivo','Fornecedor Dubai','Fornecedor Brasil','Fornecedor pessoa física'],
+          'Instituições':['Federação esportiva','Clube esportivo','Associação','Governo','Secretaria','Prefeitura','Consulado','Embaixada','Universidade','Escola','Instituto','Fundação','Órgão de turismo','Entidade internacional'],
+          'Parceiros':['Parceiro estratégico','Parceiro comercial','Parceiro operacional','Parceiro de mídia','Parceiro de conteúdo','Parceiro de turismo','Parceiro de evento','Parceiro esportivo','Parceiro local','Parceiro internacional','Parceiro institucional','Parceiro Dubai','Parceiro Brasil','Parceiro de captação','Parceiro de vendas','Parceiro afiliado'],
+          'Projetos / Comunidades':['Fly Cup','Copa Fly','Fly Network','Fly Summit','Fly Club','Fly Elite','Fly World','Clube dos Imortais','Fly Reality','Fly Festival','Fly Experience','Fly Produtora','Fly Viagens','Fly Dubai','Fly Sports','Fly Business','Fly Educação','Comunidade esportiva','Comunidade de clientes','Comunidade de artistas','Comunidade de empresários','Comunidade de atletas']
+        }
       };
+      function getCats(tipo) {
+        const t = _eTipo(tipo);
+        const grps = CAT_GROUPS[t];
+        return grps ? Object.values(grps).flat() : Object.values(CAT_GROUPS.celebridade).flat();
+      }
       function findGroup(tipo, cat) {
-        const groups = CAT_GROUPS[tipo]||CAT_GROUPS.pessoa;
+        const t = _eTipo(tipo);
+        const groups = CAT_GROUPS[t]||CAT_GROUPS.celebridade;
         for(const[g,items] of Object.entries(groups)){if(items.includes(cat))return g;}
         return Object.keys(groups)[0];
       }
 
       const COM_TABS = [
-        {key:'todos',label:'Todos',color:'#4A90D9'},
-        {key:'artistas',label:'Artistas',color:'#E040FB'},
-        {key:'influenciadores',label:'Influenciadores',color:'#FF4081'},
-        {key:'atletas',label:'Atletas',color:'#6FE3A8'},
-        {key:'celebridades',label:'Celebridades',color:'#FFD740'},
-        {key:'marcas',label:'Marcas',color:'#C6A85A'},
-        {key:'clientes',label:'Clientes',color:'#CE93D8'},
-        {key:'parceiros',label:'Parceiros',color:'#FFB74D'},
-        {key:'locais',label:'Locais',color:'#26C6DA'},
-        {key:'fornecedores',label:'Fornecedores',color:'#A1887F'},
-        {key:'instituicoes',label:'Instituições',color:'#FF8A65'},
-        {key:'projetos',label:'Projetos',color:'#4DD0E1'}
+        {key:'todos',label:'Todos',color:'#fff'},
+        {key:'celebridades',label:'Celebridades',color:'#E040FB'},
+        {key:'clientes',label:'Clientes',color:'#4A90D9'},
+        {key:'parceiros',label:'Parceiros',color:'#C6A85A'}
       ];
 
       function matchesTab(p, tab) {
-        if(tab==='todos') return true;
-        const c = p.categoria||'';
-        if(tab==='artistas') return p.tipo==='pessoa' && (c==='Artista'||/^(Cantor|MC|DJ|Ator|Atriz|Humorista|Dançarino|Produtor musical|Compositor|Influenciador musical|Artista )/.test(c));
-        if(tab==='influenciadores') return p.tipo==='pessoa' && (c==='Influenciador'||/^(Influenciador |Micro|Macro|Celebridade digital)/.test(c));
-        if(tab==='atletas') return p.tipo==='pessoa' && (c==='Atleta'||/^(Atleta |Ex-jogador|Jogador)/.test(c));
-        if(tab==='celebridades') return p.tipo==='pessoa' && (c==='Celebridade'||c==='Convidado especial'||c==='Embaixador Fly');
-        if(tab==='marcas') return p.tipo==='marca';
-        if(tab==='clientes') return p.tipo==='cliente';
-        if(tab==='parceiros') return p.tipo==='parceiro';
-        if(tab==='locais') return p.tipo==='local';
-        if(tab==='fornecedores') return p.tipo==='fornecedor';
-        if(tab==='instituicoes') return p.tipo==='instituicao';
-        if(tab==='projetos') return p.tipo==='projeto';
+        const t = _eTipo(p.tipo);
+        if(tab==='celebridades') return t==='celebridade';
+        if(tab==='clientes') return t==='cliente';
+        if(tab==='parceiros') return t==='parceiro';
         return true;
       }
 
       function computeSummary() {
         const list = getList();
         const _st = p => p.status||p.nivel||'frio';
-        const pessoas = list.filter(p=>p.tipo==='pessoa').length;
-        const marcas = list.filter(p=>p.tipo==='marca').length;
-        const locais = list.filter(p=>p.tipo==='local').length;
-        const fornecedores = list.filter(p=>p.tipo==='fornecedor').length;
-        const instituicoes = list.filter(p=>p.tipo==='instituicao').length;
-        const clientes = list.filter(p=>p.tipo==='cliente').length;
-        const parceiros = list.filter(p=>p.tipo==='parceiro').length;
-        const projetos = list.filter(p=>p.tipo==='projeto').length;
+        const celebridades = list.filter(p=>_eTipo(p.tipo)==='celebridade').length;
+        const clientes = list.filter(p=>_eTipo(p.tipo)==='cliente').length;
+        const parceiros = list.filter(p=>_eTipo(p.tipo)==='parceiro').length;
         const quentes = list.filter(p=>{const s=_st(p);return s==='quente'||s==='muito_quente';}).length;
         const negociando = list.filter(p=>{const s=_st(p);return s==='negociacao'||s==='proposta_enviada'||s==='aguardando_resposta';}).length;
         const ativos = list.filter(p=>{const s=_st(p);return s==='ativo'||s==='confirmado';}).length;
@@ -19088,7 +19037,7 @@
         const cidades = [...new Set(list.map(p=>p.cidade).filter(Boolean))];
         const allTags = [...new Set(list.flatMap(p=>p.tags||[]))];
         const allPapeis = [...new Set(list.map(p=>p.papel).filter(Boolean))];
-        return {total:list.length,pessoas,marcas,locais,fornecedores,instituicoes,clientes,parceiros,projetos,quentes,negociando,ativos,parceirosConfirmados,totalSeg,valorPot,artistas,influenciadores,atletas,cidades,allTags,allPapeis};
+        return {total:list.length,celebridades,clientes,parceiros,quentes,negociando,ativos,parceirosConfirmados,totalSeg,valorPot,artistas,influenciadores,atletas,cidades,allTags,allPapeis};
       }
 
       function renderCard(p) {
@@ -19111,7 +19060,7 @@
               </div>
             </div>
             <div class="com-card-badges">
-              <span class="com-badge tipo-${escapeHtml(p.tipo)}">${escapeHtml(TIPO_LABEL[p.tipo]||p.tipo)}</span>
+              <span class="com-badge tipo-${escapeHtml(_eTipo(p.tipo))}">${escapeHtml(TIPO_LABEL[p.tipo]||p.tipo)}</span>
               <span class="com-badge ${escapeHtml(st)}">${escapeHtml(STATUS_LABEL[st]||st)}</span>
             </div>
             <div class="com-card-metrics">
@@ -19180,9 +19129,9 @@
               </div>
             </div>
 
-            ${p.tipo==='marca'?`
+            ${_eTipo(p.tipo)==='parceiro'?`
             <div class="com-detail-section">
-              <h3>Dados da Marca</h3>
+              <h3>Dados do Parceiro</h3>
               <div class="com-detail-grid">
                 <div class="com-detail-field"><span class="flbl">Segmento</span><span class="fval">${escapeHtml(p.segmento||'—')}</span></div>
                 <div class="com-detail-field"><span class="flbl">Tipo de Parceria</span><span class="fval">${escapeHtml(p.tipoParceria||'—')}</span></div>
@@ -19274,7 +19223,8 @@
         const diasSemContato = ultimaInteracao ? Math.floor((Date.now()-ultimaInteracao.data)/(1000*60*60*24)) : 999;
         const tags = (p.tags||[]).join(', ');
 
-        if(p.tipo==='pessoa'){
+        const _tp = _eTipo(p.tipo);
+        if(_tp==='celebridade'){
           if((p.seguidores||0)>500000 && (p.potencial||[]).includes('midia'))
             parts.push(p.nome+' tem alto alcance de midia ('+fmtNum(p.seguidores)+' seg.). Ideal para ativacoes de conteudo e campanhas de lancamento.');
           if((p.potencial||[]).includes('evento')&&(p.potencial||[]).includes('dubai'))
@@ -19287,25 +19237,20 @@
           if(p.categoria==='Artista') parts.push('Potencial para shows em eventos Fly, conteudo de bastidores e campanhas de marca.');
           if(p.categoria==='Influenciador'&&(p.seguidores||0)>1e6) parts.push('Mega influenciador — priorizar parceria de conteudo com pacotes Dubai.');
         }
-        if(p.tipo==='marca'){
+        if(_tp==='parceiro'){
           if((p.potencial||[]).includes('patrocinio'))
-            parts.push('Marca com potencial de patrocinio. Avaliar encaixe com Fly Cup, Copa dos Famosos ou pacotes Dubai.');
+            parts.push('Parceiro com potencial de patrocinio. Avaliar encaixe com Fly Cup, Copa dos Famosos ou pacotes Dubai.');
           if(p.status==='negociacao')
             parts.push('Em negociacao ativa. Proximo passo: enviar proposta comercial ou agendar reuniao de apresentacao.');
           if(p.tipoParceria==='Permuta') parts.push('Parceria de permuta — garantir que entregas estejam documentadas e cumpridas.');
           if(p.segmento) parts.push('Segmento: '+p.segmento+'. Cruzar com eventos e pacotes que atendem esse publico.');
-        }
-        if(p.tipo==='local'){
-          parts.push('Local estrategico. Vincular a pacotes ou eventos proximos para garantir exclusividade e melhor tarifa.');
-          if(p.categoria==='Hotel') parts.push('Avaliar diaria B2B, capacidade e disponibilidade para proximos grupos.');
-          if(p.categoria==='Restaurante') parts.push('Incluir no roteiro gastronomico dos pacotes premium.');
-        }
-        if(p.tipo==='fornecedor'){
-          parts.push('Fornecedor do ecossistema. Manter atualizado com precos, portfolio e disponibilidade.');
+          if(p.categoria==='Hotel'||p.categoria==='Hotel boutique'||p.categoria==='Hotel resort') parts.push('Avaliar diaria B2B, capacidade e disponibilidade para proximos grupos.');
+          if(p.categoria==='Restaurante'||p.categoria==='Chef') parts.push('Incluir no roteiro gastronomico dos pacotes premium.');
           if(p.categoria==='Filmmaker'||p.categoria==='Fotografo') parts.push('Prioridade para cobertura de eventos e conteudo de pacotes.');
         }
-        if(p.tipo==='instituicao'){
-          parts.push('Instituicao estrategica. Manter relacionamento ativo para apoio institucional, licencas e credibilidade.');
+        if(_tp==='cliente'){
+          if(p.status==='ativo') parts.push('Cliente ativo. Manter engajado com novas experiencias e upsell de pacotes premium.');
+          if(p.nivel==='frio') parts.push('Cliente frio. Reativar com oferta exclusiva ou convite para proximo evento.');
         }
         // Alerta de follow-up
         if(diasSemContato > 30 && diasSemContato < 999 && p.nivel!=='frio')
@@ -19322,17 +19267,17 @@
 
       function openForm(existing) {
         const isEdit = !!existing;
-        const p = existing || {tipo:'pessoa',nivel:'frio',status:'prospect',potencial:[],tags:[],interacoes:[]};
+        const p = existing || {tipo:'celebridade',nivel:'frio',status:'prospect',potencial:[],tags:[],interacoes:[]};
         const ov = document.createElement('div');
         ov.className = 'com-form-overlay';
-        const _grps = CAT_GROUPS[p.tipo]||CAT_GROUPS.pessoa;
+        const _grps = CAT_GROUPS[_eTipo(p.tipo)]||CAT_GROUPS.celebridade;
         const _grp = findGroup(p.tipo, p.categoria);
         const _grpCats = _grps[_grp]||[];
         ov.innerHTML = `
           <div class="com-form-modal">
             <h2>${isEdit?'Editar':'Novo'} Perfil · Comunidade Fly</h2>
             <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
-              <div><label>Tipo</label><select id="cf_tipo">${TIPOS.map(t=>`<option value="${t}" ${p.tipo===t?'selected':''}>${TIPO_ICO[t]} ${TIPO_LABEL[t]}</option>`).join('')}</select></div>
+              <div><label>Tipo</label><select id="cf_tipo">${TIPOS.map(t=>`<option value="${t}" ${_eTipo(p.tipo)===t?'selected':''}>${TIPO_ICO[t]} ${TIPO_LABEL[t]}</option>`).join('')}</select></div>
               <div><label>Grupo</label><select id="cf_grupo">${Object.keys(_grps).map(g=>`<option ${g===_grp?'selected':''}>${g}</option>`).join('')}</select></div>
               <div><label>Categoria</label><select id="cf_cat">${_grpCats.map(c=>`<option ${p.categoria===c?'selected':''}>${c}</option>`).join('')}</select></div>
             </div>
@@ -19375,7 +19320,7 @@
               <div><label>Papel no Ecossistema</label><select id="cf_papel"><option value="">—</option>${PAPEIS.map(r=>`<option value="${escapeHtml(r)}" ${p.papel===r?'selected':''}>${escapeHtml(r)}</option>`).join('')}</select></div>
               <div><label>Status do Relacionamento</label><select id="cf_status">${STATUS_LIST.map(s=>`<option value="${s}" ${(p.status||p.nivel||'frio')===s?'selected':''}>${STATUS_LABEL[s]}</option>`).join('')}</select></div>
             </div>
-            <div id="cf_marca_extras" style="${p.tipo==='marca'?'':'display:none;'}">
+            <div id="cf_marca_extras" style="${_eTipo(p.tipo)==='parceiro'?'':'display:none;'}">
               <div class="com-form-row">
                 <div><label>Segmento</label><input type="text" id="cf_segmento" value="${escapeHtml(p.segmento||'')}" placeholder="Bebida, Esporte, Luxo, Tech..."></div>
                 <div><label>Tipo de Parceria</label><select id="cf_tipoParceria"><option value="">—</option>${['Patrocinio','Permuta','Fornecedor','Hotel','Restaurante','Midia','Co-branding','Outro'].map(tp=>`<option ${p.tipoParceria===tp?'selected':''}>${tp}</option>`).join('')}</select></div>
@@ -19411,18 +19356,18 @@
         const marcaExtras = ov.querySelector('#cf_marca_extras');
 
         function _updGrupos(){
-          const grps = CAT_GROUPS[tipoSel.value]||CAT_GROUPS.pessoa;
+          const grps = CAT_GROUPS[tipoSel.value]||CAT_GROUPS.celebridade;
           grupoSel.innerHTML = Object.keys(grps).map(g=>`<option>${g}</option>`).join('');
           _updCats();
         }
         function _updCats(){
-          const grps = CAT_GROUPS[tipoSel.value]||CAT_GROUPS.pessoa;
+          const grps = CAT_GROUPS[tipoSel.value]||CAT_GROUPS.celebridade;
           const items = grps[grupoSel.value]||grps[Object.keys(grps)[0]]||[];
           catSel.innerHTML = items.map(c=>`<option>${c}</option>`).join('');
         }
         tipoSel.addEventListener('change',()=>{
           _updGrupos();
-          if(marcaExtras) marcaExtras.style.display = tipoSel.value==='marca'?'':'none';
+          if(marcaExtras) marcaExtras.style.display = tipoSel.value==='parceiro'?'':'none';
         });
         grupoSel.addEventListener('change', _updCats);
 
@@ -19527,8 +19472,8 @@
           profile.tags = ov.querySelector('#cf_tags').value.split(',').map(t=>t.trim()).filter(Boolean);
           profile.publicacoes = ov.querySelector('#cf_pubs').value.split(',').map(t=>t.trim()).filter(Boolean);
           profile.observacoes = ov.querySelector('#cf_obs').value.trim();
-          // Campos extras de marca
-          if(profile.tipo==='marca'){
+          // Campos extras de parceiro (antiga marca)
+          if(profile.tipo==='parceiro'){
             profile.segmento = (ov.querySelector('#cf_segmento')?.value||'').trim();
             profile.tipoParceria = (ov.querySelector('#cf_tipoParceria')?.value||'').trim();
             profile.contatoResponsavel = (ov.querySelector('#cf_contResp')?.value||'').trim();
@@ -19564,12 +19509,9 @@
 
           <div class="com-summary">
             <div class="com-stat highlight"><div class="lbl">Comunidade Total</div><div class="val blue">${sm.total}</div><div class="sub">perfis cadastrados</div></div>
-            <div class="com-stat"><div class="lbl">Pessoas</div><div class="val">${sm.pessoas}</div><div class="sub">${sm.artistas} artistas · ${sm.influenciadores} influencers · ${sm.atletas} atletas</div></div>
-            <div class="com-stat"><div class="lbl">Marcas</div><div class="val">${sm.marcas}</div><div class="sub">parceiras e prospects</div></div>
-            <div class="com-stat"><div class="lbl">Locais</div><div class="val">${sm.locais}</div><div class="sub">hoteis, restaurantes, arenas</div></div>
-            <div class="com-stat"><div class="lbl">Fornecedores</div><div class="val">${sm.fornecedores}</div></div>
-            <div class="com-stat"><div class="lbl">Clientes</div><div class="val" style="color:var(--com-blue)">${sm.clientes}</div></div>
-            <div class="com-stat"><div class="lbl">Parceiros</div><div class="val green">${sm.parceiros}</div></div>
+            <div class="com-stat"><div class="lbl">⭐ Celebridades</div><div class="val">${sm.celebridades}</div><div class="sub">${sm.artistas} artistas · ${sm.influenciadores} influencers · ${sm.atletas} atletas</div></div>
+            <div class="com-stat"><div class="lbl">💎 Clientes</div><div class="val" style="color:var(--com-blue)">${sm.clientes}</div><div class="sub">viagens, experiencias, corporativo</div></div>
+            <div class="com-stat"><div class="lbl">🤝 Parceiros</div><div class="val green">${sm.parceiros}</div><div class="sub">marcas, agencias, fornecedores</div></div>
             <div class="com-stat"><div class="lbl">Relacionamentos Quentes</div><div class="val green">${sm.quentes}</div></div>
             <div class="com-stat"><div class="lbl">Em Negociação</div><div class="val" style="color:var(--com-warn)">${sm.negociando}</div></div>
             <div class="com-stat"><div class="lbl">Parceiros Confirmados</div><div class="val green">${sm.parceirosConfirmados}</div></div>
@@ -19588,7 +19530,7 @@
             <div class="com-filters">
               <input class="com-search" type="text" placeholder="Buscar na Comunidade Fly... (nome, categoria, cidade, tag)" id="com-search">
               <select id="com-ftipo"><option value="">Todos os tipos</option>${TIPOS.map(t=>`<option value="${t}">${TIPO_ICO[t]} ${TIPO_LABEL[t]}</option>`).join('')}</select>
-              <select id="com-fcat"><option value="">Todas categorias</option>${[...new Set([...CATEGORIAS_PESSOA,...CATEGORIAS_MARCA,...CATEGORIAS_LOCAL,...CATEGORIAS_FORN,...CATEGORIAS_INST,...CATEGORIAS_PROJ,...CATEGORIAS_CLIENTE,...CATEGORIAS_PARC])].map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}</select>
+              <select id="com-fcat"><option value="">Todas categorias</option>${[...new Set(Object.values(CAT_GROUPS).flatMap(g=>Object.values(g).flat()))].map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}</select>
               <select id="com-fstatus"><option value="">Todos os status</option>${STATUS_LIST.map(s=>`<option value="${s}">${STATUS_LABEL[s]}</option>`).join('')}</select>
               <select id="com-fpapel"><option value="">Todos papéis</option>${PAPEIS.map(r=>`<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('')}</select>
               <select id="com-fcidade"><option value="">Todas cidades</option>${sm.cidades.sort().map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}</select>
@@ -19632,7 +19574,7 @@
           const tag = fTag?.value||'';
           const filtered = getList().filter(p=>{
             if(!matchesTab(p, activeTab)) return false;
-            if(tipo && p.tipo !== tipo) return false;
+            if(tipo && _eTipo(p.tipo) !== tipo) return false;
             if(cat && p.categoria !== cat) return false;
             if(status && (p.status||p.nivel) !== status) return false;
             if(papel && p.papel !== papel) return false;
@@ -19645,6 +19587,7 @@
             }
             return true;
           });
+          if(activeTab==='todos') filtered.sort((a,b)=>(Number(b.seguidores)||0)-(Number(a.seguidores)||0));
           gridEl.innerHTML = filtered.length ? filtered.map(p=>renderCard(p)).join('') : `<div class="com-empty"><div class="com-empty-ico">🔍</div><h3>Nenhum resultado</h3><p>Ajuste os filtros ou cadastre novos perfis.</p></div>`;
           bindCardClicks();
         }
@@ -19699,7 +19642,7 @@
       }
       function summary(){
         const list=allProfiles();
-        return{total:list.length,pessoas:list.filter(p=>p.tipo==='pessoa').length,marcas:list.filter(p=>p.tipo==='marca').length,locais:list.filter(p=>p.tipo==='local').length,fornecedores:list.filter(p=>p.tipo==='fornecedor').length,instituicoes:list.filter(p=>p.tipo==='instituicao').length,quentes:list.filter(p=>['quente','parceiro','fechado'].includes(p.nivel)).length,totalSeguidores:list.reduce((s,p)=>s+(Number(p.seguidores)||0),0)};
+        return{total:list.length,celebridades:list.filter(p=>_eTipo(p.tipo)==='celebridade').length,clientes:list.filter(p=>_eTipo(p.tipo)==='cliente').length,parceiros:list.filter(p=>_eTipo(p.tipo)==='parceiro').length,quentes:list.filter(p=>['quente','parceiro','fechado'].includes(p.nivel)).length,totalSeguidores:list.reduce((s,p)=>s+(Number(p.seguidores)||0),0)};
       }
       function findByName(nome){
         if(!nome)return null; const n=nome.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
@@ -19708,7 +19651,7 @@
       }
       function findByFilter(opts){
         let list=allProfiles();
-        if(opts.tipo) list=list.filter(p=>p.tipo===opts.tipo);
+        if(opts.tipo) list=list.filter(p=>_eTipo(p.tipo)===opts.tipo);
         if(opts.categoria) list=list.filter(p=>(p.categoria||'').toLowerCase().includes(opts.categoria.toLowerCase()));
         if(opts.nivel) list=list.filter(p=>p.nivel===opts.nivel);
         if(opts.status) list=list.filter(p=>p.status===opts.status);
