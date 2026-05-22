@@ -18808,6 +18808,12 @@
         .com-block{margin-bottom:18px;padding:18px 20px;background:rgba(255,255,255,.025);border:1px solid rgba(74,144,217,.14);border-radius:18px;}
         .com-block-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
         .com-block-head h3{margin:0;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--com-blue);font-weight:700;display:flex;align-items:center;gap:8px;}
+        .com-tabs{display:flex;gap:6px;overflow-x:auto;padding:0 0 14px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+        .com-tabs::-webkit-scrollbar{display:none;}
+        .com-tab{padding:8px 16px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.5px;white-space:nowrap;cursor:pointer;border:1px solid rgba(74,144,217,.18);background:rgba(0,0,0,.3);color:rgba(255,255,255,.5);transition:all .15s;user-select:none;flex-shrink:0;}
+        .com-tab:hover{border-color:rgba(74,144,217,.4);color:rgba(255,255,255,.8);background:rgba(74,144,217,.06);}
+        .com-tab.active{background:rgba(74,144,217,.12);border-color:rgba(74,144,217,.45);color:var(--com-blue);font-weight:700;}
+        .com-tab .tab-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle;}
         .com-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
         .com-filters .com-search{flex:1;min-width:220px;padding:10px 14px;background:#000;border:1px solid rgba(74,144,217,.3);color:#fff;border-radius:10px;font-size:13px;}
         .com-filters .com-search::placeholder{color:rgba(255,255,255,.35);}
@@ -18997,6 +19003,66 @@
         if(tipo==='cliente') return CATEGORIAS_CLIENTE;
         if(tipo==='parceiro') return CATEGORIAS_PARC;
         return CATEGORIAS_PESSOA;
+      }
+
+      const CAT_GROUPS = {
+        pessoa: {
+          'Pessoas':['Artista','Influenciador','Atleta','Celebridade','Empresário','Cliente','Cliente VIP','Aluno','Afiliado','Criador de conteúdo','Comunicador','Jornalista','Apresentador','Streamer','Jogador amador','Jogador profissional','Presidente de time','Representante de clube','Investidor','Sócio','Embaixador Fly','Convidado especial','Funcionário','Fornecedor pessoa física','Contato estratégico','Empresário C-level','Empresário infoprodutor','Empresário investidor'],
+          'Artistas':['Cantor','MC','DJ','Ator','Atriz','Humorista','Dançarino','Produtor musical','Compositor','Influenciador musical','Artista dono de time','Artista convidado','Artista parceiro','Artista prospectado'],
+          'Influenciadores':['Influenciador geral','Influenciador de esporte','Influenciador de viagem','Influenciador de lifestyle','Influenciador de luxo','Influenciador de humor','Influenciador fitness','Influenciador gamer','Influenciador de futebol','Influenciador de surf','Influenciador de futevôlei','Influenciador de moda','Influenciador de família','Influenciador teen','Influenciador de negócios','Microinfluenciador','Macroinfluenciador','Celebridade digital','Influenciador viajante','Influenciador de review','Influenciador de comédia','Influenciador de passeios','Influenciador de outfit','Influenciador de comidas'],
+          'Atletas':['Atleta de futebol','Atleta de futevôlei','Atleta de tênis','Atleta de beach tennis','Atleta de surf','Atleta de skate','Atleta de basquete','Atleta de kart','Atleta de corrida','Atleta de luta','Atleta de crossfit','Atleta fitness','Ex-jogador','Atleta convidado','Atleta embaixador','Atleta patrocinado']
+        },
+        marca: {
+          'Marcas':['Marca parceira','Marca patrocinadora','Marca prospectada','Marca de luxo','Marca esportiva','Marca de bebida','Marca de alimentação','Marca de moda','Marca fitness','Marca de tecnologia','Marca automotiva','Marca de turismo','Marca de hotelaria','Marca de entretenimento','Marca de mídia','Marca de apostas','Marca financeira','Banco','Investidora','Fundo','Startup','Produtora','Fornecedor empresa'],
+          'Agências':['Agência','Agência de turismo','Agência de publicidade','Agência de marketing','Agência de influenciadores','Agência de artistas','Agência de eventos','Agência de viagem parceira','Agência internacional','Agência nacional','Agência local','Agência de mídia','Agência de casting']
+        },
+        local: {
+          'Locais':['Hotel parceiro','Restaurante parceiro','Beach club','Clube','CT esportivo','Condomínio','Arena esportiva','Campo de futebol','Quadra de tênis','Quadra de futevôlei','Kartódromo','Pista de skate','Praia','Casa de evento','Boate','Lounge','Atração turística','Passeio','Base Fly','Aeroporto','Espaço corporativo','Espaço de networking'],
+          'Hotéis':['Hotel 4 estrelas','Hotel 5 estrelas','Hotel luxo','Hotel prospectado','Resort','Airbnb','Apartamento','Villa','Mansão','Hospedagem corporativa','Hospedagem para grupo','Hospedagem VIP'],
+          'Atrações':['Atração Dubai','Atração Abu Dhabi','Passeio aquático','Passeio no deserto','Passeio de aventura','Passeio cultural','Passeio gastronômico','Passeio de luxo','Passeio esportivo','Parque temático','Experiência radical','Experiência premium','Experiência família','Experiência romântica','Experiência corporativa']
+        },
+        fornecedor: {'Fornecedores':['Filmmaker','Fotógrafo','Editor de vídeo','Designer','Social media','Narrador','Árbitro','Produtor de evento','Segurança','Motorista','Guia turístico','Tradutor','Buffet','Som e iluminação','Decoração','Estrutura de evento','Tenda','Backdrop','Uniforme','Gráfica','Transporte','Van','Carro executivo','Fornecedor Dubai','Fornecedor Brasil']},
+        instituicao: {'Instituições':['Federação esportiva','Clube esportivo','Associação','Governo','Secretaria','Prefeitura','Consulado','Embaixada','Universidade','Escola','Condomínio','Instituto','Fundação','Órgão de turismo','Entidade internacional']},
+        projeto: {'Projetos':['Fly Cup','Copa Fly','Fly Network','Fly Summit','Fly Club','Fly Elite','Fly World','Clube dos Imortais','Fly Reality','Fly Festival','Fly Experience','Fly Produtora','Fly Viagens','Fly Dubai','Fly Sports','Fly Business','Fly Educação','Comunidade esportiva','Comunidade de clientes','Comunidade de artistas','Comunidade de empresários','Comunidade de atletas']},
+        cliente: {'Clientes':['Cliente Fly','Cliente Dubai Explorer','Cliente Dubai Family','Cliente Dubai in Love','Cliente Dubai GTA','Cliente Billionaire','Cliente Fly Network','Cliente corporativo','Cliente recorrente','Cliente VIP','Cliente prospect','Cliente indicado','Cliente em negociação','Cliente confirmado','Cliente pós-viagem','Cliente de excursão','Cliente de viagem personalizada','Cliente formando','Cliente intercambista','Cliente corporativo bonificação','Cliente corporativo confraternização']},
+        parceiro: {'Parceiros':['Parceiro estratégico','Parceiro comercial','Parceiro operacional','Parceiro de mídia','Parceiro de conteúdo','Parceiro de turismo','Parceiro de evento','Parceiro esportivo','Parceiro local','Parceiro internacional','Parceiro institucional','Parceiro Dubai','Parceiro Brasil','Parceiro de captação','Parceiro de vendas','Parceiro afiliado']}
+      };
+      function findGroup(tipo, cat) {
+        const groups = CAT_GROUPS[tipo]||CAT_GROUPS.pessoa;
+        for(const[g,items] of Object.entries(groups)){if(items.includes(cat))return g;}
+        return Object.keys(groups)[0];
+      }
+
+      const COM_TABS = [
+        {key:'todos',label:'Todos',color:'#4A90D9'},
+        {key:'artistas',label:'Artistas',color:'#E040FB'},
+        {key:'influenciadores',label:'Influenciadores',color:'#FF4081'},
+        {key:'atletas',label:'Atletas',color:'#6FE3A8'},
+        {key:'celebridades',label:'Celebridades',color:'#FFD740'},
+        {key:'marcas',label:'Marcas',color:'#C6A85A'},
+        {key:'clientes',label:'Clientes',color:'#CE93D8'},
+        {key:'parceiros',label:'Parceiros',color:'#FFB74D'},
+        {key:'locais',label:'Locais',color:'#26C6DA'},
+        {key:'fornecedores',label:'Fornecedores',color:'#A1887F'},
+        {key:'instituicoes',label:'Instituições',color:'#FF8A65'},
+        {key:'projetos',label:'Projetos',color:'#4DD0E1'}
+      ];
+
+      function matchesTab(p, tab) {
+        if(tab==='todos') return true;
+        const c = p.categoria||'';
+        if(tab==='artistas') return p.tipo==='pessoa' && (c==='Artista'||/^(Cantor|MC|DJ|Ator|Atriz|Humorista|Dançarino|Produtor musical|Compositor|Influenciador musical|Artista )/.test(c));
+        if(tab==='influenciadores') return p.tipo==='pessoa' && (c==='Influenciador'||/^(Influenciador |Micro|Macro|Celebridade digital)/.test(c));
+        if(tab==='atletas') return p.tipo==='pessoa' && (c==='Atleta'||/^(Atleta |Ex-jogador|Jogador)/.test(c));
+        if(tab==='celebridades') return p.tipo==='pessoa' && (c==='Celebridade'||c==='Convidado especial'||c==='Embaixador Fly');
+        if(tab==='marcas') return p.tipo==='marca';
+        if(tab==='clientes') return p.tipo==='cliente';
+        if(tab==='parceiros') return p.tipo==='parceiro';
+        if(tab==='locais') return p.tipo==='local';
+        if(tab==='fornecedores') return p.tipo==='fornecedor';
+        if(tab==='instituicoes') return p.tipo==='instituicao';
+        if(tab==='projetos') return p.tipo==='projeto';
+        return true;
       }
 
       function computeSummary() {
@@ -19259,13 +19325,16 @@
         const p = existing || {tipo:'pessoa',nivel:'frio',status:'prospect',potencial:[],tags:[],interacoes:[]};
         const ov = document.createElement('div');
         ov.className = 'com-form-overlay';
-        const cats = getCats(p.tipo);
+        const _grps = CAT_GROUPS[p.tipo]||CAT_GROUPS.pessoa;
+        const _grp = findGroup(p.tipo, p.categoria);
+        const _grpCats = _grps[_grp]||[];
         ov.innerHTML = `
           <div class="com-form-modal">
             <h2>${isEdit?'Editar':'Novo'} Perfil · Comunidade Fly</h2>
-            <div class="com-form-row">
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
               <div><label>Tipo</label><select id="cf_tipo">${TIPOS.map(t=>`<option value="${t}" ${p.tipo===t?'selected':''}>${TIPO_ICO[t]} ${TIPO_LABEL[t]}</option>`).join('')}</select></div>
-              <div><label>Categoria</label><select id="cf_cat">${cats.map(c=>`<option ${p.categoria===c?'selected':''}>${c}</option>`).join('')}</select></div>
+              <div><label>Grupo</label><select id="cf_grupo">${Object.keys(_grps).map(g=>`<option ${g===_grp?'selected':''}>${g}</option>`).join('')}</select></div>
+              <div><label>Categoria</label><select id="cf_cat">${_grpCats.map(c=>`<option ${p.categoria===c?'selected':''}>${c}</option>`).join('')}</select></div>
             </div>
             <label>Nome</label><input type="text" id="cf_nome" value="${escapeHtml(p.nome||'')}" placeholder="Ex: Gabriel Medina, Red Bull, Hotel Atlantis...">
             <label>Foto / Logo</label>
@@ -19335,15 +19404,27 @@
           </div>`;
         document.body.appendChild(ov);
 
-        // Dynamic category update + marca extras toggle when tipo changes
+        // Dynamic cascading: Tipo → Grupo → Categoria
         const tipoSel = ov.querySelector('#cf_tipo');
+        const grupoSel = ov.querySelector('#cf_grupo');
         const catSel = ov.querySelector('#cf_cat');
         const marcaExtras = ov.querySelector('#cf_marca_extras');
+
+        function _updGrupos(){
+          const grps = CAT_GROUPS[tipoSel.value]||CAT_GROUPS.pessoa;
+          grupoSel.innerHTML = Object.keys(grps).map(g=>`<option>${g}</option>`).join('');
+          _updCats();
+        }
+        function _updCats(){
+          const grps = CAT_GROUPS[tipoSel.value]||CAT_GROUPS.pessoa;
+          const items = grps[grupoSel.value]||grps[Object.keys(grps)[0]]||[];
+          catSel.innerHTML = items.map(c=>`<option>${c}</option>`).join('');
+        }
         tipoSel.addEventListener('change',()=>{
-          const newCats = getCats(tipoSel.value);
-          catSel.innerHTML = newCats.map(c=>`<option>${c}</option>`).join('');
+          _updGrupos();
           if(marcaExtras) marcaExtras.style.display = tipoSel.value==='marca'?'':'none';
         });
+        grupoSel.addEventListener('change', _updCats);
 
         // Potential chips toggle
         ov.querySelectorAll('.com-potential-chip').forEach(chip=>{
@@ -19501,6 +19582,9 @@
               <h3>🌐 Perfis da Comunidade</h3>
               <div class="com-james-hint">"James, cadastra Gabriel Medina como atleta de surf" · "James, mostra influenciadores com mais de 1M de seguidores"</div>
             </div>
+            <div class="com-tabs" id="com-tabs">
+              ${COM_TABS.map(t=>`<div class="com-tab ${t.key==='todos'?'active':''}" data-tab="${t.key}"><span class="tab-dot" style="background:${t.color}"></span>${t.label}</div>`).join('')}
+            </div>
             <div class="com-filters">
               <input class="com-search" type="text" placeholder="Buscar na Comunidade Fly... (nome, categoria, cidade, tag)" id="com-search">
               <select id="com-ftipo"><option value="">Todos os tipos</option>${TIPOS.map(t=>`<option value="${t}">${TIPO_ICO[t]} ${TIPO_LABEL[t]}</option>`).join('')}</select>
@@ -19535,6 +19619,7 @@
         const fPotencial = wrap.querySelector('#com-fpotencial');
         const fTag = wrap.querySelector('#com-ftag');
         const gridEl = wrap.querySelector('#com-grid');
+        let activeTab = 'todos';
 
         function applyFilters() {
           const q = (searchEl?.value||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
@@ -19546,6 +19631,7 @@
           const potencial = fPotencial?.value||'';
           const tag = fTag?.value||'';
           const filtered = getList().filter(p=>{
+            if(!matchesTab(p, activeTab)) return false;
             if(tipo && p.tipo !== tipo) return false;
             if(cat && p.categoria !== cat) return false;
             if(status && (p.status||p.nivel) !== status) return false;
@@ -19565,6 +19651,16 @@
 
         [searchEl,fTipo,fCat,fStatus,fPapel,fCidade,fPotencial,fTag].forEach(el=>{
           if(el) el.addEventListener(el.tagName==='SELECT'?'change':'input',applyFilters);
+        });
+
+        // Tab click handlers
+        wrap.querySelectorAll('.com-tab').forEach(tab=>{
+          tab.addEventListener('click',()=>{
+            activeTab = tab.dataset.tab;
+            wrap.querySelectorAll('.com-tab').forEach(t=>t.classList.remove('active'));
+            tab.classList.add('active');
+            applyFilters();
+          });
         });
 
         function bindCardClicks() {
