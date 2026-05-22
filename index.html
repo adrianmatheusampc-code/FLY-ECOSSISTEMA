@@ -19218,7 +19218,20 @@
               <div><label>Categoria</label><select id="cf_cat">${cats.map(c=>`<option ${p.categoria===c?'selected':''}>${c}</option>`).join('')}</select></div>
             </div>
             <label>Nome</label><input type="text" id="cf_nome" value="${escapeHtml(p.nome||'')}" placeholder="Ex: Gabriel Medina, Red Bull, Hotel Atlantis...">
-            <label>Foto / Logo (URL)</label><input type="text" id="cf_foto" value="${escapeHtml(p.foto||'')}" placeholder="https://...">
+            <label>Foto / Logo</label>
+            <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:4px;">
+              <div id="cf_fotoPreview" style="width:72px;height:72px;border-radius:50%;border:2px solid rgba(74,144,217,.35);overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:#111;font-size:28px;background-size:cover;background-position:center;${p.foto?`background-image:url('${escapeHtml(p.foto)}');`:''}">${p.foto?'':'📷'}</div>
+              <div style="display:flex;flex-direction:column;gap:6px;flex:1;">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <input id="cf_fotoFile" type="file" accept="image/*" hidden>
+                  <button type="button" class="com-btn small" data-act="com-pick-photo">📷 Subir do PC</button>
+                  <button type="button" class="com-btn small" data-act="com-clear-photo" style="${p.foto?'':'display:none;'}">Remover</button>
+                </div>
+                <span id="cf_fotoStatus" style="font-size:11px;min-height:14px;"></span>
+                <span style="font-size:10px;color:rgba(255,255,255,.35);">Cmd+V / Ctrl+V para colar imagem da area de transferencia</span>
+              </div>
+            </div>
+            <input type="text" id="cf_foto" value="${escapeHtml(p.foto||'')}" placeholder="https://res.cloudinary.com/... (ou suba/cole acima)" style="font-size:11px;color:rgba(255,255,255,.45);">
             <div class="com-form-row">
               <div><label>Cidade</label><input type="text" id="cf_cidade" value="${escapeHtml(p.cidade||'')}" placeholder="Dubai, Sao Paulo..."></div>
               <div><label>Pais</label><input type="text" id="cf_pais" value="${escapeHtml(p.pais||'')}" placeholder="Brasil, UAE..."></div>
@@ -19285,6 +19298,73 @@
         // Potential chips toggle
         ov.querySelectorAll('.com-potential-chip').forEach(chip=>{
           chip.addEventListener('click',()=>chip.classList.toggle('active'));
+        });
+
+        // ── FOTO: upload (file picker) + paste (Cmd+V) + Cloudinary ──
+        const cfFotoFile = ov.querySelector('#cf_fotoFile');
+        const cfFotoUrl  = ov.querySelector('#cf_foto');
+        const cfFotoPrev = ov.querySelector('#cf_fotoPreview');
+        const cfFotoStat = ov.querySelector('#cf_fotoStatus');
+        const cfPickBtn  = ov.querySelector('[data-act="com-pick-photo"]');
+        const cfClearBtn = ov.querySelector('[data-act="com-clear-photo"]');
+
+        function _comSetFotoUrl(url) {
+          if (!cfFotoUrl) return;
+          cfFotoUrl.value = url || '';
+          if (url) {
+            cfFotoPrev.style.backgroundImage = `url('${url}')`;
+            cfFotoPrev.textContent = '';
+            if (cfClearBtn) cfClearBtn.style.display = '';
+          } else {
+            cfFotoPrev.style.backgroundImage = '';
+            cfFotoPrev.textContent = '📷';
+            if (cfClearBtn) cfClearBtn.style.display = 'none';
+          }
+        }
+        function _comFotoStatus(msg, color) {
+          if (!cfFotoStat) return;
+          cfFotoStat.textContent = msg || '';
+          cfFotoStat.style.color = color || '';
+        }
+        async function _comUploadFile(file) {
+          if (!file) return;
+          if (!window.__flyMedia || typeof window.__flyMedia.uploadImage !== 'function') {
+            alert('Modulo de midia (fly-media.js) nao carregou. Recarregue a pagina (Cmd+Shift+R).');
+            return;
+          }
+          try {
+            _comFotoStatus('⏳ Enviando pra nuvem…', '#ffd070');
+            if (cfPickBtn) cfPickBtn.disabled = true;
+            const url = await window.__flyMedia.uploadImage(file);
+            _comSetFotoUrl(url);
+            _comFotoStatus('✅ Subiu (Cloudinary)', '#6dffb0');
+            setTimeout(() => _comFotoStatus(''), 2500);
+          } catch (e) {
+            _comFotoStatus('❌ Falhou: ' + (e && e.message || e), '#ff8c8c');
+          } finally {
+            if (cfPickBtn) cfPickBtn.disabled = false;
+          }
+        }
+        cfPickBtn?.addEventListener('click', () => cfFotoFile?.click());
+        cfFotoFile?.addEventListener('change', () => {
+          const f = cfFotoFile.files && cfFotoFile.files[0];
+          if (f) _comUploadFile(f);
+          cfFotoFile.value = '';
+        });
+        cfClearBtn?.addEventListener('click', () => _comSetFotoUrl(''));
+        cfFotoUrl?.addEventListener('input', () => {
+          const url = cfFotoUrl.value.trim();
+          if (url) { cfFotoPrev.style.backgroundImage = `url('${url}')`; cfFotoPrev.textContent = ''; if (cfClearBtn) cfClearBtn.style.display = ''; }
+          else     { cfFotoPrev.style.backgroundImage = '';               cfFotoPrev.textContent = '📷'; if (cfClearBtn) cfClearBtn.style.display = 'none'; }
+        });
+        // Paste de imagem em qualquer lugar do modal (Cmd+V / Ctrl+V)
+        ov.addEventListener('paste', async (e) => {
+          if (!e.clipboardData) return;
+          const imgItem = Array.from(e.clipboardData.items || []).find(it => it.type && it.type.startsWith('image/'));
+          if (!imgItem) return;
+          e.preventDefault();
+          const file = imgItem.getAsFile();
+          if (file) await _comUploadFile(file);
         });
 
         ov.querySelector('#cf_cancel').addEventListener('click',()=>ov.remove());
