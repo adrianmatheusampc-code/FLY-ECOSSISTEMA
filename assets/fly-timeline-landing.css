@@ -377,6 +377,21 @@
   text-align: right;
 }
 
+.topic--community {
+  top: -8%;
+  left: 50%;
+  padding: 6px 12px;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.topic--community::before {
+  left: 50%;
+  bottom: -24px;
+  top: auto;
+  transform: translateX(-50%);
+}
+
 @keyframes fly-loading-pulse {
   0%,
   100% {
@@ -456,6 +471,10 @@
 
   .topic--network {
     right: 91%;
+  }
+
+  .topic--community {
+    top: -5%;
   }
 }
 

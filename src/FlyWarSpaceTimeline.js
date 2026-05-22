@@ -13,7 +13,8 @@ const DETAIL_TOPICS = [
   { id: 'marketing', label: 'MARKETING', className: 'topic--marketing' },
   { id: 'projetos', label: 'PROJETOS', className: 'topic--projects' },
   { id: 'parceiros', label: 'PARCEIROS ESTRATEGICOS', className: 'topic--partners' },
-  { id: 'rede', label: 'REDE COMERCIAL', className: 'topic--network' }
+  { id: 'rede', label: 'REDE COMERCIAL', className: 'topic--network' },
+  { id: 'comunidade', label: 'COMUNIDADE', className: 'topic--community' }
 ];
 
 // Troque ou adicione assets aqui. Em Vite, tudo dentro de public/ fica servido pela raiz.
