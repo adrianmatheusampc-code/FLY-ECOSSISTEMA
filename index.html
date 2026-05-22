@@ -18947,6 +18947,9 @@
       document.head.appendChild(s);
     }
 
+    // _eTipo: migração de tipos antigos → 3 macro-tipos (global, acessível por Comunidade + Pacotes)
+    function _eTipo(t){if(t==='pessoa')return'celebridade';if(t==='marca'||t==='local'||t==='fornecedor'||t==='instituicao'||t==='projeto')return'parceiro';return t;}
+
     function renderComunidadeFlyItemView(item, topicData, idx) {
       _comInjectStyles();
       itemView.innerHTML = '';
@@ -18973,7 +18976,6 @@
       const TIPOS = ['celebridade','cliente','parceiro'];
       const TIPO_LABEL = {celebridade:'Celebridade',cliente:'Cliente',parceiro:'Parceiro',pessoa:'Celebridade',marca:'Parceiro',local:'Parceiro',fornecedor:'Parceiro',instituicao:'Parceiro',projeto:'Parceiro'};
       const TIPO_ICO = {celebridade:'⭐',cliente:'💎',parceiro:'🤝',pessoa:'⭐',marca:'🤝',local:'🤝',fornecedor:'🤝',instituicao:'🤝',projeto:'🤝'};
-      function _eTipo(t){if(t==='pessoa')return'celebridade';if(t==='marca'||t==='local'||t==='fornecedor'||t==='instituicao'||t==='projeto')return'parceiro';return t;}
 
       const PAPEIS = [
         'Participante','Convidado','Embaixador','Patrocinador','Parceiro','Fornecedor','Cliente','Investidor','Afiliado','Presidente de time','Dono de clube','Atleta convidado','Artista participante','Influenciador de divulgação','Criador de conteúdo','Host do evento','Palestrante','Mentor','Responsável operacional','Contato de acesso','Intermediador','Decisor','Comprador','Prospect'];
@@ -22406,12 +22408,26 @@
             _comTimer = setTimeout(() => {
               const q = comInput.value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
               if (q.length < 2) { comResults.classList.remove('open'); return; }
-              const api = window.__flyComunidade;
-              if (!api) { comResults.classList.remove('open'); return; }
-              let profiles = api.list();
-              if (f.filterTipo) profiles = profiles.filter(p => (typeof _eTipo==='function'?_eTipo(p.tipo):p.tipo) === f.filterTipo);
+              // Busca perfis: API ou fallback direto nos dados
+              let profiles = [];
+              try {
+                const api = window.__flyComunidade;
+                if (api && typeof api.list === 'function') profiles = api.list();
+              } catch(e){}
+              if (!profiles.length) {
+                // Fallback: buscar diretamente em data
+                try {
+                  const root = data?.['ECOSSISTEMA FLY'] || {};
+                  Object.values(root).forEach(t => {
+                    if (t && Array.isArray(t.items)) t.items.forEach(it => {
+                      if (it && it.format === 'comunidade' && Array.isArray(it.comunidade)) profiles.push(...it.comunidade);
+                    });
+                  });
+                } catch(e2){}
+              }
+              if (f.filterTipo) profiles = profiles.filter(p => _eTipo(p.tipo) === f.filterTipo);
               const hits = profiles.filter(p => {
-                const hay = [p.nome,p.categoria,p.instagram,p.cidade].join(' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+                const hay = [p.nome||'',p.categoria||'',p.instagram||'',p.cidade||'',p.tipo||''].join(' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
                 return hay.includes(q);
               }).slice(0, 8);
               if (!hits.length) { comResults.innerHTML = '<div style="padding:12px;text-align:center;color:rgba(255,255,255,.35);font-size:12px;">Nenhum perfil encontrado</div>'; comResults.classList.add('open'); return; }
@@ -24544,7 +24560,7 @@
         dbxOpenModal({
           title: isEdit ? 'Editar Cliente' : 'Novo Cliente',
           fields: [
-            ...(!isEdit ? [{ key: 'comunidadeId', label: '🌐 Vincular da Comunidade Fly', type: 'comunidade', placeholder: 'Buscar por nome, instagram, categoria...', filterTipo: 'cliente', fillMap: { nome: 'nome' } }] : []),
+            ...(!isEdit ? [{ key: 'comunidadeId', label: '🌐 Vincular da Comunidade Fly', type: 'comunidade', placeholder: 'Buscar por nome, instagram, categoria...', fillMap: { nome: 'nome' } }] : []),
             { key: 'nome', label: 'Nome completo', type: 'text' },
             { key: 'origem', label: 'Origem', type: 'select', options: ['Tráfego Pago', 'Influenciador', 'Orgânico', 'Indicação', 'Outro'] },
             { key: 'status', label: 'Status', type: 'select', options: [
@@ -25083,7 +25099,7 @@
         dbxOpenModal({
           title: isEdit ? 'Editar Influencer' : 'Novo Influencer',
           fields: [
-            ...(!isEdit ? [{ key: 'comunidadeId', label: '🌐 Vincular da Comunidade Fly', type: 'comunidade', placeholder: 'Buscar por nome, instagram...', filterTipo: 'celebridade', fillMap: { foto: 'foto', nome: 'nome', instagram: 'instagram', seguidores: '_seguidores' } }] : []),
+            ...(!isEdit ? [{ key: 'comunidadeId', label: '🌐 Vincular da Comunidade Fly', type: 'comunidade', placeholder: 'Buscar por nome, instagram...', fillMap: { foto: 'foto', nome: 'nome', instagram: 'instagram', seguidores: '_seguidores' } }] : []),
             { key: 'foto', label: 'Foto', type: 'photo' },
             { key: 'nome', label: 'Nome', type: 'text' },
             { key: 'instagram', label: 'Instagram (@handle)', type: 'text', placeholder: '@usuario' },
@@ -25121,7 +25137,7 @@
         dbxOpenModal({
           title: isEdit ? 'Editar Artista' : 'Novo Artista / Convidado',
           fields: [
-            ...(!isEdit ? [{ key: 'comunidadeId', label: '🌐 Vincular da Comunidade Fly', type: 'comunidade', placeholder: 'Buscar artista, cantor, DJ, MC...', filterTipo: 'celebridade', fillMap: { nome: 'nome' } }] : []),
+            ...(!isEdit ? [{ key: 'comunidadeId', label: '🌐 Vincular da Comunidade Fly', type: 'comunidade', placeholder: 'Buscar artista, cantor, DJ, MC...', fillMap: { nome: 'nome' } }] : []),
             { key: 'nome', label: 'Nome', type: 'text', placeholder: 'Ex: MC Hype, DJ Mariah...' },
             { key: 'impacto', label: 'Impacto', type: 'text', placeholder: 'Ex: +18k seguidores · 2 vendas atribuídas' }
           ],
