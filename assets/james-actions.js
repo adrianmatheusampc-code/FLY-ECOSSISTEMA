@@ -1645,9 +1645,149 @@
   };
 
   /* ----------------------------------------------------------
+     COMUNIDADE FLY · CRM premium
+     ---------------------------------------------------------- */
+  const COMUNIDADE = {
+    comunidade_add: {
+      desc: 'Cadastra um novo perfil na Comunidade Fly (pessoa, marca, local, fornecedor, instituição)',
+      params: {
+        nome: 'nome do perfil (obrigatório)',
+        tipo: 'pessoa|marca|local|fornecedor|instituicao',
+        categoria: 'Artista, Atleta, Influenciador, etc.',
+        cidade: 'cidade base',
+        seguidores: 'total de seguidores',
+        nivel: 'frio|morno|quente|parceiro|fechado',
+        status: 'prospect|negociacao|confirmado|ativo|pausado',
+        potencial: 'array: midia, venda, autoridade, patrocinio, evento, dubai',
+      },
+      run(p) {
+        if (!p.nome) return { ok: false, msg: 'Nome é obrigatório. Diga o nome do perfil.' };
+        const api = window.__flyComunidade;
+        if (!api || !api.create) return { ok: false, msg: 'API da Comunidade não disponível. Abra o painel Comunidade primeiro.' };
+        return api.create(p);
+      },
+    },
+    comunidade_edit: {
+      desc: 'Edita um perfil existente na Comunidade Fly',
+      params: { nome: 'nome do perfil a editar (obrigatório)', tipo: 'novo tipo', categoria: 'nova categoria', cidade: 'nova cidade', nivel: 'novo nível', status: 'novo status', seguidores: 'novo total' },
+      run(p) {
+        if (!p.nome) return { ok: false, msg: 'Qual perfil quer editar?' };
+        const api = window.__flyComunidade;
+        if (!api) return { ok: false, msg: 'API da Comunidade não disponível.' };
+        const profile = api.findByName(p.nome);
+        if (!profile) return { ok: false, msg: `Perfil "${p.nome}" não encontrado na Comunidade.` };
+        if (p.tipo) profile.tipo = p.tipo;
+        if (p.categoria) profile.categoria = p.categoria;
+        if (p.cidade) profile.cidade = p.cidade;
+        if (p.nivel) profile.nivel = p.nivel;
+        if (p.status) profile.status = p.status;
+        if (p.seguidores) profile.seguidores = Number(p.seguidores) || 0;
+        if (p.potencial && Array.isArray(p.potencial)) profile.potencial = p.potencial;
+        profile.atualizadoEm = Date.now();
+        try { if (typeof saveData === 'function') saveData(); } catch(e) {}
+        return { ok: true, msg: `Perfil "${profile.nome}" atualizado.` };
+      },
+    },
+    comunidade_delete: {
+      desc: 'Remove um perfil da Comunidade Fly',
+      params: { nome: 'nome do perfil a remover (obrigatório)' },
+      run(p) {
+        if (!p.nome) return { ok: false, msg: 'Qual perfil quer remover?' };
+        const api = window.__flyComunidade;
+        if (!api) return { ok: false, msg: 'API da Comunidade não disponível.' };
+        const items = api.findComunidadeItems();
+        if (!items.length) return { ok: false, msg: 'Nenhum painel de comunidade encontrado.' };
+        const n = p.nome.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+        for (const entry of items) {
+          const ix = entry.item.comunidade.findIndex(x => (x.nome || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(n));
+          if (ix >= 0) {
+            const removed = entry.item.comunidade.splice(ix, 1)[0];
+            try { if (typeof saveData === 'function') saveData(); } catch(e) {}
+            return { ok: true, msg: `"${removed.nome}" removido da Comunidade.` };
+          }
+        }
+        return { ok: false, msg: `Perfil "${p.nome}" não encontrado.` };
+      },
+    },
+    comunidade_list: {
+      desc: 'Lista perfis da Comunidade Fly (com filtro opcional)',
+      params: { tipo: 'pessoa|marca|local|fornecedor|instituicao', categoria: 'filtro por categoria' },
+      run(p) {
+        const api = window.__flyComunidade;
+        if (!api) return { ok: false, msg: 'API da Comunidade não disponível.' };
+        let list = api.list();
+        if (p.tipo) list = list.filter(x => x.tipo === p.tipo);
+        if (p.categoria) list = list.filter(x => (x.categoria || '').toLowerCase().includes(p.categoria.toLowerCase()));
+        if (!list.length) return { ok: true, msg: 'Nenhum perfil encontrado com esses filtros.' };
+        const lines = list.slice(0, 15).map(x => `• ${x.nome} (${x.categoria || x.tipo}) — ${x.nivel || 'frio'} · ${x.seguidores ? (Number(x.seguidores) >= 1e6 ? (Number(x.seguidores)/1e6).toFixed(1)+'M' : Number(x.seguidores) >= 1e3 ? (Number(x.seguidores)/1e3).toFixed(0)+'k' : x.seguidores) + ' seg.' : ''}`);
+        return { ok: true, msg: `Comunidade (${list.length} perfis):\n${lines.join('\n')}${list.length > 15 ? '\n... e mais ' + (list.length - 15) : ''}` };
+      },
+    },
+    comunidade_query: {
+      desc: 'Resumo geral da Comunidade Fly',
+      params: {},
+      run() {
+        const api = window.__flyComunidade;
+        if (!api) return { ok: false, msg: 'API da Comunidade não disponível.' };
+        const s = api.summary();
+        const fmtN = n => { n=Number(n)||0; if(n>=1e6)return(n/1e6).toFixed(1)+'M'; if(n>=1e3)return(n/1e3).toFixed(0)+'k'; return String(n); };
+        return { ok: true, msg: `Comunidade Fly: ${s.total} perfis. ${s.pessoas} pessoas, ${s.marcas} marcas, ${s.locais} locais, ${s.fornecedores} fornecedores, ${s.instituicoes} instituições. ${s.quentes} relacionamentos quentes. Alcance: ${fmtN(s.totalSeguidores)} seguidores.` };
+      },
+    },
+    comunidade_find: {
+      desc: 'Busca um perfil específico por nome',
+      params: { q: 'texto de busca' },
+      run(p) {
+        const api = window.__flyComunidade;
+        if (!api) return { ok: false, msg: 'API da Comunidade não disponível.' };
+        const profile = api.findByName(p.q);
+        if (!profile) return { ok: false, msg: `Perfil "${p.q}" não encontrado na Comunidade.` };
+        const parts = [`${profile.nome} (${profile.categoria || profile.tipo})`];
+        if (profile.cidade) parts.push(`📍 ${profile.cidade}`);
+        if (profile.seguidores) { const n = Number(profile.seguidores); parts.push(`👥 ${n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(0)+'k':n} seguidores`); }
+        parts.push(`Nível: ${profile.nivel || 'frio'} · Status: ${profile.status || 'prospect'}`);
+        if ((profile.potencial || []).length) parts.push(`Potencial: ${profile.potencial.join(', ')}`);
+        if (profile.contatoInterno) parts.push(`Contato interno: ${profile.contatoInterno}`);
+        return { ok: true, msg: parts.join(' · ') };
+      },
+    },
+    comunidade_filter: {
+      desc: 'Filtra perfis por tipo, categoria, seguidores, nível',
+      params: { tipo: 'tipo do perfil', categoria: 'categoria', minSeguidores: 'mínimo de seguidores', nivel: 'nível de relacionamento' },
+      run(p) {
+        const api = window.__flyComunidade;
+        if (!api) return { ok: false, msg: 'API da Comunidade não disponível.' };
+        const list = api.findByFilter(p);
+        if (!list.length) return { ok: true, msg: 'Nenhum perfil encontrado com esses filtros.' };
+        const lines = list.slice(0, 15).map(x => {
+          const seg = Number(x.seguidores)||0;
+          return `• ${x.nome} (${x.categoria||x.tipo}) — ${seg>=1e6?(seg/1e6).toFixed(1)+'M':seg>=1e3?(seg/1e3).toFixed(0)+'k':seg} seg. · ${x.nivel||'frio'}`;
+        });
+        return { ok: true, msg: `${list.length} perfis encontrados:\n${lines.join('\n')}${list.length > 15 ? '\n... e mais '+(list.length-15) : ''}` };
+      },
+    },
+    comunidade_interaction: {
+      desc: 'Registra uma interação com um perfil da Comunidade',
+      params: { nome: 'nome do perfil (obrigatório)', tipo_interacao: 'whatsapp|email|reuniao|ligacao|proposta|outro', texto: 'descrição da interação' },
+      run(p) {
+        if (!p.nome) return { ok: false, msg: 'Com quem foi a interação?' };
+        const api = window.__flyComunidade;
+        if (!api) return { ok: false, msg: 'API da Comunidade não disponível.' };
+        const profile = api.findByName(p.nome);
+        if (!profile) return { ok: false, msg: `Perfil "${p.nome}" não encontrado na Comunidade.` };
+        if (!Array.isArray(profile.interacoes)) profile.interacoes = [];
+        profile.interacoes.push({ tipo: p.tipo_interacao || 'outro', texto: p.texto || 'Interação registrada pelo James', data: Date.now() });
+        profile.atualizadoEm = Date.now();
+        try { if (typeof saveData === 'function') saveData(); } catch(e) {}
+        return { ok: true, msg: `Interação registrada para "${profile.nome}".` };
+      },
+    },
+  };
+
+  /* ----------------------------------------------------------
      CATÁLOGO COMPLETO + RUNNER
      ---------------------------------------------------------- */
-  const ALL_ACTIONS = Object.assign({}, NAVIGATION, COFRE, VENDAS, FLY_CUP, WAR, PROJETOS, FASE3, PACOTES, ATRACOES, HOSPEDAGEM);
+  const ALL_ACTIONS = Object.assign({}, NAVIGATION, COFRE, VENDAS, FLY_CUP, WAR, PROJETOS, FASE3, PACOTES, ATRACOES, HOSPEDAGEM, COMUNIDADE);
 
   function listActions() {
     return Object.entries(ALL_ACTIONS).map(([name, def]) => ({

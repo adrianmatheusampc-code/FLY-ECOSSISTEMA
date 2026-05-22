@@ -79,6 +79,64 @@
       confidence: 0.88, requiresConfirmation: false,
     },
 
+    /* === COMUNIDADE FLY · CRM PREMIUM (ALTA PRIORIDADE) ===
+       Padrões para criar/editar/listar/consultar perfis na Comunidade Fly.
+       Precisam vir ANTES dos padrões de pacotes. */
+    {
+      // "cria/cadastra/adiciona perfil/contato/pessoa/artista/atleta/influenciador/marca/fornecedor [nome]"
+      re: /\b(?:cri[ae]|cadastra|adicion[ae]|registr[ae])\s+(?:um?\s+|novo?\s+|uma?\s+nova?\s+)?(?:perfil|contato|pessoa|artista|atleta|influenciador|empres[áa]rio|comunicador|celebridade|investidor|marca|fornecedor|institui[cç][ãa]o)\b/i,
+      type: 'comunidade', subtype: 'comunidade_add', category: 'comunidade',
+      confidence: 0.98, requiresConfirmation: false,
+    },
+    {
+      // "edita/atualiza/muda o perfil/contato [nome]"
+      re: /\b(?:edita|edit[ae]r|atualiza|muda|altera|modifica)\s+(?:o\s+|a\s+)?(?:perfil|contato|pessoa|artista|atleta|influenciador|marca|fornecedor)\b/i,
+      type: 'comunidade', subtype: 'comunidade_edit', category: 'comunidade',
+      confidence: 0.98, requiresConfirmation: false,
+    },
+    {
+      // "muda/atualiza o status/nivel/telefone/email do [nome]"
+      re: /\b(?:muda|atualiza|altera|troca|seta|define)\s+(?:o\s+|a\s+)?(?:status|n[íi]vel|telefone|email|instagram|categoria|cidade|contato)\s+(?:d[aoe]\s+|d[aoe]s?\s+)?(?:perfil|contato|pessoa|artista|atleta|influenciador|marca|fornecedor)?\s*/i,
+      type: 'comunidade', subtype: 'comunidade_edit', category: 'comunidade',
+      confidence: 0.88, requiresConfirmation: false,
+    },
+    {
+      // "remove/exclui/deleta perfil/contato [nome]"
+      re: /\b(?:remove|exclui|tira|apag[ae]|deleta)\s+(?:o\s+|a\s+)?(?:perfil|contato|pessoa|artista|atleta|influenciador|marca|fornecedor)\b/i,
+      type: 'comunidade', subtype: 'comunidade_delete', category: 'comunidade',
+      confidence: 0.98, requiresConfirmation: true,
+    },
+    {
+      // "lista/mostra/quais contatos/perfis/artistas/influenciadores/marcas/fornecedores"
+      re: /\b(?:lista|liste|quais|que|mostra|mostre|tod[oa]s)\s+(?:[oa]s\s+)?(?:perfis|contatos|pessoas|artistas|atletas|influenciadores|empres[áa]rios|marcas|fornecedores|institui[cç][õo]es|comunidade)\b/i,
+      type: 'comunidade', subtype: 'comunidade_list', category: 'comunidade',
+      confidence: 0.97, requiresConfirmation: false,
+    },
+    {
+      // "quantos contatos/perfis" / "total de contatos" / "resumo da comunidade"
+      re: /\b(?:quantos?\s+(?:perfis|contatos|pessoas|artistas|marcas|fornecedores)|total\s+de\s+(?:contatos|perfis|artistas|marcas)|resumo\s+(?:da\s+)?comunidade)\b/i,
+      type: 'comunidade', subtype: 'comunidade_query', category: 'comunidade',
+      confidence: 0.96, requiresConfirmation: false,
+    },
+    {
+      // "busca/encontra/acha [nome] na comunidade" / "quem e [nome]"
+      re: /\b(?:busca|encontra|acha|procura|pesquisa|quem\s+[ée])\s+/i,
+      type: 'comunidade', subtype: 'comunidade_find', category: 'comunidade',
+      confidence: 0.80, requiresConfirmation: false,
+    },
+    {
+      // "mostra influenciadores/artistas/atletas com mais de X seguidores"
+      re: /\b(?:mostra|lista|filtra|busca)\s+(?:[oa]s?\s+)?(?:influenciadores?|artistas?|atletas?|marcas?|pessoas?)\s+(?:com\s+)?(?:mais\s+de|acima\s+de|\>\s*)\s*(\d[\d.,]*)\s*(?:mil|k|milh[ãõ]|m\b|seguidores)/i,
+      type: 'comunidade', subtype: 'comunidade_filter', category: 'comunidade',
+      confidence: 0.94, requiresConfirmation: false,
+    },
+    {
+      // "registra interacao com [nome]" / "anota contato com [nome]"
+      re: /\b(?:registra|anota|lan[cç]a|adiciona)\s+(?:uma?\s+)?(?:intera[cç][ãa]o|contato|conversa|reuni[ãa]o|ligac[ãa]o)\s+(?:com\s+)?/i,
+      type: 'comunidade', subtype: 'comunidade_interaction', category: 'comunidade',
+      confidence: 0.95, requiresConfirmation: false,
+    },
+
     /* === HOSPEDAGEM · CENTRAL DE HOSPEDAGEM (ALTA PRIORIDADE) ===
        Padrões para criar/editar/listar/consultar hotéis na Central de Hospedagem.
        Precisam vir ANTES dos padrões de pacotes. */

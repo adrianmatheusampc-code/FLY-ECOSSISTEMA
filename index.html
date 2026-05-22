@@ -10320,7 +10320,8 @@
       { name: 'PROJETOS',                 key: 'PROJETOS',                angle:   90 },
       { name: 'MARKETING',                key: 'MARKETING',               angle:   45 },
       { name: 'SUSTENTABILIDADE',         key: 'SUSTENTABILIDADE',        angle:    0 },
-      { name: 'PRODUTOS',                 key: 'PRODUTOS',                angle:  -45 }
+      { name: 'PRODUTOS',                 key: 'PRODUTOS',                angle:  -45 },
+      { name: 'COMUNIDADE',              key: 'COMUNIDADE',              angle:  -90 }
     ];
 
     /* =====================  SUPABASE SYNC  ===================== */
@@ -12001,6 +12002,16 @@
         });
         saveData();
       }
+      // Auto-seed ECOSSISTEMA FLY → COMUNIDADE on first access
+      if (yearKey === 'ECOSSISTEMA FLY' && topicKey === 'COMUNIDADE' && t.items.length === 0) {
+        t.banner.title = 'COMUNIDADE FLY';
+        const comItem = defaultItemShape('Central de Relacionamentos');
+        comItem.format = 'comunidade';
+        comItem.descricao = 'CRM premium — pessoas, marcas, parceiros, fornecedores e instituições do ecossistema Fly.';
+        comItem.comunidade = [];
+        t.items = [comItem];
+        saveData();
+      }
       return t;
     }
 
@@ -12429,7 +12440,8 @@
       marketing: 'MARKETING',
       projetos: 'PROJETOS',
       parceiros: 'PARCEIROS ESTRATEGICOS',
-      rede: 'REDE COMERCIAL'
+      rede: 'REDE COMERCIAL',
+      comunidade: 'COMUNIDADE'
     };
 
     function openTopicFrom3D(topicId, earthId) {
@@ -18767,6 +18779,729 @@
       window.__flyHospedagem = { list:allHoteis, summary, alerts, findByName, findHospItems, allHoteis, create };
     })();
 
+    /* ============================================================
+       COMUNIDADE FLY · CRM premium + banco de talentos + parceiros
+       format='comunidade', data em item.comunidade[]
+       ============================================================ */
+    function _comInjectStyles() {
+      if (document.getElementById('com-fly-styles')) return;
+      const s = document.createElement('style');
+      s.id = 'com-fly-styles';
+      s.textContent = `
+        .com-module{max-width:1340px;margin:0 auto;padding:0 16px 60px;color:#fff;--com-gold:#C6A85A;--com-gold-b:#E6C77A;--com-green:#6FE3A8;--com-blue:#4A90D9;--com-red:#FF6B6B;--com-warn:#F2C26B;--com-border:rgba(198,168,90,.25);}
+        .com-hero{position:relative;min-height:220px;border-radius:24px;overflow:hidden;margin-bottom:24px;border:1px solid var(--com-border);background:linear-gradient(180deg,#131210 0%,#0B0B0B 60%,#080808 100%);}
+        .com-hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 80% 0%,rgba(74,144,217,.18),transparent 55%),radial-gradient(ellipse at 0% 100%,rgba(198,168,90,.15),transparent 45%);pointer-events:none;}
+        .com-hero-content{position:relative;z-index:2;padding:28px 34px 22px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;}
+        .com-eyebrow{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:rgba(74,144,217,.85);margin:0 0 8px;font-weight:700;}
+        .com-hero-text h1{margin:0;font-size:38px;letter-spacing:4px;font-weight:200;background:linear-gradient(180deg,#fff 0%,var(--com-blue) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+        .com-hero-text p{margin:10px 0 0;font-size:12px;letter-spacing:1.5px;color:rgba(255,255,255,.6);max-width:560px;line-height:1.5;}
+        .com-hero-actions{display:flex;gap:8px;flex-wrap:wrap;}
+        .com-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin-bottom:22px;}
+        .com-stat{padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid var(--com-border);transition:border-color .2s,transform .2s;}
+        .com-stat:hover{border-color:rgba(74,144,217,.45);transform:translateY(-1px);}
+        .com-stat .lbl{font-size:9px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:2.5px;font-weight:600;}
+        .com-stat .val{font-size:24px;font-weight:300;color:var(--com-gold-b);margin-top:6px;line-height:1.1;}
+        .com-stat .val.blue{color:var(--com-blue);}
+        .com-stat .val.green{color:var(--com-green);}
+        .com-stat .sub{font-size:10px;color:rgba(255,255,255,.35);margin-top:5px;}
+        .com-stat.highlight{background:linear-gradient(180deg,rgba(74,144,217,.12),rgba(0,0,0,.4));border-color:rgba(74,144,217,.45);box-shadow:0 0 20px rgba(74,144,217,.1);}
+        .com-block{margin-bottom:18px;padding:18px 20px;background:rgba(255,255,255,.025);border:1px solid rgba(74,144,217,.14);border-radius:18px;}
+        .com-block-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+        .com-block-head h3{margin:0;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--com-blue);font-weight:700;display:flex;align-items:center;gap:8px;}
+        .com-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+        .com-filters .com-search{flex:1;min-width:220px;padding:10px 14px;background:#000;border:1px solid rgba(74,144,217,.3);color:#fff;border-radius:10px;font-size:13px;}
+        .com-filters .com-search::placeholder{color:rgba(255,255,255,.35);}
+        .com-filters select{padding:10px 12px;background:#000;border:1px solid rgba(74,144,217,.25);color:#fff;border-radius:8px;font-size:12px;}
+        .com-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
+        .com-empty{grid-column:1/-1;text-align:center;padding:60px 20px;background:rgba(0,0,0,.3);border:1px dashed rgba(74,144,217,.25);border-radius:12px;}
+        .com-empty-ico{font-size:48px;margin-bottom:10px;}
+        .com-empty h3{margin:0 0 6px;color:#fff;}
+        .com-empty p{margin:0;color:rgba(255,255,255,.5);font-size:13px;}
+        .com-card{background:linear-gradient(180deg,rgba(74,144,217,.05),rgba(0,0,0,.5));border:1px solid rgba(74,144,217,.18);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;display:flex;flex-direction:column;}
+        .com-card:hover{transform:translateY(-2px);border-color:rgba(74,144,217,.5);box-shadow:0 8px 24px rgba(0,0,0,.5);}
+        .com-card-top{display:flex;gap:14px;padding:18px 18px 0;align-items:flex-start;}
+        .com-card-avatar{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid rgba(74,144,217,.35);flex-shrink:0;background:#111;}
+        .com-card-avatar-placeholder{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,rgba(74,144,217,.15),rgba(198,168,90,.15));display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;border:2px solid rgba(74,144,217,.2);}
+        .com-card-info{flex:1;min-width:0;}
+        .com-card-info h4{margin:0 0 3px;font-size:15px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+        .com-card-info .com-card-cat{font-size:11px;color:var(--com-blue);font-weight:600;letter-spacing:1px;text-transform:uppercase;}
+        .com-card-info .com-card-loc{font-size:11px;color:rgba(255,255,255,.45);margin-top:2px;}
+        .com-card-badges{display:flex;gap:4px;flex-wrap:wrap;padding:10px 18px 0;}
+        .com-badge{font-size:9px;padding:3px 8px;border-radius:20px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+        .com-badge.frio{background:rgba(100,149,237,.15);color:#6495ED;}
+        .com-badge.morno{background:rgba(255,193,7,.15);color:#FFC107;}
+        .com-badge.quente{background:rgba(255,87,34,.15);color:#FF5722;}
+        .com-badge.parceiro{background:rgba(111,227,168,.15);color:var(--com-green);}
+        .com-badge.fechado{background:rgba(198,168,90,.18);color:var(--com-gold-b);}
+        .com-badge.prospect{background:rgba(158,158,158,.15);color:#9E9E9E;}
+        .com-badge.negociacao{background:rgba(255,193,7,.12);color:#FFD54F;}
+        .com-badge.confirmado{background:rgba(76,175,80,.15);color:#66BB6A;}
+        .com-badge.ativo{background:rgba(111,227,168,.15);color:var(--com-green);}
+        .com-badge.pausado{background:rgba(244,67,54,.12);color:#EF5350;}
+        .com-badge.tipo-pessoa{background:rgba(74,144,217,.12);color:var(--com-blue);}
+        .com-badge.tipo-marca{background:rgba(198,168,90,.12);color:var(--com-gold-b);}
+        .com-badge.tipo-local{background:rgba(111,227,168,.12);color:var(--com-green);}
+        .com-badge.tipo-fornecedor{background:rgba(171,71,188,.12);color:#CE93D8;}
+        .com-badge.tipo-instituicao{background:rgba(255,138,101,.12);color:#FF8A65;}
+        .com-card-metrics{display:flex;gap:0;border-top:1px solid rgba(74,144,217,.1);margin-top:10px;}
+        .com-card-metric{flex:1;padding:10px;text-align:center;border-right:1px solid rgba(74,144,217,.06);}
+        .com-card-metric:last-child{border-right:none;}
+        .com-card-metric .mlbl{font-size:8px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:1px;}
+        .com-card-metric .mval{font-size:14px;font-weight:600;color:#fff;margin-top:2px;}
+        .com-tags{display:flex;gap:4px;flex-wrap:wrap;padding:6px 18px 14px;}
+        .com-tag{font-size:9px;padding:2px 7px;border-radius:4px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.5);letter-spacing:.3px;}
+        .com-detail{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);backdrop-filter:blur(12px);overflow-y:auto;padding:0;}
+        .com-detail-inner{max-width:900px;margin:0 auto;padding:30px 24px 60px;}
+        .com-detail-close{position:fixed;top:18px;right:24px;z-index:10000;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s;}
+        .com-detail-close:hover{background:rgba(255,255,255,.18);}
+        .com-detail-header{display:flex;gap:24px;align-items:flex-start;margin-bottom:28px;flex-wrap:wrap;}
+        .com-detail-avatar{width:100px;height:100px;border-radius:50%;object-fit:cover;border:3px solid rgba(74,144,217,.4);flex-shrink:0;background:#111;}
+        .com-detail-avatar-ph{width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,rgba(74,144,217,.2),rgba(198,168,90,.2));display:flex;align-items:center;justify-content:center;font-size:40px;flex-shrink:0;border:3px solid rgba(74,144,217,.25);}
+        .com-detail-meta{flex:1;min-width:0;}
+        .com-detail-meta h2{margin:0 0 4px;font-size:28px;font-weight:300;letter-spacing:2px;color:#fff;}
+        .com-detail-meta .com-detail-cat{font-size:12px;color:var(--com-blue);font-weight:700;letter-spacing:2px;text-transform:uppercase;}
+        .com-detail-meta .com-detail-sub{font-size:12px;color:rgba(255,255,255,.5);margin-top:6px;}
+        .com-detail-section{margin-bottom:22px;padding:18px 20px;background:rgba(255,255,255,.025);border:1px solid rgba(74,144,217,.12);border-radius:14px;}
+        .com-detail-section h3{margin:0 0 14px;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--com-blue);font-weight:700;}
+        .com-detail-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;}
+        .com-detail-field{display:flex;flex-direction:column;gap:2px;}
+        .com-detail-field .flbl{font-size:9px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:1.5px;}
+        .com-detail-field .fval{font-size:13px;color:#fff;word-break:break-word;}
+        .com-detail-field .fval a{color:var(--com-blue);text-decoration:none;}
+        .com-detail-field .fval a:hover{text-decoration:underline;}
+        .com-interaction{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05);align-items:flex-start;}
+        .com-interaction:last-child{border-bottom:none;}
+        .com-interaction-ico{font-size:16px;flex-shrink:0;margin-top:2px;}
+        .com-interaction-body{flex:1;}
+        .com-interaction-body .i-date{font-size:10px;color:rgba(255,255,255,.35);}
+        .com-interaction-body .i-text{font-size:13px;color:rgba(255,255,255,.8);margin-top:2px;}
+        .com-btn{padding:9px 18px;border-radius:8px;border:1px solid rgba(74,144,217,.35);background:rgba(74,144,217,.08);color:#fff;cursor:pointer;font-size:12px;font-weight:600;letter-spacing:.5px;transition:all .2s;}
+        .com-btn:hover{background:rgba(74,144,217,.18);border-color:rgba(74,144,217,.55);}
+        .com-btn.gold{border-color:rgba(198,168,90,.4);background:rgba(198,168,90,.1);color:var(--com-gold-b);}
+        .com-btn.gold:hover{background:rgba(198,168,90,.22);}
+        .com-btn.danger{border-color:rgba(255,107,107,.3);background:rgba(255,107,107,.06);color:var(--com-red);}
+        .com-btn.danger:hover{background:rgba(255,107,107,.16);}
+        .com-btn.small{padding:6px 12px;font-size:11px;}
+        .com-form-overlay{position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;}
+        .com-form-modal{background:#111;border:1px solid rgba(74,144,217,.3);border-radius:18px;max-width:620px;width:100%;max-height:85vh;overflow-y:auto;padding:28px 26px;}
+        .com-form-modal h2{margin:0 0 18px;font-size:18px;letter-spacing:2px;color:#fff;font-weight:400;}
+        .com-form-modal label{display:block;font-size:10px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:2px;margin:12px 0 4px;font-weight:600;}
+        .com-form-modal input,.com-form-modal select,.com-form-modal textarea{width:100%;padding:10px 12px;background:#0a0a0a;border:1px solid rgba(74,144,217,.25);color:#fff;border-radius:8px;font-size:13px;box-sizing:border-box;}
+        .com-form-modal textarea{min-height:60px;resize:vertical;}
+        .com-form-modal .com-form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+        .com-form-modal .com-form-actions{display:flex;gap:10px;margin-top:20px;justify-content:flex-end;}
+        .com-potential-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;}
+        .com-potential-chip{padding:5px 10px;border-radius:6px;font-size:11px;cursor:pointer;border:1px solid rgba(74,144,217,.25);background:rgba(0,0,0,.3);color:rgba(255,255,255,.6);transition:all .15s;user-select:none;}
+        .com-potential-chip.active{background:rgba(74,144,217,.15);border-color:rgba(74,144,217,.5);color:var(--com-blue);font-weight:600;}
+        .com-james-hint{font-size:11px;color:rgba(255,255,255,.35);font-style:italic;margin-top:4px;}
+        @media(max-width:768px){
+          .com-hero-text h1{font-size:24px;}
+          .com-summary{grid-template-columns:repeat(2,1fr);}
+          .com-grid{grid-template-columns:1fr;}
+          .com-detail-header{flex-direction:column;align-items:center;text-align:center;}
+          .com-form-modal .com-form-row{grid-template-columns:1fr;}
+          .com-filters{flex-direction:column;}
+        }
+        .format-card.comunidade{background:linear-gradient(135deg,rgba(74,144,217,.10),rgba(198,168,90,.06));border-color:rgba(74,144,217,.30);}
+        .format-opt.active .format-card.comunidade,.format-opt input:checked ~ .format-card.comunidade,.format-opt:has(input:checked) .format-card.comunidade{border-color:rgba(74,144,217,.65);background:linear-gradient(135deg,rgba(74,144,217,.18),rgba(198,168,90,.10));}
+      `;
+      document.head.appendChild(s);
+    }
+
+    function renderComunidadeFlyItemView(item, topicData, idx) {
+      _comInjectStyles();
+      itemView.innerHTML = '';
+      const topicName = (currentTopic && currentTopic.name) || 'COMUNIDADE';
+      const back = document.createElement('div');
+      back.className = 'hier-back-bar';
+      back.innerHTML = `<button class="apple-btn" id="com-back"><span class="apple-icon">←</span><span>Voltar para ${escapeHtml(topicName)}</span></button>`;
+      itemView.appendChild(back);
+      back.querySelector('#com-back').addEventListener('click', () => { switchTo('topic'); showTopic(currentTopic); });
+
+      if (!Array.isArray(item.comunidade)) item.comunidade = [];
+
+      const wrap = document.createElement('div');
+      wrap.className = 'com-module';
+      itemView.appendChild(wrap);
+
+      const getList = () => Array.isArray(item.comunidade) ? item.comunidade : (item.comunidade = []);
+      const getById = (id) => getList().find(p => p.id === id);
+      const persist = () => { try { saveData(); } catch(e){} };
+      const newId = () => 'com-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,6);
+      const fmtNum = (n) => { n = Number(n)||0; if(n>=1e6) return (n/1e6).toFixed(1)+'M'; if(n>=1e3) return (n/1e3).toFixed(0)+'k'; return String(n); };
+      const fmtBRL = (v) => 'R$ ' + (Number(v)||0).toLocaleString('pt-BR',{maximumFractionDigits:0});
+
+      const TIPOS = ['pessoa','marca','local','fornecedor','instituicao'];
+      const TIPO_LABEL = {pessoa:'Pessoa',marca:'Marca',local:'Local',fornecedor:'Fornecedor',instituicao:'Instituicao'};
+      const TIPO_ICO = {pessoa:'👤',marca:'🏢',local:'📍',fornecedor:'🔧',instituicao:'🏛️'};
+      const CATEGORIAS_PESSOA = ['Artista','Atleta','Influenciador','Empresario','Comunicador','Jogador','Celebridade','Investidor','Cliente VIP','Outro'];
+      const CATEGORIAS_MARCA = ['Patrocinador','Parceira','Desejada','Negociacao','Luxo','Esportiva','Bebida','Tecnologia','Outro'];
+      const CATEGORIAS_LOCAL = ['Hotel','Restaurante','Beach Club','Arena','CT','Clube','Casa de Evento','Kartódromo','Quadra','Campo','Outro'];
+      const CATEGORIAS_FORN = ['Filmmaker','Fotografo','Buffet','Seguranca','Transporte','Producao','Som','Iluminacao','Decoracao','Outro'];
+      const CATEGORIAS_INST = ['Federacao','Governo','Secretaria','Clube','Empresa','Fundo','Orgao de Turismo','Outro'];
+      const NIVEIS = ['frio','morno','quente','parceiro','fechado'];
+      const NIVEL_LABEL = {frio:'Frio',morno:'Morno',quente:'Quente',parceiro:'Parceiro',fechado:'Fechado'};
+      const STATUS_LIST = ['prospect','negociacao','confirmado','ativo','pausado'];
+      const STATUS_LABEL = {prospect:'Prospect',negociacao:'Negociacao',confirmado:'Confirmado',ativo:'Ativo',pausado:'Pausado'};
+      const POTENCIAIS = ['midia','venda','autoridade','patrocinio','evento','dubai'];
+
+      function getCats(tipo) {
+        if(tipo==='pessoa') return CATEGORIAS_PESSOA;
+        if(tipo==='marca') return CATEGORIAS_MARCA;
+        if(tipo==='local') return CATEGORIAS_LOCAL;
+        if(tipo==='fornecedor') return CATEGORIAS_FORN;
+        if(tipo==='instituicao') return CATEGORIAS_INST;
+        return CATEGORIAS_PESSOA;
+      }
+
+      function computeSummary() {
+        const list = getList();
+        const pessoas = list.filter(p=>p.tipo==='pessoa').length;
+        const marcas = list.filter(p=>p.tipo==='marca').length;
+        const locais = list.filter(p=>p.tipo==='local').length;
+        const fornecedores = list.filter(p=>p.tipo==='fornecedor').length;
+        const instituicoes = list.filter(p=>p.tipo==='instituicao').length;
+        const quentes = list.filter(p=>p.nivel==='quente'||p.nivel==='parceiro'||p.nivel==='fechado').length;
+        const negociando = list.filter(p=>p.status==='negociacao').length;
+        const ativos = list.filter(p=>p.status==='ativo'||p.status==='confirmado').length;
+        const parceirosConfirmados = list.filter(p=>p.nivel==='parceiro'||p.nivel==='fechado').length;
+        const totalSeg = list.reduce((s,p)=>s+(Number(p.seguidores)||0),0);
+        const valorPot = list.reduce((s,p)=>s+(Number(p.valorPotencial)||0),0);
+        // sub-contagens por categoria
+        const artistas = list.filter(p=>p.categoria==='Artista'&&(p.status==='ativo'||p.status==='confirmado')).length;
+        const influenciadores = list.filter(p=>p.categoria==='Influenciador'&&(p.status==='ativo'||p.status==='confirmado')).length;
+        const atletas = list.filter(p=>p.categoria==='Atleta'&&(p.status==='ativo'||p.status==='confirmado')).length;
+        // cidades únicas
+        const cidades = [...new Set(list.map(p=>p.cidade).filter(Boolean))];
+        // tags únicas
+        const allTags = [...new Set(list.flatMap(p=>p.tags||[]))];
+        return {total:list.length,pessoas,marcas,locais,fornecedores,instituicoes,quentes,negociando,ativos,parceirosConfirmados,totalSeg,valorPot,artistas,influenciadores,atletas,cidades,allTags};
+      }
+
+      function renderCard(p) {
+        const ico = TIPO_ICO[p.tipo] || '👤';
+        const avatar = p.foto ? `<img class="com-card-avatar" src="${escapeHtml(p.foto)}" alt="">` : `<div class="com-card-avatar-placeholder">${ico}</div>`;
+        const tags = (p.tags||[]).slice(0,4);
+        const potenciais = (p.potencial||[]);
+        return `
+          <div class="com-card" data-id="${escapeHtml(p.id)}">
+            <div class="com-card-top">
+              ${avatar}
+              <div class="com-card-info">
+                <h4>${escapeHtml(p.nome||'Sem nome')}</h4>
+                <div class="com-card-cat">${escapeHtml(p.categoria||p.tipo||'')}</div>
+                <div class="com-card-loc">${escapeHtml([p.cidade,p.pais].filter(Boolean).join(', ')||'—')}</div>
+              </div>
+            </div>
+            <div class="com-card-badges">
+              <span class="com-badge tipo-${escapeHtml(p.tipo)}">${escapeHtml(TIPO_LABEL[p.tipo]||p.tipo)}</span>
+              ${p.nivel?`<span class="com-badge ${escapeHtml(p.nivel)}">${escapeHtml(NIVEL_LABEL[p.nivel]||p.nivel)}</span>`:''}
+              ${p.status&&p.status!=='ativo'?`<span class="com-badge ${escapeHtml(p.status)}">${escapeHtml(STATUS_LABEL[p.status]||p.status)}</span>`:''}
+            </div>
+            <div class="com-card-metrics">
+              <div class="com-card-metric"><div class="mlbl">Seguidores</div><div class="mval">${fmtNum(p.seguidores)}</div></div>
+              <div class="com-card-metric"><div class="mlbl">Potencial</div><div class="mval">${potenciais.length?potenciais.slice(0,2).join(', '):'—'}</div></div>
+              <div class="com-card-metric"><div class="mlbl">Contato</div><div class="mval">${escapeHtml(p.contatoInterno||'—')}</div></div>
+            </div>
+            ${tags.length?`<div class="com-tags">${tags.map(t=>`<span class="com-tag">${escapeHtml(t)}</span>`).join('')}</div>`:''}
+          </div>`;
+      }
+
+      function showProfileDetail(id) {
+        const p = getById(id); if(!p) return;
+        const existing = document.querySelector('.com-detail'); if(existing) existing.remove();
+        const ico = TIPO_ICO[p.tipo]||'👤';
+        const avatar = p.foto ? `<img class="com-detail-avatar" src="${escapeHtml(p.foto)}" alt="">` : `<div class="com-detail-avatar-ph">${ico}</div>`;
+        const interacoes = Array.isArray(p.interacoes)?p.interacoes:[];
+        const ICO_MAP = {whatsapp:'📱',email:'📧',reuniao:'🤝',ligacao:'📞',proposta:'📄',outro:'💬'};
+        const ov = document.createElement('div');
+        ov.className = 'com-detail';
+        ov.innerHTML = `
+          <button class="com-detail-close" id="com-det-close">✕</button>
+          <div class="com-detail-inner">
+            <div class="com-detail-header">
+              ${avatar}
+              <div class="com-detail-meta">
+                <h2>${escapeHtml(p.nome)}</h2>
+                <div class="com-detail-cat">${escapeHtml(p.categoria||'')} · ${escapeHtml(TIPO_LABEL[p.tipo]||'')}</div>
+                <div class="com-detail-sub">${escapeHtml([p.cidade,p.pais].filter(Boolean).join(', '))} · ${escapeHtml(NIVEL_LABEL[p.nivel]||'—')} · ${escapeHtml(STATUS_LABEL[p.status]||'—')}</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+                  <button class="com-btn small" data-act="edit-profile">✎ Editar</button>
+                  <button class="com-btn small gold" data-act="add-interaction">＋ Interacao</button>
+                  <button class="com-btn small danger" data-act="delete-profile">Excluir</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="com-detail-section">
+              <h3>Dados de Contato</h3>
+              <div class="com-detail-grid">
+                <div class="com-detail-field"><span class="flbl">Telefone</span><span class="fval">${escapeHtml(p.telefone||'—')}</span></div>
+                <div class="com-detail-field"><span class="flbl">E-mail</span><span class="fval">${p.email?`<a href="mailto:${escapeHtml(p.email)}">${escapeHtml(p.email)}</a>`:'—'}</span></div>
+                <div class="com-detail-field"><span class="flbl">Contato Interno</span><span class="fval">${escapeHtml(p.contatoInterno||'—')}</span></div>
+                <div class="com-detail-field"><span class="flbl">Site</span><span class="fval">${p.site?`<a href="${escapeHtml(p.site)}" target="_blank">${escapeHtml(p.site)}</a>`:'—'}</span></div>
+              </div>
+            </div>
+
+            <div class="com-detail-section">
+              <h3>Redes Sociais e Alcance</h3>
+              <div class="com-detail-grid">
+                <div class="com-detail-field"><span class="flbl">Instagram</span><span class="fval">${p.instagram?`<a href="https://instagram.com/${escapeHtml(p.instagram.replace('@',''))}" target="_blank">@${escapeHtml(p.instagram.replace('@',''))}</a>`:'—'}</span></div>
+                <div class="com-detail-field"><span class="flbl">TikTok</span><span class="fval">${p.tiktok?`<a href="https://tiktok.com/@${escapeHtml(p.tiktok.replace('@',''))}" target="_blank">@${escapeHtml(p.tiktok.replace('@',''))}</a>`:'—'}</span></div>
+                <div class="com-detail-field"><span class="flbl">YouTube</span><span class="fval">${escapeHtml(p.youtube||'—')}</span></div>
+                <div class="com-detail-field"><span class="flbl">Seguidores Total</span><span class="fval" style="color:var(--com-blue);font-weight:600;">${fmtNum(p.seguidores)}</span></div>
+              </div>
+            </div>
+
+            <div class="com-detail-section">
+              <h3>Estrategia e Potencial</h3>
+              <div class="com-detail-grid">
+                <div class="com-detail-field"><span class="flbl">Nivel Relacionamento</span><span class="fval"><span class="com-badge ${escapeHtml(p.nivel||'frio')}">${escapeHtml(NIVEL_LABEL[p.nivel]||'Frio')}</span></span></div>
+                <div class="com-detail-field"><span class="flbl">Status</span><span class="fval"><span class="com-badge ${escapeHtml(p.status||'prospect')}">${escapeHtml(STATUS_LABEL[p.status]||'Prospect')}</span></span></div>
+                <div class="com-detail-field"><span class="flbl">Potencial</span><span class="fval">${(p.potencial||[]).join(', ')||'—'}</span></div>
+                <div class="com-detail-field"><span class="flbl">Valor Potencial</span><span class="fval">${p.valorPotencial?fmtBRL(p.valorPotencial):'—'}</span></div>
+                ${p.cacheEstimado?`<div class="com-detail-field"><span class="flbl">Cache Estimado</span><span class="fval">${fmtBRL(p.cacheEstimado)}</span></div>`:''}
+              </div>
+            </div>
+
+            ${p.tipo==='marca'?`
+            <div class="com-detail-section">
+              <h3>Dados da Marca</h3>
+              <div class="com-detail-grid">
+                <div class="com-detail-field"><span class="flbl">Segmento</span><span class="fval">${escapeHtml(p.segmento||'—')}</span></div>
+                <div class="com-detail-field"><span class="flbl">Tipo de Parceria</span><span class="fval">${escapeHtml(p.tipoParceria||'—')}</span></div>
+                <div class="com-detail-field"><span class="flbl">Contato Responsavel</span><span class="fval">${escapeHtml(p.contatoResponsavel||'—')}</span></div>
+                <div class="com-detail-field"><span class="flbl">Cargo</span><span class="fval">${escapeHtml(p.cargo||'—')}</span></div>
+              </div>
+              ${p.entregasCombinadas?`<div style="margin-top:10px;"><span class="flbl" style="font-size:9px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:1.5px;">Entregas Combinadas</span><p style="color:rgba(255,255,255,.7);font-size:13px;margin:4px 0 0;white-space:pre-wrap;">${escapeHtml(p.entregasCombinadas)}</p></div>`:''}
+            </div>`:''}
+
+            <div class="com-detail-section">
+              <h3>Vinculos no Ecossistema</h3>
+              <div class="com-detail-grid">
+                <div class="com-detail-field"><span class="flbl">Eventos Vinculados</span><span class="fval">${(p.eventosVinculados||[]).length?(p.eventosVinculados||[]).map(e=>escapeHtml(e)).join(', '):'Nenhum — vincule via James ou outros paineis'}</span></div>
+                <div class="com-detail-field"><span class="flbl">Pacotes / Viagens</span><span class="fval">${(p.pacotesVinculados||[]).length?(p.pacotesVinculados||[]).map(e=>escapeHtml(e)).join(', '):'Nenhum'}</span></div>
+                <div class="com-detail-field"><span class="flbl">Campanhas</span><span class="fval">${(p.campanhasVinculadas||[]).length?(p.campanhasVinculadas||[]).map(e=>escapeHtml(e)).join(', '):'Nenhuma'}</span></div>
+              </div>
+            </div>
+
+            ${(p.publicacoes||[]).length?`
+            <div class="com-detail-section">
+              <h3>Publicacoes / Posts</h3>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">${(p.publicacoes||[]).map(pub=>`<span class="com-tag" style="font-size:11px;padding:4px 10px;">${pub.startsWith('http')?`<a href="${escapeHtml(pub)}" target="_blank" style="color:var(--com-blue);">${escapeHtml(pub.slice(0,40))}...</a>`:escapeHtml(pub)}</span>`).join('')}</div>
+            </div>`:''}
+
+            ${(p.tags||[]).length?`
+            <div class="com-detail-section">
+              <h3>Tags</h3>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;">${(p.tags||[]).map(t=>`<span class="com-tag" style="font-size:11px;padding:4px 10px;">${escapeHtml(t)}</span>`).join('')}</div>
+            </div>`:''}
+
+            <div class="com-detail-section">
+              <h3>Historico de Interacoes (${interacoes.length})</h3>
+              ${interacoes.length?interacoes.sort((a,b)=>(b.data||0)-(a.data||0)).slice(0,20).map(i=>`
+                <div class="com-interaction">
+                  <div class="com-interaction-ico">${ICO_MAP[i.tipo]||'💬'}</div>
+                  <div class="com-interaction-body">
+                    <div class="i-date">${i.data?new Date(i.data).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'}):'—'} · ${escapeHtml(i.tipo||'')}</div>
+                    <div class="i-text">${escapeHtml(i.texto||'')}</div>
+                  </div>
+                </div>`).join(''):`<p style="color:rgba(255,255,255,.4);font-size:13px;">Nenhuma interacao registrada.</p>`}
+            </div>
+
+            ${p.observacoes?`
+            <div class="com-detail-section">
+              <h3>Observacoes</h3>
+              <p style="color:rgba(255,255,255,.7);font-size:13px;line-height:1.6;white-space:pre-wrap;">${escapeHtml(p.observacoes)}</p>
+            </div>`:''}
+
+            <div class="com-detail-section" style="background:rgba(74,144,217,.04);border-color:rgba(74,144,217,.2);">
+              <h3><span style="color:var(--com-gold-b);">James</span> · Sugestao</h3>
+              <p style="color:rgba(255,255,255,.65);font-size:13px;line-height:1.6;" id="com-james-suggest">Analisando perfil...</p>
+            </div>
+          </div>`;
+        document.body.appendChild(ov);
+
+        // James suggestion
+        const sugEl = ov.querySelector('#com-james-suggest');
+        setTimeout(()=>{
+          const sug = generateJamesSuggestion(p);
+          sugEl.textContent = sug;
+        },300);
+
+        ov.querySelector('#com-det-close').addEventListener('click',()=>ov.remove());
+        ov.addEventListener('click',(e)=>{if(e.target===ov)ov.remove();});
+
+        ov.querySelector('[data-act="edit-profile"]')?.addEventListener('click',()=>{ov.remove();openForm(p);});
+        ov.querySelector('[data-act="delete-profile"]')?.addEventListener('click',()=>{
+          if(!confirm('Excluir "'+p.nome+'" da Comunidade Fly?'))return;
+          const list=getList(); const ix=list.findIndex(x=>x.id===p.id); if(ix>=0){list.splice(ix,1);persist();}
+          ov.remove(); render();
+        });
+        ov.querySelector('[data-act="add-interaction"]')?.addEventListener('click',()=>{
+          const tipoI = prompt('Tipo da interacao (whatsapp, email, reuniao, ligacao, proposta, outro):','whatsapp');
+          if(!tipoI)return;
+          const texto = prompt('Descricao da interacao:');
+          if(!texto)return;
+          if(!Array.isArray(p.interacoes))p.interacoes=[];
+          p.interacoes.push({tipo:tipoI.toLowerCase().trim(),texto,data:Date.now()});
+          p.atualizadoEm=Date.now();
+          persist();
+          ov.remove(); showProfileDetail(id);
+        });
+      }
+
+      function generateJamesSuggestion(p) {
+        const parts = [];
+        const interacoes = Array.isArray(p.interacoes)?p.interacoes:[];
+        const ultimaInteracao = interacoes.length ? interacoes.sort((a,b)=>(b.data||0)-(a.data||0))[0] : null;
+        const diasSemContato = ultimaInteracao ? Math.floor((Date.now()-ultimaInteracao.data)/(1000*60*60*24)) : 999;
+        const tags = (p.tags||[]).join(', ');
+
+        if(p.tipo==='pessoa'){
+          if((p.seguidores||0)>500000 && (p.potencial||[]).includes('midia'))
+            parts.push(p.nome+' tem alto alcance de midia ('+fmtNum(p.seguidores)+' seg.). Ideal para ativacoes de conteudo e campanhas de lancamento.');
+          if((p.potencial||[]).includes('evento')&&(p.potencial||[]).includes('dubai'))
+            parts.push('Potencial forte para eventos + experiencia Dubai. Sugestao: convidar para Fly Cup ou roteiro VIP com pacote exclusivo.');
+          if(p.nivel==='quente'&&p.status==='negociacao')
+            parts.push('Relacionamento quente em negociacao — momento ideal para fechar proposta. Agende reuniao esta semana.');
+          if(p.nivel==='frio')
+            parts.push('Relacionamento frio. Sugestao: criar ponto de contato via redes sociais, enviar midia kit ou convidar para proximo evento.');
+          if(p.categoria==='Atleta') parts.push('Encaixe natural com Fly Cup — avaliar modalidade e calendario.');
+          if(p.categoria==='Artista') parts.push('Potencial para shows em eventos Fly, conteudo de bastidores e campanhas de marca.');
+          if(p.categoria==='Influenciador'&&(p.seguidores||0)>1e6) parts.push('Mega influenciador — priorizar parceria de conteudo com pacotes Dubai.');
+        }
+        if(p.tipo==='marca'){
+          if((p.potencial||[]).includes('patrocinio'))
+            parts.push('Marca com potencial de patrocinio. Avaliar encaixe com Fly Cup, Copa dos Famosos ou pacotes Dubai.');
+          if(p.status==='negociacao')
+            parts.push('Em negociacao ativa. Proximo passo: enviar proposta comercial ou agendar reuniao de apresentacao.');
+          if(p.tipoParceria==='Permuta') parts.push('Parceria de permuta — garantir que entregas estejam documentadas e cumpridas.');
+          if(p.segmento) parts.push('Segmento: '+p.segmento+'. Cruzar com eventos e pacotes que atendem esse publico.');
+        }
+        if(p.tipo==='local'){
+          parts.push('Local estrategico. Vincular a pacotes ou eventos proximos para garantir exclusividade e melhor tarifa.');
+          if(p.categoria==='Hotel') parts.push('Avaliar diaria B2B, capacidade e disponibilidade para proximos grupos.');
+          if(p.categoria==='Restaurante') parts.push('Incluir no roteiro gastronomico dos pacotes premium.');
+        }
+        if(p.tipo==='fornecedor'){
+          parts.push('Fornecedor do ecossistema. Manter atualizado com precos, portfolio e disponibilidade.');
+          if(p.categoria==='Filmmaker'||p.categoria==='Fotografo') parts.push('Prioridade para cobertura de eventos e conteudo de pacotes.');
+        }
+        if(p.tipo==='instituicao'){
+          parts.push('Instituicao estrategica. Manter relacionamento ativo para apoio institucional, licencas e credibilidade.');
+        }
+        // Alerta de follow-up
+        if(diasSemContato > 30 && diasSemContato < 999 && p.nivel!=='frio')
+          parts.push('⚠️ '+diasSemContato+' dias sem contato. Recomendo follow-up urgente para manter o relacionamento aquecido.');
+        if(diasSemContato >= 999 && interacoes.length===0)
+          parts.push('Nenhuma interacao registrada. Registre o primeiro contato para comecar o historico.');
+        // Duplicidade check
+        const similar = getList().filter(x=>x.id!==p.id&&x.nome&&p.nome&&x.nome.toLowerCase().includes(p.nome.toLowerCase().split(' ')[0]));
+        if(similar.length) parts.push('⚠️ Possivel duplicata: '+similar.map(x=>x.nome).join(', ')+'. Verificar.');
+
+        if(!parts.length) parts.push('Perfil cadastrado. Acompanhe interacoes e vincule a projetos do ecossistema para ativar o potencial.');
+        return parts.join(' ');
+      }
+
+      function openForm(existing) {
+        const isEdit = !!existing;
+        const p = existing || {tipo:'pessoa',nivel:'frio',status:'prospect',potencial:[],tags:[],interacoes:[]};
+        const ov = document.createElement('div');
+        ov.className = 'com-form-overlay';
+        const cats = getCats(p.tipo);
+        ov.innerHTML = `
+          <div class="com-form-modal">
+            <h2>${isEdit?'Editar':'Novo'} Perfil · Comunidade Fly</h2>
+            <div class="com-form-row">
+              <div><label>Tipo</label><select id="cf_tipo">${TIPOS.map(t=>`<option value="${t}" ${p.tipo===t?'selected':''}>${TIPO_ICO[t]} ${TIPO_LABEL[t]}</option>`).join('')}</select></div>
+              <div><label>Categoria</label><select id="cf_cat">${cats.map(c=>`<option ${p.categoria===c?'selected':''}>${c}</option>`).join('')}</select></div>
+            </div>
+            <label>Nome</label><input type="text" id="cf_nome" value="${escapeHtml(p.nome||'')}" placeholder="Ex: Gabriel Medina, Red Bull, Hotel Atlantis...">
+            <label>Foto / Logo (URL)</label><input type="text" id="cf_foto" value="${escapeHtml(p.foto||'')}" placeholder="https://...">
+            <div class="com-form-row">
+              <div><label>Cidade</label><input type="text" id="cf_cidade" value="${escapeHtml(p.cidade||'')}" placeholder="Dubai, Sao Paulo..."></div>
+              <div><label>Pais</label><input type="text" id="cf_pais" value="${escapeHtml(p.pais||'')}" placeholder="Brasil, UAE..."></div>
+            </div>
+            <div class="com-form-row">
+              <div><label>Telefone</label><input type="text" id="cf_tel" value="${escapeHtml(p.telefone||'')}"></div>
+              <div><label>E-mail</label><input type="email" id="cf_email" value="${escapeHtml(p.email||'')}"></div>
+            </div>
+            <div class="com-form-row">
+              <div><label>Instagram</label><input type="text" id="cf_ig" value="${escapeHtml(p.instagram||'')}" placeholder="@usuario"></div>
+              <div><label>TikTok</label><input type="text" id="cf_tt" value="${escapeHtml(p.tiktok||'')}" placeholder="@usuario"></div>
+            </div>
+            <div class="com-form-row">
+              <div><label>YouTube</label><input type="text" id="cf_yt" value="${escapeHtml(p.youtube||'')}"></div>
+              <div><label>Site</label><input type="text" id="cf_site" value="${escapeHtml(p.site||'')}"></div>
+            </div>
+            <div class="com-form-row">
+              <div><label>Seguidores Total</label><input type="number" id="cf_seg" value="${p.seguidores||''}"></div>
+              <div><label>Contato Interno (quem da Fly conhece)</label><input type="text" id="cf_contato" value="${escapeHtml(p.contatoInterno||'')}"></div>
+            </div>
+            <div class="com-form-row">
+              <div><label>Nivel de Relacionamento</label><select id="cf_nivel">${NIVEIS.map(n=>`<option value="${n}" ${p.nivel===n?'selected':''}>${NIVEL_LABEL[n]}</option>`).join('')}</select></div>
+              <div><label>Status</label><select id="cf_status">${STATUS_LIST.map(s=>`<option value="${s}" ${p.status===s?'selected':''}>${STATUS_LABEL[s]}</option>`).join('')}</select></div>
+            </div>
+            <div id="cf_marca_extras" style="${p.tipo==='marca'?'':'display:none;'}">
+              <div class="com-form-row">
+                <div><label>Segmento</label><input type="text" id="cf_segmento" value="${escapeHtml(p.segmento||'')}" placeholder="Bebida, Esporte, Luxo, Tech..."></div>
+                <div><label>Tipo de Parceria</label><select id="cf_tipoParceria"><option value="">—</option>${['Patrocinio','Permuta','Fornecedor','Hotel','Restaurante','Midia','Co-branding','Outro'].map(tp=>`<option ${p.tipoParceria===tp?'selected':''}>${tp}</option>`).join('')}</select></div>
+              </div>
+              <div class="com-form-row">
+                <div><label>Contato Responsavel</label><input type="text" id="cf_contResp" value="${escapeHtml(p.contatoResponsavel||'')}" placeholder="Nome do contato na marca"></div>
+                <div><label>Cargo</label><input type="text" id="cf_cargo" value="${escapeHtml(p.cargo||'')}" placeholder="Diretor de Marketing, etc."></div>
+              </div>
+              <label>Entregas Combinadas</label><textarea id="cf_entregas" placeholder="O que a marca entrega e o que a Fly entrega...">${escapeHtml(p.entregasCombinadas||'')}</textarea>
+            </div>
+            <div class="com-form-row">
+              <div><label>Valor Potencial (R$)</label><input type="number" id="cf_valor" value="${p.valorPotencial||''}"></div>
+              <div><label>Cache Estimado (R$)</label><input type="number" id="cf_cache" value="${p.cacheEstimado||''}"></div>
+            </div>
+            <label>Publicacoes / Posts feitos</label><input type="text" id="cf_pubs" value="${(p.publicacoes||[]).join(', ')}" placeholder="Links ou descricoes separados por virgula">
+            <label>Potencial para Fly</label>
+            <div class="com-potential-chips" id="cf_potencial">
+              ${POTENCIAIS.map(pot=>`<div class="com-potential-chip ${(p.potencial||[]).includes(pot)?'active':''}" data-pot="${pot}">${pot}</div>`).join('')}
+            </div>
+            <label>Tags (separadas por virgula)</label><input type="text" id="cf_tags" value="${(p.tags||[]).join(', ')}" placeholder="surf, Dubai, luxo, futebol...">
+            <label>Observacoes</label><textarea id="cf_obs">${escapeHtml(p.observacoes||'')}</textarea>
+            <div class="com-form-actions">
+              <button class="com-btn" id="cf_cancel">Cancelar</button>
+              <button class="com-btn gold" id="cf_save">${isEdit?'Salvar':'Criar Perfil'}</button>
+            </div>
+          </div>`;
+        document.body.appendChild(ov);
+
+        // Dynamic category update + marca extras toggle when tipo changes
+        const tipoSel = ov.querySelector('#cf_tipo');
+        const catSel = ov.querySelector('#cf_cat');
+        const marcaExtras = ov.querySelector('#cf_marca_extras');
+        tipoSel.addEventListener('change',()=>{
+          const newCats = getCats(tipoSel.value);
+          catSel.innerHTML = newCats.map(c=>`<option>${c}</option>`).join('');
+          if(marcaExtras) marcaExtras.style.display = tipoSel.value==='marca'?'':'none';
+        });
+
+        // Potential chips toggle
+        ov.querySelectorAll('.com-potential-chip').forEach(chip=>{
+          chip.addEventListener('click',()=>chip.classList.toggle('active'));
+        });
+
+        ov.querySelector('#cf_cancel').addEventListener('click',()=>ov.remove());
+        ov.addEventListener('click',(e)=>{if(e.target===ov)ov.remove();});
+
+        ov.querySelector('#cf_save').addEventListener('click',()=>{
+          const nome = ov.querySelector('#cf_nome').value.trim();
+          if(!nome){showToast('Nome e obrigatorio.');return;}
+          const profile = isEdit ? p : {id:newId(),criadoEm:Date.now(),interacoes:[],eventosVinculados:[],pacotesVinculados:[],campanhasVinculadas:[],arquivos:[]};
+          profile.tipo = ov.querySelector('#cf_tipo').value;
+          profile.categoria = ov.querySelector('#cf_cat').value;
+          profile.nome = nome;
+          profile.foto = ov.querySelector('#cf_foto').value.trim();
+          profile.cidade = ov.querySelector('#cf_cidade').value.trim();
+          profile.pais = ov.querySelector('#cf_pais').value.trim();
+          profile.telefone = ov.querySelector('#cf_tel').value.trim();
+          profile.email = ov.querySelector('#cf_email').value.trim();
+          profile.instagram = ov.querySelector('#cf_ig').value.trim();
+          profile.tiktok = ov.querySelector('#cf_tt').value.trim();
+          profile.youtube = ov.querySelector('#cf_yt').value.trim();
+          profile.site = ov.querySelector('#cf_site').value.trim();
+          profile.seguidores = Number(ov.querySelector('#cf_seg').value)||0;
+          profile.contatoInterno = ov.querySelector('#cf_contato').value.trim();
+          profile.nivel = ov.querySelector('#cf_nivel').value;
+          profile.status = ov.querySelector('#cf_status').value;
+          profile.valorPotencial = Number(ov.querySelector('#cf_valor').value)||0;
+          profile.cacheEstimado = Number(ov.querySelector('#cf_cache').value)||0;
+          profile.potencial = [...ov.querySelectorAll('.com-potential-chip.active')].map(c=>c.dataset.pot);
+          profile.tags = ov.querySelector('#cf_tags').value.split(',').map(t=>t.trim()).filter(Boolean);
+          profile.publicacoes = ov.querySelector('#cf_pubs').value.split(',').map(t=>t.trim()).filter(Boolean);
+          profile.observacoes = ov.querySelector('#cf_obs').value.trim();
+          // Campos extras de marca
+          if(profile.tipo==='marca'){
+            profile.segmento = (ov.querySelector('#cf_segmento')?.value||'').trim();
+            profile.tipoParceria = (ov.querySelector('#cf_tipoParceria')?.value||'').trim();
+            profile.contatoResponsavel = (ov.querySelector('#cf_contResp')?.value||'').trim();
+            profile.cargo = (ov.querySelector('#cf_cargo')?.value||'').trim();
+            profile.entregasCombinadas = (ov.querySelector('#cf_entregas')?.value||'').trim();
+          }
+          profile.atualizadoEm = Date.now();
+          if(!isEdit) getList().push(profile);
+          persist();
+          ov.remove();
+          render();
+          showToast(isEdit?'Perfil atualizado.':'Perfil criado com sucesso.');
+        });
+      }
+
+      function render() {
+        const sm = computeSummary();
+        const list = getList();
+
+        wrap.innerHTML = `
+          <div class="com-hero">
+            <div class="com-hero-content">
+              <div class="com-hero-text">
+                <div class="com-eyebrow">FLY COMPANY +</div>
+                <h1>COMUNIDADE FLY</h1>
+                <p>Central de relacionamentos do ecossistema · CRM premium · banco de talentos, marcas, parceiros e fornecedores</p>
+              </div>
+              <div class="com-hero-actions">
+                <button class="com-btn gold" id="com-add-btn">＋ Novo Perfil</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="com-summary">
+            <div class="com-stat highlight"><div class="lbl">Comunidade Total</div><div class="val blue">${sm.total}</div><div class="sub">perfis cadastrados</div></div>
+            <div class="com-stat"><div class="lbl">Pessoas</div><div class="val">${sm.pessoas}</div><div class="sub">${sm.artistas} artistas · ${sm.influenciadores} influencers · ${sm.atletas} atletas</div></div>
+            <div class="com-stat"><div class="lbl">Marcas</div><div class="val">${sm.marcas}</div><div class="sub">parceiras e prospects</div></div>
+            <div class="com-stat"><div class="lbl">Locais</div><div class="val">${sm.locais}</div><div class="sub">hoteis, restaurantes, arenas</div></div>
+            <div class="com-stat"><div class="lbl">Fornecedores</div><div class="val">${sm.fornecedores}</div></div>
+            <div class="com-stat"><div class="lbl">Relacionamentos Quentes</div><div class="val green">${sm.quentes}</div></div>
+            <div class="com-stat"><div class="lbl">Em Negociacao</div><div class="val" style="color:var(--com-warn)">${sm.negociando}</div></div>
+            <div class="com-stat"><div class="lbl">Parceiros Confirmados</div><div class="val green">${sm.parceirosConfirmados}</div></div>
+            <div class="com-stat"><div class="lbl">Alcance Potencial</div><div class="val blue">${fmtNum(sm.totalSeg)}</div><div class="sub">seguidores</div></div>
+            <div class="com-stat"><div class="lbl">Valor Potencial</div><div class="val" style="color:var(--com-gold-b)">${sm.valorPot?fmtBRL(sm.valorPot):'—'}</div><div class="sub">estimado total</div></div>
+          </div>
+
+          <div class="com-block">
+            <div class="com-block-head">
+              <h3>🌐 Perfis da Comunidade</h3>
+              <div class="com-james-hint">"James, cadastra Gabriel Medina como atleta de surf" · "James, mostra influenciadores com mais de 1M de seguidores"</div>
+            </div>
+            <div class="com-filters">
+              <input class="com-search" type="text" placeholder="Buscar na Comunidade Fly... (nome, categoria, cidade, tag)" id="com-search">
+              <select id="com-ftipo"><option value="">Todos os tipos</option>${TIPOS.map(t=>`<option value="${t}">${TIPO_ICO[t]} ${TIPO_LABEL[t]}</option>`).join('')}</select>
+              <select id="com-fcat"><option value="">Todas categorias</option>${[...new Set([...CATEGORIAS_PESSOA,...CATEGORIAS_MARCA,...CATEGORIAS_LOCAL,...CATEGORIAS_FORN,...CATEGORIAS_INST])].filter(c=>c!=='Outro').map(c=>`<option value="${c}">${c}</option>`).join('')}</select>
+              <select id="com-fnivel"><option value="">Todos os niveis</option>${NIVEIS.map(n=>`<option value="${n}">${NIVEL_LABEL[n]}</option>`).join('')}</select>
+              <select id="com-fstatus"><option value="">Todos os status</option>${STATUS_LIST.map(s=>`<option value="${s}">${STATUS_LABEL[s]}</option>`).join('')}</select>
+              <select id="com-fcidade"><option value="">Todas cidades</option>${sm.cidades.sort().map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}</select>
+              <select id="com-fpotencial"><option value="">Todo potencial</option>${POTENCIAIS.map(p=>`<option value="${p}">${p}</option>`).join('')}</select>
+              <select id="com-ftag"><option value="">Todas tags</option>${sm.allTags.sort().map(t=>`<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('')}</select>
+            </div>
+            <div class="com-grid" id="com-grid">
+              ${list.length ? list.map(p=>renderCard(p)).join('') : `
+              <div class="com-empty">
+                <div class="com-empty-ico">🌐</div>
+                <h3>Comunidade vazia</h3>
+                <p>Cadastre artistas, influenciadores, marcas, parceiros, hoteis, fornecedores e contatos estrategicos.</p>
+              </div>`}
+            </div>
+          </div>
+        `;
+
+        // Bind events
+        wrap.querySelector('#com-add-btn')?.addEventListener('click',()=>openForm());
+
+        // Search & Filters
+        const searchEl = wrap.querySelector('#com-search');
+        const fTipo = wrap.querySelector('#com-ftipo');
+        const fCat = wrap.querySelector('#com-fcat');
+        const fNivel = wrap.querySelector('#com-fnivel');
+        const fStatus = wrap.querySelector('#com-fstatus');
+        const fCidade = wrap.querySelector('#com-fcidade');
+        const fPotencial = wrap.querySelector('#com-fpotencial');
+        const fTag = wrap.querySelector('#com-ftag');
+        const gridEl = wrap.querySelector('#com-grid');
+
+        function applyFilters() {
+          const q = (searchEl?.value||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+          const tipo = fTipo?.value||'';
+          const cat = fCat?.value||'';
+          const nivel = fNivel?.value||'';
+          const status = fStatus?.value||'';
+          const cidade = fCidade?.value||'';
+          const potencial = fPotencial?.value||'';
+          const tag = fTag?.value||'';
+          const filtered = getList().filter(p=>{
+            if(tipo && p.tipo !== tipo) return false;
+            if(cat && p.categoria !== cat) return false;
+            if(nivel && p.nivel !== nivel) return false;
+            if(status && p.status !== status) return false;
+            if(cidade && p.cidade !== cidade) return false;
+            if(potencial && !(p.potencial||[]).includes(potencial)) return false;
+            if(tag && !(p.tags||[]).includes(tag)) return false;
+            if(q) {
+              const haystack = [p.nome,p.categoria,p.cidade,p.pais,p.contatoInterno,p.segmento,p.contatoResponsavel,...(p.tags||[]),...(p.potencial||[])].join(' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+              if(!haystack.includes(q)) return false;
+            }
+            return true;
+          });
+          gridEl.innerHTML = filtered.length ? filtered.map(p=>renderCard(p)).join('') : `<div class="com-empty"><div class="com-empty-ico">🔍</div><h3>Nenhum resultado</h3><p>Ajuste os filtros ou cadastre novos perfis.</p></div>`;
+          bindCardClicks();
+        }
+
+        [searchEl,fTipo,fCat,fNivel,fStatus,fCidade,fPotencial,fTag].forEach(el=>{
+          if(el) el.addEventListener(el.tagName==='SELECT'?'change':'input',applyFilters);
+        });
+
+        function bindCardClicks() {
+          wrap.querySelectorAll('.com-card').forEach(card=>{
+            card.addEventListener('click',()=>{
+              const id = card.dataset.id;
+              if(id) showProfileDetail(id);
+            });
+          });
+        }
+        bindCardClicks();
+      }
+
+      render();
+
+      // Dispatch data update event
+      window.dispatchEvent(new CustomEvent('fly:data-update',{detail:{entity:'comunidade',action:'render'}}));
+    }
+
+    /* Comunidade Fly · API global window.__flyComunidade */
+    (function(){
+      function findComunidadeItems() {
+        const out = [];
+        const root = data?.['ECOSSISTEMA FLY'] || {};
+        Object.keys(root).forEach(k=>{
+          const t=root[k]; if(t&&Array.isArray(t.items)) t.items.forEach((it,idx)=>{
+            if(it&&it.format==='comunidade'&&Array.isArray(it.comunidade)) out.push({topic:k,item:it,idx});
+          });
+        });
+        return out;
+      }
+      function allProfiles(){
+        const out=[];
+        findComunidadeItems().forEach(e=>e.item.comunidade.forEach(p=>out.push(p)));
+        return out;
+      }
+      function summary(){
+        const list=allProfiles();
+        return{total:list.length,pessoas:list.filter(p=>p.tipo==='pessoa').length,marcas:list.filter(p=>p.tipo==='marca').length,locais:list.filter(p=>p.tipo==='local').length,fornecedores:list.filter(p=>p.tipo==='fornecedor').length,instituicoes:list.filter(p=>p.tipo==='instituicao').length,quentes:list.filter(p=>['quente','parceiro','fechado'].includes(p.nivel)).length,totalSeguidores:list.reduce((s,p)=>s+(Number(p.seguidores)||0),0)};
+      }
+      function findByName(nome){
+        if(!nome)return null; const n=nome.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+        const list=allProfiles();
+        return list.find(p=>(p.nome||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')===n) || list.find(p=>(p.nome||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').includes(n)) || null;
+      }
+      function findByFilter(opts){
+        let list=allProfiles();
+        if(opts.tipo) list=list.filter(p=>p.tipo===opts.tipo);
+        if(opts.categoria) list=list.filter(p=>(p.categoria||'').toLowerCase().includes(opts.categoria.toLowerCase()));
+        if(opts.nivel) list=list.filter(p=>p.nivel===opts.nivel);
+        if(opts.status) list=list.filter(p=>p.status===opts.status);
+        if(opts.cidade) list=list.filter(p=>(p.cidade||'').toLowerCase().includes(opts.cidade.toLowerCase()));
+        if(opts.tag) list=list.filter(p=>(p.tags||[]).some(t=>t.toLowerCase().includes(opts.tag.toLowerCase())));
+        if(opts.potencial) list=list.filter(p=>(p.potencial||[]).includes(opts.potencial));
+        if(opts.minSeguidores) list=list.filter(p=>(Number(p.seguidores)||0)>=opts.minSeguidores);
+        return list;
+      }
+      function create(data_in){
+        const items=findComunidadeItems(); if(!items.length) return{ok:false,msg:'Nenhum item comunidade encontrado. Crie um item com formato "comunidade" primeiro.'};
+        const item=items[0].item;
+        const id='com-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
+        const p={id,tipo:data_in.tipo||'pessoa',categoria:data_in.categoria||'',nome:data_in.nome||'Sem nome',foto:data_in.foto||'',cidade:data_in.cidade||'',pais:data_in.pais||'',telefone:data_in.telefone||'',email:data_in.email||'',instagram:data_in.instagram||'',tiktok:data_in.tiktok||'',youtube:data_in.youtube||'',site:data_in.site||'',seguidores:Number(data_in.seguidores)||0,contatoInterno:data_in.contatoInterno||'',nivel:data_in.nivel||'frio',status:data_in.status||'prospect',potencial:data_in.potencial||[],valorPotencial:Number(data_in.valorPotencial)||0,cacheEstimado:Number(data_in.cacheEstimado)||0,tags:data_in.tags||[],publicacoes:data_in.publicacoes||[],observacoes:data_in.observacoes||'',segmento:data_in.segmento||'',tipoParceria:data_in.tipoParceria||'',contatoResponsavel:data_in.contatoResponsavel||'',cargo:data_in.cargo||'',entregasCombinadas:data_in.entregasCombinadas||'',interacoes:[],eventosVinculados:[],pacotesVinculados:[],campanhasVinculadas:[],arquivos:[],criadoEm:Date.now(),atualizadoEm:Date.now()};
+        item.comunidade.push(p);
+        try{if(typeof saveData==='function')saveData();}catch(e){}
+        return{ok:true,msg:`"${p.nome}" adicionado a Comunidade Fly.`,data:p};
+      }
+      window.__flyComunidade = {list:allProfiles,summary,findByName,findByFilter,findComunidadeItems,create};
+    })();
+
     function renderMetasItemView(item, topicData, idx) {
       itemView.innerHTML = '';
       const topicName = (currentTopic && currentTopic.name) || 'tópico';
@@ -20137,7 +20872,7 @@
       it.id = it.id || base.id;
       it.categoria = it.categoria || '';
       it.folder = it.folder || '';
-      it.format = ['pacotes', 'presskit', 'hierarchy', 'bases', 'sellers', 'influencers', 'metas', 'operacoes', 'atracoes', 'hospedagem', 'default'].includes(it.format) ? it.format : 'default';
+      it.format = ['pacotes', 'presskit', 'hierarchy', 'bases', 'sellers', 'influencers', 'metas', 'operacoes', 'atracoes', 'hospedagem', 'comunidade', 'default'].includes(it.format) ? it.format : 'default';
       it.descricao = it.descricao || '';
       it.inclui = Array.isArray(it.inclui) ? it.inclui : [];
       it.publico = it.publico || '';
@@ -25437,6 +26172,11 @@
           switchTo('item');
           return;
         }
+        if (it.format === 'comunidade') {
+          renderComunidadeFlyItemView(it, topicData, idx);
+          switchTo('item');
+          return;
+        }
       }
 
       const hub = document.createElement('div');
@@ -26297,6 +27037,14 @@
                 <div class="format-ico">🏨</div>
                 <div class="format-name">Hospedagem <span class="format-badge">CENTRAL</span></div>
                 <div class="format-desc">Hotéis · tarifas B2B · reservas · média mensal · pacotes · parcerias · marketing · alertas James</div>
+              </div>
+            </label>
+            <label class="format-opt ${it.format === 'comunidade' ? 'active' : ''}">
+              <input type="radio" name="m_format" value="comunidade" ${it.format === 'comunidade' ? 'checked' : ''}>
+              <div class="format-card comunidade">
+                <div class="format-ico">🌐</div>
+                <div class="format-name">Comunidade <span class="format-badge">CRM</span></div>
+                <div class="format-desc">Pessoas · marcas · parceiros · fornecedores · instituições · relacionamento · mapa de poder · James</div>
               </div>
             </label>
           </div>

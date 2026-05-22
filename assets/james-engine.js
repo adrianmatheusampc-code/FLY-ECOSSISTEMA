@@ -494,6 +494,67 @@
       if (hospM) entities.hotel_hospede = hospM[1].trim();
     }
 
+    // ── Comunidade: extrai nome, tipo, categoria, seguidores, nível, cidade ──
+    if (parsed && parsed.type === 'comunidade') {
+      const txt = String(text || '');
+      const norm = txt.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+      // Tipo — detecta o tipo de perfil pelo keyword
+      const tipoMap = {artista:'pessoa',atleta:'pessoa',influenciador:'pessoa',empresario:'pessoa',comunicador:'pessoa',celebridade:'pessoa',investidor:'pessoa',jogador:'pessoa','cliente vip':'pessoa',marca:'marca',fornecedor:'fornecedor',fotografo:'fornecedor',filmmaker:'fornecedor',buffet:'fornecedor',instituicao:'instituicao',federacao:'instituicao',governo:'instituicao',hotel:'local',restaurante:'local','beach club':'local',arena:'local',ct:'local',clube:'local'};
+      const catMap = {artista:'Artista',atleta:'Atleta',influenciador:'Influenciador',empresario:'Empresario',comunicador:'Comunicador',celebridade:'Celebridade',investidor:'Investidor',jogador:'Jogador','cliente vip':'Cliente VIP',marca:'',fornecedor:'',fotografo:'Fotografo',filmmaker:'Filmmaker',buffet:'Buffet',instituicao:'',federacao:'Federacao',governo:'Governo',hotel:'Hotel',restaurante:'Restaurante','beach club':'Beach Club',arena:'Arena',ct:'CT',clube:'Clube'};
+      for (const [kw, tp] of Object.entries(tipoMap)) {
+        if (norm.includes(kw)) { entities.com_tipo = tp; entities.com_categoria = catMap[kw] || ''; break; }
+      }
+      if (!entities.com_tipo) entities.com_tipo = 'pessoa';
+
+      // Nome — captura texto após keyword ou "chamado/a"
+      const nomeKws = 'perfil|contato|pessoa|artista|atleta|influenciador|empres[áa]rio|comunicador|marca|fornecedor|institui[cç][ãa]o|hotel|restaurante';
+      const nRe = new RegExp('(?:' + nomeKws + ')\\s+(?:chamad[ao]\\s+)?["""]?(.+?)["""]?\\s*(?:,|$|\\bcom\\b|\\bcomo\\b|\\bde\\b|\\bstatus\\b|\\bn[íi]vel\\b|\\bcidade\\b|\\bseguidores\\b)', 'i');
+      const nm = txt.match(nRe);
+      if (nm) entities.com_nome = nm[1].replace(/\s+/g, ' ').trim();
+      // Fallback: nome no fim
+      if (!entities.com_nome) {
+        const nm2 = new RegExp('(?:' + nomeKws + ')\\s+["""]?([^,."""\\n]{2,50})["""]?\\s*$', 'i');
+        const m2 = txt.match(nm2);
+        if (m2) entities.com_nome = m2[1].trim();
+      }
+
+      // Cidade
+      const cidM = txt.match(/(?:em\s+|cidade\s+|de\s+)(Dubai|Abu\s*Dhabi|S[ãa]o\s+Paulo|Rio(?:\s+de\s+Janeiro)?|Miami|Maldivas|Paris|Londres|Nova\s+York|Florian[óo]polis)/i);
+      if (cidM) entities.com_cidade = cidM[1].replace(/\s+/g,' ').trim();
+
+      // Seguidores — "com 5 milhões de seguidores" / "5M seguidores" / "500k seguidores"
+      const segM = norm.match(/(\d[\d.,]*)\s*(?:milh[õo](?:es)?|m(?:ilh)?)\s*(?:de\s+)?seguidores/);
+      if (segM) entities.com_seguidores = parseFloat(segM[1].replace(',','.')) * 1e6;
+      const segK = norm.match(/(\d[\d.,]*)\s*(?:mil|k)\s*(?:de\s+)?seguidores/);
+      if (!entities.com_seguidores && segK) entities.com_seguidores = parseFloat(segK[1].replace(',','.')) * 1e3;
+      const segN = norm.match(/(\d[\d.,]+)\s+seguidores/);
+      if (!entities.com_seguidores && segN) entities.com_seguidores = parseFloat(segN[1].replace(/\./g,'').replace(',','.'));
+
+      // Nível de relacionamento
+      const nivelM = norm.match(/\b(frio|morno|quente|parceiro|fechado)\b/);
+      if (nivelM) entities.com_nivel = nivelM[1];
+
+      // Status
+      const statusM = norm.match(/\b(prospect|negocia[cç][ãa]o|confirmado|ativo|pausado)\b/);
+      if (statusM) entities.com_status = statusM[1].replace('ç','c').replace('ã','a');
+
+      // Potencial — "potencial midia" / "para evento"
+      const potenciais = [];
+      ['midia','venda','autoridade','patrocinio','evento','dubai'].forEach(pot => {
+        if (norm.includes(pot)) potenciais.push(pot);
+      });
+      if (potenciais.length) entities.com_potencial = potenciais;
+
+      // Tipo de interação (pra comunidade_interaction)
+      const intTipoM = norm.match(/\b(whatsapp|email|reuniao|ligacao|proposta)\b/);
+      if (intTipoM) entities.com_int_tipo = intTipoM[1];
+
+      // Texto da interação
+      const intTextoM = txt.match(/(?:dizendo|sobre|que)\s+["""]?(.+?)["""]?\s*$/i);
+      if (intTextoM) entities.com_int_texto = intTextoM[1].trim();
+    }
+
     entities.raw = text;
     return entities;
   }
@@ -1112,6 +1173,118 @@
             checkout: e.hotel_checkout,
             hospede: e.client_name || e.hotel_hospede,
             quartos: e.hotel_quartos || 1,
+          }),
+        }];
+      },
+    },
+
+    /* === COMUNIDADE FLY === */
+    comunidade_add: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{
+          id: 'add', label: 'Cadastrando na comunidade',
+          action: 'comunidade_add',
+          getParams: (e) => ({
+            nome: e.com_nome || e.raw,
+            tipo: e.com_tipo || 'pessoa',
+            categoria: e.com_categoria || '',
+            cidade: e.com_cidade,
+            seguidores: e.com_seguidores,
+            nivel: e.com_nivel,
+            status: e.com_status,
+            potencial: e.com_potencial,
+          }),
+        }];
+      },
+    },
+    comunidade_edit: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{
+          id: 'edit', label: 'Editando perfil',
+          action: 'comunidade_edit',
+          getParams: (e) => ({
+            nome: e.com_nome || e.raw,
+            tipo: e.com_tipo,
+            categoria: e.com_categoria,
+            cidade: e.com_cidade,
+            nivel: e.com_nivel,
+            status: e.com_status,
+            seguidores: e.com_seguidores,
+            potencial: e.com_potencial,
+          }),
+        }];
+      },
+    },
+    comunidade_delete: {
+      requiresConfirmation: true, riskLevel: 'medium',
+      getSteps(e) {
+        return [{
+          id: 'delete', label: 'Removendo perfil',
+          action: 'comunidade_delete',
+          getParams: (e) => ({ nome: e.com_nome || e.raw }),
+        }];
+      },
+    },
+    comunidade_list: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{
+          id: 'list', label: 'Listando comunidade',
+          action: 'comunidade_list',
+          getParams: (e) => ({
+            tipo: e.com_tipo !== 'pessoa' ? e.com_tipo : undefined,
+            categoria: e.com_categoria,
+          }),
+        }];
+      },
+    },
+    comunidade_query: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{
+          id: 'query', label: 'Consultando comunidade',
+          action: 'comunidade_query',
+          getParams: (e) => ({}),
+        }];
+      },
+    },
+    comunidade_find: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{
+          id: 'find', label: 'Buscando perfil',
+          action: 'comunidade_find',
+          getParams: (e) => ({ q: e.com_nome || e.raw }),
+        }];
+      },
+    },
+    comunidade_filter: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{
+          id: 'filter', label: 'Filtrando comunidade',
+          action: 'comunidade_filter',
+          getParams: (e) => ({
+            tipo: e.com_tipo,
+            categoria: e.com_categoria,
+            minSeguidores: e.com_seguidores,
+            nivel: e.com_nivel,
+          }),
+        }];
+      },
+    },
+    comunidade_interaction: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{
+          id: 'interaction', label: 'Registrando interacao',
+          action: 'comunidade_interaction',
+          getParams: (e) => ({
+            nome: e.com_nome || e.raw,
+            tipo_interacao: e.com_int_tipo || 'outro',
+            texto: e.com_int_texto || '',
           }),
         }];
       },
