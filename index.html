@@ -7198,6 +7198,28 @@
     flex-shrink: 0;
   }
   .dbx-form-photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+  /* Comunidade search autocomplete */
+  .dbx-com-search-wrap{position:relative;margin-bottom:4px;}
+  .dbx-com-search{width:100%;padding:10px 14px 10px 32px;background:rgba(74,144,217,.06);border:1px solid rgba(74,144,217,.3);color:#fff;border-radius:10px;font-size:13px;outline:none;transition:border-color .15s;}
+  .dbx-com-search:focus{border-color:rgba(74,144,217,.6);}
+  .dbx-com-search::placeholder{color:rgba(255,255,255,.35);}
+  .dbx-com-search-ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none;opacity:.5;}
+  .dbx-com-results{position:absolute;top:100%;left:0;right:0;max-height:220px;overflow-y:auto;background:#1a1a1a;border:1px solid rgba(74,144,217,.3);border-radius:10px;margin-top:4px;z-index:999;box-shadow:0 8px 24px rgba(0,0,0,.6);display:none;}
+  .dbx-com-results.open{display:block;}
+  .dbx-com-result{display:flex;align-items:center;gap:10px;padding:8px 12px;cursor:pointer;transition:background .1s;border-bottom:1px solid rgba(255,255,255,.05);}
+  .dbx-com-result:last-child{border-bottom:none;}
+  .dbx-com-result:hover,.dbx-com-result.focused{background:rgba(74,144,217,.12);}
+  .dbx-com-result-avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1px solid rgba(74,144,217,.25);background:#111;}
+  .dbx-com-result-avatar-ph{width:36px;height:36px;border-radius:50%;background:rgba(74,144,217,.1);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+  .dbx-com-result-info{flex:1;min-width:0;}
+  .dbx-com-result-name{font-size:13px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .dbx-com-result-meta{font-size:10px;color:rgba(255,255,255,.45);margin-top:1px;}
+  .dbx-com-result-seg{font-size:11px;color:var(--com-blue,#4A90D9);font-weight:600;flex-shrink:0;}
+  .dbx-com-selected{display:flex;align-items:center;gap:10px;padding:8px 12px;background:rgba(74,144,217,.08);border:1px solid rgba(74,144,217,.25);border-radius:10px;margin-top:6px;}
+  .dbx-com-selected-info{flex:1;min-width:0;font-size:12px;color:rgba(255,255,255,.7);}
+  .dbx-com-selected-name{font-weight:600;color:#fff;font-size:13px;}
+  .dbx-com-selected-clear{background:none;border:none;color:rgba(255,255,255,.4);font-size:16px;cursor:pointer;padding:4px;}
+  .dbx-com-selected-clear:hover{color:#ff5252;}
   .dbx-modal-actions {
     display: flex; justify-content: flex-end; gap: 8px;
     margin-top: 20px;
@@ -22368,6 +22390,72 @@
             });
           }
           wrap.appendChild(row);
+        } else if (f.type === 'comunidade') {
+          // Search/autocomplete from Comunidade Fly
+          const comWrap = document.createElement('div');
+          comWrap.className = 'dbx-com-search-wrap';
+          comWrap.innerHTML = `<span class="dbx-com-search-ico">🔍</span><input class="dbx-com-search" type="text" placeholder="${f.placeholder||'Buscar na Comunidade Fly...'}" autocomplete="off"><div class="dbx-com-results"></div>`;
+          const comInput = comWrap.querySelector('.dbx-com-search');
+          const comResults = comWrap.querySelector('.dbx-com-results');
+          const selectedEl = document.createElement('div');
+          selectedEl.className = 'dbx-com-selected';
+          selectedEl.style.display = 'none';
+          let _comTimer;
+          comInput.addEventListener('input', () => {
+            clearTimeout(_comTimer);
+            _comTimer = setTimeout(() => {
+              const q = comInput.value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+              if (q.length < 2) { comResults.classList.remove('open'); return; }
+              const api = window.__flyComunidade;
+              if (!api) { comResults.classList.remove('open'); return; }
+              let profiles = api.list();
+              if (f.filterTipo) profiles = profiles.filter(p => (typeof _eTipo==='function'?_eTipo(p.tipo):p.tipo) === f.filterTipo);
+              const hits = profiles.filter(p => {
+                const hay = [p.nome,p.categoria,p.instagram,p.cidade].join(' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+                return hay.includes(q);
+              }).slice(0, 8);
+              if (!hits.length) { comResults.innerHTML = '<div style="padding:12px;text-align:center;color:rgba(255,255,255,.35);font-size:12px;">Nenhum perfil encontrado</div>'; comResults.classList.add('open'); return; }
+              const fmtSeg = (n) => { n=Number(n)||0; if(n>=1e6){const v=(n/1e6).toFixed(1).replace('.',',');return(v.endsWith(',0')?v.slice(0,-2):v)+'M';}if(n>=1e3){const v=(n/1e3).toFixed(1).replace('.',',');return(v.endsWith(',0')?v.slice(0,-2):v)+'k';}return String(n); };
+              comResults.innerHTML = hits.map((p,i) => `<div class="dbx-com-result" data-com-idx="${i}">${p.foto?`<img class="dbx-com-result-avatar" src="${p.foto}" alt="">`:
+                `<div class="dbx-com-result-avatar-ph">${(p.nome||'?')[0]}</div>`}<div class="dbx-com-result-info"><div class="dbx-com-result-name">${escapeHtml(p.nome||'')}</div><div class="dbx-com-result-meta">${escapeHtml(p.categoria||'')}${p.instagram?' · @'+escapeHtml(p.instagram.replace(/@/g,'')):''}</div></div>${p.seguidores?`<div class="dbx-com-result-seg">${fmtSeg(p.seguidores)} seg</div>`:''}</div>`).join('');
+              comResults.classList.add('open');
+              comResults.querySelectorAll('.dbx-com-result').forEach((row, ri) => {
+                row.addEventListener('click', () => {
+                  const sel = hits[ri];
+                  if (!sel) return;
+                  comResults.classList.remove('open');
+                  comInput.value = '';
+                  comInput.style.display = 'none';
+                  selectedEl.innerHTML = `${sel.foto?`<img class="dbx-com-result-avatar" src="${sel.foto}" alt="">`:
+                    `<div class="dbx-com-result-avatar-ph">${(sel.nome||'?')[0]}</div>`}<div class="dbx-com-selected-info"><div class="dbx-com-selected-name">${escapeHtml(sel.nome)}</div><div>${escapeHtml(sel.categoria||'')}${sel.instagram?' · @'+escapeHtml(sel.instagram.replace(/@/g,'')):''}</div></div><button class="dbx-com-selected-clear" type="button" title="Remover">✕</button>`;
+                  selectedEl.style.display = 'flex';
+                  selectedEl.querySelector('.dbx-com-selected-clear').addEventListener('click', () => {
+                    selectedEl.style.display = 'none';
+                    comInput.style.display = '';
+                    comInput.focus();
+                  });
+                  // Auto-fill other form fields
+                  const fm = f.fillMap || {};
+                  Object.entries(fm).forEach(([formKey, profileKey]) => {
+                    const val = profileKey === '_seguidores' ? (Number(sel.seguidores)||0) : (sel[profileKey]||'');
+                    const el = form.querySelector(`[name="${formKey}"]`);
+                    if (el) { el.value = typeof val === 'number' ? val : val; el.dispatchEvent(new Event('input')); }
+                    // special: photo
+                    if (profileKey === 'foto' && sel.foto && photoState.hasOwnProperty(formKey)) {
+                      photoState[formKey] = sel.foto;
+                      const prev = form.querySelector('.dbx-form-photo-preview');
+                      if (prev) prev.innerHTML = `<img src="${sel.foto}" alt="">`;
+                    }
+                  });
+                  // store comunidadeId
+                  comWrap.dataset.selectedId = sel.id || '';
+                });
+              });
+            }, 200);
+          });
+          document.addEventListener('click', (e) => { if (!comWrap.contains(e.target)) comResults.classList.remove('open'); }, { once: false });
+          wrap.appendChild(comWrap);
+          wrap.appendChild(selectedEl);
         } else if (f.type === 'info') {
           // Bloco informativo (não-editável). Não retorna valor no onSave.
           const note = document.createElement('div');
@@ -22395,6 +22483,11 @@
         const out = {};
         fields.forEach(f => {
           if (f.type === 'info') return; // bloco informativo não retorna valor
+          if (f.type === 'comunidade') {
+            const sw = form.querySelector('.dbx-com-search-wrap');
+            out[f.key] = sw ? sw.dataset.selectedId || '' : '';
+            return;
+          }
           if (f.type === 'photo') {
             out[f.key] = photoState[f.key] || '';
           } else {
@@ -24451,6 +24544,7 @@
         dbxOpenModal({
           title: isEdit ? 'Editar Cliente' : 'Novo Cliente',
           fields: [
+            ...(!isEdit ? [{ key: 'comunidadeId', label: '🌐 Vincular da Comunidade Fly', type: 'comunidade', placeholder: 'Buscar por nome, instagram, categoria...', filterTipo: 'cliente', fillMap: { nome: 'nome' } }] : []),
             { key: 'nome', label: 'Nome completo', type: 'text' },
             { key: 'origem', label: 'Origem', type: 'select', options: ['Tráfego Pago', 'Influenciador', 'Orgânico', 'Indicação', 'Outro'] },
             { key: 'status', label: 'Status', type: 'select', options: [
@@ -24989,6 +25083,7 @@
         dbxOpenModal({
           title: isEdit ? 'Editar Influencer' : 'Novo Influencer',
           fields: [
+            ...(!isEdit ? [{ key: 'comunidadeId', label: '🌐 Vincular da Comunidade Fly', type: 'comunidade', placeholder: 'Buscar por nome, instagram...', filterTipo: 'celebridade', fillMap: { foto: 'foto', nome: 'nome', instagram: 'instagram', seguidores: '_seguidores' } }] : []),
             { key: 'foto', label: 'Foto', type: 'photo' },
             { key: 'nome', label: 'Nome', type: 'text' },
             { key: 'instagram', label: 'Instagram (@handle)', type: 'text', placeholder: '@usuario' },
@@ -25026,6 +25121,7 @@
         dbxOpenModal({
           title: isEdit ? 'Editar Artista' : 'Novo Artista / Convidado',
           fields: [
+            ...(!isEdit ? [{ key: 'comunidadeId', label: '🌐 Vincular da Comunidade Fly', type: 'comunidade', placeholder: 'Buscar artista, cantor, DJ, MC...', filterTipo: 'celebridade', fillMap: { nome: 'nome' } }] : []),
             { key: 'nome', label: 'Nome', type: 'text', placeholder: 'Ex: MC Hype, DJ Mariah...' },
             { key: 'impacto', label: 'Impacto', type: 'text', placeholder: 'Ex: +18k seguidores · 2 vendas atribuídas' }
           ],
