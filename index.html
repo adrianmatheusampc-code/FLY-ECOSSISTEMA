@@ -18820,8 +18820,12 @@
         .com-card{background:linear-gradient(180deg,rgba(74,144,217,.05),rgba(0,0,0,.5));border:1px solid rgba(74,144,217,.18);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;display:flex;flex-direction:column;}
         .com-card:hover{transform:translateY(-2px);border-color:rgba(74,144,217,.5);box-shadow:0 8px 24px rgba(0,0,0,.5);}
         .com-card-top{display:flex;gap:14px;padding:18px 18px 0;align-items:flex-start;}
-        .com-card-avatar{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid rgba(74,144,217,.35);flex-shrink:0;background:#111;}
-        .com-card-avatar-placeholder{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,rgba(74,144,217,.15),rgba(198,168,90,.15));display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;border:2px solid rgba(74,144,217,.2);}
+        .com-card-avatar{width:88px;height:88px;border-radius:50%;object-fit:cover;border:2px solid rgba(74,144,217,.35);flex-shrink:0;background:#111;}
+        .com-card-avatar-placeholder{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,rgba(74,144,217,.15),rgba(198,168,90,.15));display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0;border:2px solid rgba(74,144,217,.2);}
+        .com-card-ig{display:flex;align-items:center;gap:6px;margin-top:5px;}
+        .com-card-ig .ig-at{font-size:12px;color:rgba(225,48,108,.9);font-weight:600;}
+        .com-card-ig .ig-seg{font-size:13px;color:var(--com-blue);font-weight:700;background:rgba(74,144,217,.12);padding:2px 10px;border-radius:12px;letter-spacing:.3px;}
+        .com-card-papel{font-size:10px;color:rgba(198,168,90,.7);margin-top:3px;letter-spacing:.5px;font-weight:600;}
         .com-card-info{flex:1;min-width:0;}
         .com-card-info h4{margin:0 0 3px;font-size:15px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
         .com-card-info .com-card-cat{font-size:11px;color:var(--com-blue);font-weight:600;letter-spacing:1px;text-transform:uppercase;}
@@ -18838,11 +18842,23 @@
         .com-badge.confirmado{background:rgba(76,175,80,.15);color:#66BB6A;}
         .com-badge.ativo{background:rgba(111,227,168,.15);color:var(--com-green);}
         .com-badge.pausado{background:rgba(244,67,54,.12);color:#EF5350;}
+        .com-badge.muito_quente{background:rgba(255,23,68,.18);color:#FF1744;}
+        .com-badge.contato_feito{background:rgba(100,181,246,.15);color:#64B5F6;}
+        .com-badge.em_conversa{background:rgba(129,212,250,.15);color:#81D4FA;}
+        .com-badge.proposta_enviada{background:rgba(171,71,188,.12);color:#CE93D8;}
+        .com-badge.aguardando_resposta{background:rgba(255,183,77,.15);color:#FFB74D;}
+        .com-badge.parceiro_recorrente{background:rgba(111,227,168,.18);color:var(--com-green);}
+        .com-badge.cliente_recorrente{background:rgba(74,144,217,.18);color:var(--com-blue);}
+        .com-badge.perdido{background:rgba(158,158,158,.12);color:#9E9E9E;}
+        .com-badge.nao_respondeu{background:rgba(121,85,72,.15);color:#A1887F;}
         .com-badge.tipo-pessoa{background:rgba(74,144,217,.12);color:var(--com-blue);}
         .com-badge.tipo-marca{background:rgba(198,168,90,.12);color:var(--com-gold-b);}
         .com-badge.tipo-local{background:rgba(111,227,168,.12);color:var(--com-green);}
         .com-badge.tipo-fornecedor{background:rgba(171,71,188,.12);color:#CE93D8;}
         .com-badge.tipo-instituicao{background:rgba(255,138,101,.12);color:#FF8A65;}
+        .com-badge.tipo-projeto{background:rgba(0,188,212,.12);color:#26C6DA;}
+        .com-badge.tipo-cliente{background:rgba(156,39,176,.12);color:#CE93D8;}
+        .com-badge.tipo-parceiro{background:rgba(255,152,0,.12);color:#FFB74D;}
         .com-card-metrics{display:flex;gap:0;border-top:1px solid rgba(74,144,217,.1);margin-top:10px;}
         .com-card-metric{flex:1;padding:10px;text-align:center;border-right:1px solid rgba(74,144,217,.06);}
         .com-card-metric:last-child{border-right:none;}
@@ -18931,19 +18947,45 @@
       const fmtNum = (n) => { n = Number(n)||0; if(n>=1e6) return (n/1e6).toFixed(1)+'M'; if(n>=1e3) return (n/1e3).toFixed(0)+'k'; return String(n); };
       const fmtBRL = (v) => 'R$ ' + (Number(v)||0).toLocaleString('pt-BR',{maximumFractionDigits:0});
 
-      const TIPOS = ['pessoa','marca','local','fornecedor','instituicao'];
-      const TIPO_LABEL = {pessoa:'Pessoa',marca:'Marca',local:'Local',fornecedor:'Fornecedor',instituicao:'Instituicao'};
-      const TIPO_ICO = {pessoa:'👤',marca:'🏢',local:'📍',fornecedor:'🔧',instituicao:'🏛️'};
-      const CATEGORIAS_PESSOA = ['Artista','Atleta','Influenciador','Empresario','Comunicador','Jogador','Celebridade','Investidor','Cliente VIP','Outro'];
-      const CATEGORIAS_MARCA = ['Patrocinador','Parceira','Desejada','Negociacao','Luxo','Esportiva','Bebida','Tecnologia','Outro'];
-      const CATEGORIAS_LOCAL = ['Hotel','Restaurante','Beach Club','Arena','CT','Clube','Casa de Evento','Kartódromo','Quadra','Campo','Outro'];
-      const CATEGORIAS_FORN = ['Filmmaker','Fotografo','Buffet','Seguranca','Transporte','Producao','Som','Iluminacao','Decoracao','Outro'];
-      const CATEGORIAS_INST = ['Federacao','Governo','Secretaria','Clube','Empresa','Fundo','Orgao de Turismo','Outro'];
-      const NIVEIS = ['frio','morno','quente','parceiro','fechado'];
-      const NIVEL_LABEL = {frio:'Frio',morno:'Morno',quente:'Quente',parceiro:'Parceiro',fechado:'Fechado'};
-      const STATUS_LIST = ['prospect','negociacao','confirmado','ativo','pausado'];
-      const STATUS_LABEL = {prospect:'Prospect',negociacao:'Negociacao',confirmado:'Confirmado',ativo:'Ativo',pausado:'Pausado'};
-      const POTENCIAIS = ['midia','venda','autoridade','patrocinio','evento','dubai'];
+      const TIPOS = ['pessoa','marca','local','fornecedor','instituicao','projeto','cliente','parceiro'];
+      const TIPO_LABEL = {pessoa:'Pessoa',marca:'Empresa / Marca',local:'Local / Espaço',fornecedor:'Fornecedor',instituicao:'Instituição',projeto:'Projeto / Comunidade',cliente:'Cliente',parceiro:'Parceiro Estratégico'};
+      const TIPO_ICO = {pessoa:'👤',marca:'🏢',local:'📍',fornecedor:'🔧',instituicao:'🏛️',projeto:'🌐',cliente:'💎',parceiro:'🤝'};
+
+      const CATEGORIAS_PESSOA = [
+        'Artista','Influenciador','Atleta','Celebridade','Empresário','Cliente','Cliente VIP','Aluno','Afiliado','Criador de conteúdo','Comunicador','Jornalista','Apresentador','Streamer','Jogador amador','Jogador profissional','Presidente de time','Representante de clube','Investidor','Sócio','Embaixador Fly','Convidado especial','Funcionário','Fornecedor pessoa física','Contato estratégico',
+        'Cantor','MC','DJ','Ator','Atriz','Humorista','Dançarino','Produtor musical','Compositor','Influenciador musical','Artista dono de time','Artista convidado','Artista parceiro','Artista prospectado',
+        'Influenciador geral','Influenciador de esporte','Influenciador de viagem','Influenciador de lifestyle','Influenciador de luxo','Influenciador de humor','Influenciador fitness','Influenciador gamer','Influenciador de futebol','Influenciador de surf','Influenciador de futevôlei','Influenciador de moda','Influenciador de família','Influenciador teen','Influenciador de negócios','Microinfluenciador','Macroinfluenciador','Celebridade digital','Influenciador viajante','Influenciador de review','Influenciador de comédia','Influenciador de passeios','Influenciador de outfit','Influenciador de comidas',
+        'Atleta de futebol','Atleta de futevôlei','Atleta de tênis','Atleta de beach tennis','Atleta de surf','Atleta de skate','Atleta de basquete','Atleta de kart','Atleta de corrida','Atleta de luta','Atleta de crossfit','Atleta fitness','Ex-jogador','Atleta convidado','Atleta embaixador','Atleta patrocinado',
+        'Empresário C-level','Empresário infoprodutor','Empresário investidor'];
+      const CATEGORIAS_MARCA = [
+        'Marca parceira','Marca patrocinadora','Marca prospectada','Marca de luxo','Marca esportiva','Marca de bebida','Marca de alimentação','Marca de moda','Marca fitness','Marca de tecnologia','Marca automotiva','Marca de turismo','Marca de hotelaria','Marca de entretenimento','Marca de mídia','Marca de apostas','Marca financeira','Banco','Investidora','Fundo','Startup','Agência','Produtora','Fornecedor empresa',
+        'Agência de turismo','Agência de publicidade','Agência de marketing','Agência de influenciadores','Agência de artistas','Agência de eventos','Agência de viagem parceira','Agência internacional','Agência nacional','Agência local','Agência de mídia','Agência de casting'];
+      const CATEGORIAS_LOCAL = [
+        'Hotel parceiro','Restaurante parceiro','Beach club','Clube','CT esportivo','Condomínio','Arena esportiva','Campo de futebol','Quadra de tênis','Quadra de futevôlei','Kartódromo','Pista de skate','Praia','Casa de evento','Boate','Lounge','Atração turística','Passeio','Base Fly','Aeroporto','Espaço corporativo','Espaço de networking',
+        'Hotel 4 estrelas','Hotel 5 estrelas','Hotel luxo','Hotel prospectado','Resort','Airbnb','Apartamento','Villa','Mansão','Hospedagem corporativa','Hospedagem para grupo','Hospedagem VIP',
+        'Atração Dubai','Atração Abu Dhabi','Passeio aquático','Passeio no deserto','Passeio de aventura','Passeio cultural','Passeio gastronômico','Passeio de luxo','Passeio esportivo','Parque temático','Experiência radical','Experiência premium','Experiência família','Experiência romântica','Experiência corporativa'];
+      const CATEGORIAS_FORN = [
+        'Filmmaker','Fotógrafo','Editor de vídeo','Designer','Social media','Narrador','Árbitro','Produtor de evento','Segurança','Motorista','Guia turístico','Tradutor','Buffet','Som e iluminação','Decoração','Estrutura de evento','Tenda','Backdrop','Uniforme','Gráfica','Transporte','Van','Carro executivo','Fornecedor Dubai','Fornecedor Brasil'];
+      const CATEGORIAS_INST = [
+        'Federação esportiva','Clube esportivo','Associação','Governo','Secretaria','Prefeitura','Consulado','Embaixada','Universidade','Escola','Condomínio','Instituto','Fundação','Órgão de turismo','Entidade internacional'];
+      const CATEGORIAS_PROJ = [
+        'Fly Cup','Copa Fly','Fly Network','Fly Summit','Fly Club','Fly Elite','Fly World','Clube dos Imortais','Fly Reality','Fly Festival','Fly Experience','Fly Produtora','Fly Viagens','Fly Dubai','Fly Sports','Fly Business','Fly Educação',
+        'Comunidade esportiva','Comunidade de clientes','Comunidade de artistas','Comunidade de empresários','Comunidade de atletas'];
+      const CATEGORIAS_CLIENTE = [
+        'Cliente Fly','Cliente Dubai Explorer','Cliente Dubai Family','Cliente Dubai in Love','Cliente Dubai GTA','Cliente Billionaire','Cliente Fly Network','Cliente corporativo','Cliente recorrente','Cliente VIP','Cliente prospect','Cliente indicado','Cliente em negociação','Cliente confirmado','Cliente pós-viagem',
+        'Cliente de excursão','Cliente de viagem personalizada','Cliente formando','Cliente intercambista','Cliente corporativo bonificação','Cliente corporativo confraternização'];
+      const CATEGORIAS_PARC = [
+        'Parceiro estratégico','Parceiro comercial','Parceiro operacional','Parceiro de mídia','Parceiro de conteúdo','Parceiro de turismo','Parceiro de evento','Parceiro esportivo','Parceiro local','Parceiro internacional','Parceiro institucional','Parceiro Dubai','Parceiro Brasil','Parceiro de captação','Parceiro de vendas','Parceiro afiliado'];
+
+      const PAPEIS = [
+        'Participante','Convidado','Embaixador','Patrocinador','Parceiro','Fornecedor','Cliente','Investidor','Afiliado','Presidente de time','Dono de clube','Atleta convidado','Artista participante','Influenciador de divulgação','Criador de conteúdo','Host do evento','Palestrante','Mentor','Responsável operacional','Contato de acesso','Intermediador','Decisor','Comprador','Prospect'];
+
+      const STATUS_LIST = ['frio','morno','quente','muito_quente','contato_feito','em_conversa','negociacao','proposta_enviada','aguardando_resposta','confirmado','ativo','parceiro','parceiro_recorrente','cliente_recorrente','pausado','perdido','nao_respondeu','fechado','prospect'];
+      const STATUS_LABEL = {frio:'Frio',morno:'Morno',quente:'Quente',muito_quente:'Muito quente',contato_feito:'Contato feito',em_conversa:'Em conversa',negociacao:'Em negociação',proposta_enviada:'Proposta enviada',aguardando_resposta:'Aguardando resposta',confirmado:'Confirmado',ativo:'Ativo',parceiro:'Parceiro',parceiro_recorrente:'Parceiro recorrente',cliente_recorrente:'Cliente recorrente',pausado:'Pausado',perdido:'Perdido',nao_respondeu:'Não respondeu',fechado:'Fechado',prospect:'Prospect'};
+      const NIVEIS = STATUS_LIST;
+      const NIVEL_LABEL = STATUS_LABEL;
+
+      const POTENCIAIS = ['Mídia','Vendas','Patrocínio','Autoridade','Networking','Acesso a artistas','Acesso a marcas','Acesso a investidores','Acesso a governo','Conteúdo','Conversão p/ Dubai','Fortalecimento de marca','Operação','Fornecedor essencial','Expansão internacional','Comunidade esportiva','Eventos','Recorrência','Upsell'];
 
       function getCats(tipo) {
         if(tipo==='pessoa') return CATEGORIAS_PESSOA;
@@ -18951,31 +18993,36 @@
         if(tipo==='local') return CATEGORIAS_LOCAL;
         if(tipo==='fornecedor') return CATEGORIAS_FORN;
         if(tipo==='instituicao') return CATEGORIAS_INST;
+        if(tipo==='projeto') return CATEGORIAS_PROJ;
+        if(tipo==='cliente') return CATEGORIAS_CLIENTE;
+        if(tipo==='parceiro') return CATEGORIAS_PARC;
         return CATEGORIAS_PESSOA;
       }
 
       function computeSummary() {
         const list = getList();
+        const _st = p => p.status||p.nivel||'frio';
         const pessoas = list.filter(p=>p.tipo==='pessoa').length;
         const marcas = list.filter(p=>p.tipo==='marca').length;
         const locais = list.filter(p=>p.tipo==='local').length;
         const fornecedores = list.filter(p=>p.tipo==='fornecedor').length;
         const instituicoes = list.filter(p=>p.tipo==='instituicao').length;
-        const quentes = list.filter(p=>p.nivel==='quente'||p.nivel==='parceiro'||p.nivel==='fechado').length;
-        const negociando = list.filter(p=>p.status==='negociacao').length;
-        const ativos = list.filter(p=>p.status==='ativo'||p.status==='confirmado').length;
-        const parceirosConfirmados = list.filter(p=>p.nivel==='parceiro'||p.nivel==='fechado').length;
+        const clientes = list.filter(p=>p.tipo==='cliente').length;
+        const parceiros = list.filter(p=>p.tipo==='parceiro').length;
+        const projetos = list.filter(p=>p.tipo==='projeto').length;
+        const quentes = list.filter(p=>{const s=_st(p);return s==='quente'||s==='muito_quente';}).length;
+        const negociando = list.filter(p=>{const s=_st(p);return s==='negociacao'||s==='proposta_enviada'||s==='aguardando_resposta';}).length;
+        const ativos = list.filter(p=>{const s=_st(p);return s==='ativo'||s==='confirmado';}).length;
+        const parceirosConfirmados = list.filter(p=>{const s=_st(p);return s==='parceiro'||s==='parceiro_recorrente'||s==='fechado';}).length;
         const totalSeg = list.reduce((s,p)=>s+(Number(p.seguidores)||0),0);
         const valorPot = list.reduce((s,p)=>s+(Number(p.valorPotencial)||0),0);
-        // sub-contagens por categoria
-        const artistas = list.filter(p=>p.categoria==='Artista'&&(p.status==='ativo'||p.status==='confirmado')).length;
-        const influenciadores = list.filter(p=>p.categoria==='Influenciador'&&(p.status==='ativo'||p.status==='confirmado')).length;
-        const atletas = list.filter(p=>p.categoria==='Atleta'&&(p.status==='ativo'||p.status==='confirmado')).length;
-        // cidades únicas
+        const artistas = list.filter(p=>(p.categoria||'').startsWith('Artista')||(p.categoria||'').startsWith('Cantor')||(p.categoria||'').startsWith('MC')||(p.categoria||'').startsWith('DJ')||(p.categoria==='Ator')||(p.categoria==='Atriz')||(p.categoria==='Humorista')||(p.categoria==='Compositor')||(p.categoria==='Produtor musical')).length;
+        const influenciadores = list.filter(p=>(p.categoria||'').startsWith('Influenciador')||(p.categoria||'').startsWith('Micro')||(p.categoria||'').startsWith('Macro')||(p.categoria==='Celebridade digital')).length;
+        const atletas = list.filter(p=>(p.categoria||'').startsWith('Atleta')||(p.categoria==='Ex-jogador')||(p.categoria||'').startsWith('Jogador')).length;
         const cidades = [...new Set(list.map(p=>p.cidade).filter(Boolean))];
-        // tags únicas
         const allTags = [...new Set(list.flatMap(p=>p.tags||[]))];
-        return {total:list.length,pessoas,marcas,locais,fornecedores,instituicoes,quentes,negociando,ativos,parceirosConfirmados,totalSeg,valorPot,artistas,influenciadores,atletas,cidades,allTags};
+        const allPapeis = [...new Set(list.map(p=>p.papel).filter(Boolean))];
+        return {total:list.length,pessoas,marcas,locais,fornecedores,instituicoes,clientes,parceiros,projetos,quentes,negociando,ativos,parceirosConfirmados,totalSeg,valorPot,artistas,influenciadores,atletas,cidades,allTags,allPapeis};
       }
 
       function renderCard(p) {
@@ -18983,6 +19030,8 @@
         const avatar = p.foto ? `<img class="com-card-avatar" src="${escapeHtml(p.foto)}" alt="">` : `<div class="com-card-avatar-placeholder">${ico}</div>`;
         const tags = (p.tags||[]).slice(0,4);
         const potenciais = (p.potencial||[]);
+        const st = p.status || p.nivel || 'frio';
+        const igHandle = p.instagram ? '@' + p.instagram.replace(/@/g,'') : '';
         return `
           <div class="com-card" data-id="${escapeHtml(p.id)}">
             <div class="com-card-top">
@@ -18990,16 +19039,17 @@
               <div class="com-card-info">
                 <h4>${escapeHtml(p.nome||'Sem nome')}</h4>
                 <div class="com-card-cat">${escapeHtml(p.categoria||p.tipo||'')}</div>
+                ${igHandle||(p.seguidores>0)?`<div class="com-card-ig">${igHandle?`<span class="ig-at">${escapeHtml(igHandle)}</span>`:''}${(p.seguidores>0)?`<span class="ig-seg">${fmtNum(p.seguidores)} seg</span>`:''}</div>`:''}
+                ${p.papel?`<div class="com-card-papel">${escapeHtml(p.papel)}</div>`:''}
                 <div class="com-card-loc">${escapeHtml([p.cidade,p.pais].filter(Boolean).join(', ')||'—')}</div>
               </div>
             </div>
             <div class="com-card-badges">
               <span class="com-badge tipo-${escapeHtml(p.tipo)}">${escapeHtml(TIPO_LABEL[p.tipo]||p.tipo)}</span>
-              ${p.nivel?`<span class="com-badge ${escapeHtml(p.nivel)}">${escapeHtml(NIVEL_LABEL[p.nivel]||p.nivel)}</span>`:''}
-              ${p.status&&p.status!=='ativo'?`<span class="com-badge ${escapeHtml(p.status)}">${escapeHtml(STATUS_LABEL[p.status]||p.status)}</span>`:''}
+              <span class="com-badge ${escapeHtml(st)}">${escapeHtml(STATUS_LABEL[st]||st)}</span>
             </div>
             <div class="com-card-metrics">
-              <div class="com-card-metric"><div class="mlbl">Seguidores</div><div class="mval">${fmtNum(p.seguidores)}</div></div>
+              <div class="com-card-metric"><div class="mlbl">Seguidores</div><div class="mval"${(p.seguidores>0)?' style="color:var(--com-blue);font-weight:700;"':''}>${fmtNum(p.seguidores)}</div></div>
               <div class="com-card-metric"><div class="mlbl">Potencial</div><div class="mval">${potenciais.length?potenciais.slice(0,2).join(', '):'—'}</div></div>
               <div class="com-card-metric"><div class="mlbl">Contato</div><div class="mval">${escapeHtml(p.contatoInterno||'—')}</div></div>
             </div>
@@ -19024,7 +19074,7 @@
               <div class="com-detail-meta">
                 <h2>${escapeHtml(p.nome)}</h2>
                 <div class="com-detail-cat">${escapeHtml(p.categoria||'')} · ${escapeHtml(TIPO_LABEL[p.tipo]||'')}</div>
-                <div class="com-detail-sub">${escapeHtml([p.cidade,p.pais].filter(Boolean).join(', '))} · ${escapeHtml(NIVEL_LABEL[p.nivel]||'—')} · ${escapeHtml(STATUS_LABEL[p.status]||'—')}</div>
+                <div class="com-detail-sub">${escapeHtml([p.cidade,p.pais].filter(Boolean).join(', '))} · ${escapeHtml(STATUS_LABEL[p.status||p.nivel]||'—')}${p.papel?' · '+escapeHtml(p.papel):''}</div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
                   <button class="com-btn small" data-act="edit-profile">✎ Editar</button>
                   <button class="com-btn small gold" data-act="add-interaction">＋ Interacao</button>
@@ -19056,8 +19106,8 @@
             <div class="com-detail-section">
               <h3>Estrategia e Potencial</h3>
               <div class="com-detail-grid">
-                <div class="com-detail-field"><span class="flbl">Nivel Relacionamento</span><span class="fval"><span class="com-badge ${escapeHtml(p.nivel||'frio')}">${escapeHtml(NIVEL_LABEL[p.nivel]||'Frio')}</span></span></div>
-                <div class="com-detail-field"><span class="flbl">Status</span><span class="fval"><span class="com-badge ${escapeHtml(p.status||'prospect')}">${escapeHtml(STATUS_LABEL[p.status]||'Prospect')}</span></span></div>
+                <div class="com-detail-field"><span class="flbl">Status</span><span class="fval"><span class="com-badge ${escapeHtml(p.status||p.nivel||'frio')}">${escapeHtml(STATUS_LABEL[p.status||p.nivel]||'Frio')}</span></span></div>
+                <div class="com-detail-field"><span class="flbl">Papel</span><span class="fval">${escapeHtml(p.papel||'—')}</span></div>
                 <div class="com-detail-field"><span class="flbl">Potencial</span><span class="fval">${(p.potencial||[]).join(', ')||'—'}</span></div>
                 <div class="com-detail-field"><span class="flbl">Valor Potencial</span><span class="fval">${p.valorPotencial?fmtBRL(p.valorPotencial):'—'}</span></div>
                 ${p.cacheEstimado?`<div class="com-detail-field"><span class="flbl">Cache Estimado</span><span class="fval">${fmtBRL(p.cacheEstimado)}</span></div>`:''}
@@ -19253,8 +19303,8 @@
               <div><label>Contato Interno (quem da Fly conhece)</label><input type="text" id="cf_contato" value="${escapeHtml(p.contatoInterno||'')}"></div>
             </div>
             <div class="com-form-row">
-              <div><label>Nivel de Relacionamento</label><select id="cf_nivel">${NIVEIS.map(n=>`<option value="${n}" ${p.nivel===n?'selected':''}>${NIVEL_LABEL[n]}</option>`).join('')}</select></div>
-              <div><label>Status</label><select id="cf_status">${STATUS_LIST.map(s=>`<option value="${s}" ${p.status===s?'selected':''}>${STATUS_LABEL[s]}</option>`).join('')}</select></div>
+              <div><label>Papel no Ecossistema</label><select id="cf_papel"><option value="">—</option>${PAPEIS.map(r=>`<option value="${escapeHtml(r)}" ${p.papel===r?'selected':''}>${escapeHtml(r)}</option>`).join('')}</select></div>
+              <div><label>Status do Relacionamento</label><select id="cf_status">${STATUS_LIST.map(s=>`<option value="${s}" ${(p.status||p.nivel||'frio')===s?'selected':''}>${STATUS_LABEL[s]}</option>`).join('')}</select></div>
             </div>
             <div id="cf_marca_extras" style="${p.tipo==='marca'?'':'display:none;'}">
               <div class="com-form-row">
@@ -19388,7 +19438,7 @@
           profile.site = ov.querySelector('#cf_site').value.trim();
           profile.seguidores = Number(ov.querySelector('#cf_seg').value)||0;
           profile.contatoInterno = ov.querySelector('#cf_contato').value.trim();
-          profile.nivel = ov.querySelector('#cf_nivel').value;
+          profile.papel = (ov.querySelector('#cf_papel')?.value||'').trim();
           profile.status = ov.querySelector('#cf_status').value;
           profile.valorPotencial = Number(ov.querySelector('#cf_valor').value)||0;
           profile.cacheEstimado = Number(ov.querySelector('#cf_cache').value)||0;
@@ -19437,8 +19487,10 @@
             <div class="com-stat"><div class="lbl">Marcas</div><div class="val">${sm.marcas}</div><div class="sub">parceiras e prospects</div></div>
             <div class="com-stat"><div class="lbl">Locais</div><div class="val">${sm.locais}</div><div class="sub">hoteis, restaurantes, arenas</div></div>
             <div class="com-stat"><div class="lbl">Fornecedores</div><div class="val">${sm.fornecedores}</div></div>
+            <div class="com-stat"><div class="lbl">Clientes</div><div class="val" style="color:var(--com-blue)">${sm.clientes}</div></div>
+            <div class="com-stat"><div class="lbl">Parceiros</div><div class="val green">${sm.parceiros}</div></div>
             <div class="com-stat"><div class="lbl">Relacionamentos Quentes</div><div class="val green">${sm.quentes}</div></div>
-            <div class="com-stat"><div class="lbl">Em Negociacao</div><div class="val" style="color:var(--com-warn)">${sm.negociando}</div></div>
+            <div class="com-stat"><div class="lbl">Em Negociação</div><div class="val" style="color:var(--com-warn)">${sm.negociando}</div></div>
             <div class="com-stat"><div class="lbl">Parceiros Confirmados</div><div class="val green">${sm.parceirosConfirmados}</div></div>
             <div class="com-stat"><div class="lbl">Alcance Potencial</div><div class="val blue">${fmtNum(sm.totalSeg)}</div><div class="sub">seguidores</div></div>
             <div class="com-stat"><div class="lbl">Valor Potencial</div><div class="val" style="color:var(--com-gold-b)">${sm.valorPot?fmtBRL(sm.valorPot):'—'}</div><div class="sub">estimado total</div></div>
@@ -19452,9 +19504,9 @@
             <div class="com-filters">
               <input class="com-search" type="text" placeholder="Buscar na Comunidade Fly... (nome, categoria, cidade, tag)" id="com-search">
               <select id="com-ftipo"><option value="">Todos os tipos</option>${TIPOS.map(t=>`<option value="${t}">${TIPO_ICO[t]} ${TIPO_LABEL[t]}</option>`).join('')}</select>
-              <select id="com-fcat"><option value="">Todas categorias</option>${[...new Set([...CATEGORIAS_PESSOA,...CATEGORIAS_MARCA,...CATEGORIAS_LOCAL,...CATEGORIAS_FORN,...CATEGORIAS_INST])].filter(c=>c!=='Outro').map(c=>`<option value="${c}">${c}</option>`).join('')}</select>
-              <select id="com-fnivel"><option value="">Todos os niveis</option>${NIVEIS.map(n=>`<option value="${n}">${NIVEL_LABEL[n]}</option>`).join('')}</select>
+              <select id="com-fcat"><option value="">Todas categorias</option>${[...new Set([...CATEGORIAS_PESSOA,...CATEGORIAS_MARCA,...CATEGORIAS_LOCAL,...CATEGORIAS_FORN,...CATEGORIAS_INST,...CATEGORIAS_PROJ,...CATEGORIAS_CLIENTE,...CATEGORIAS_PARC])].map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}</select>
               <select id="com-fstatus"><option value="">Todos os status</option>${STATUS_LIST.map(s=>`<option value="${s}">${STATUS_LABEL[s]}</option>`).join('')}</select>
+              <select id="com-fpapel"><option value="">Todos papéis</option>${PAPEIS.map(r=>`<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('')}</select>
               <select id="com-fcidade"><option value="">Todas cidades</option>${sm.cidades.sort().map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}</select>
               <select id="com-fpotencial"><option value="">Todo potencial</option>${POTENCIAIS.map(p=>`<option value="${p}">${p}</option>`).join('')}</select>
               <select id="com-ftag"><option value="">Todas tags</option>${sm.allTags.sort().map(t=>`<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('')}</select>
@@ -19477,8 +19529,8 @@
         const searchEl = wrap.querySelector('#com-search');
         const fTipo = wrap.querySelector('#com-ftipo');
         const fCat = wrap.querySelector('#com-fcat');
-        const fNivel = wrap.querySelector('#com-fnivel');
         const fStatus = wrap.querySelector('#com-fstatus');
+        const fPapel = wrap.querySelector('#com-fpapel');
         const fCidade = wrap.querySelector('#com-fcidade');
         const fPotencial = wrap.querySelector('#com-fpotencial');
         const fTag = wrap.querySelector('#com-ftag');
@@ -19488,21 +19540,21 @@
           const q = (searchEl?.value||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
           const tipo = fTipo?.value||'';
           const cat = fCat?.value||'';
-          const nivel = fNivel?.value||'';
           const status = fStatus?.value||'';
+          const papel = fPapel?.value||'';
           const cidade = fCidade?.value||'';
           const potencial = fPotencial?.value||'';
           const tag = fTag?.value||'';
           const filtered = getList().filter(p=>{
             if(tipo && p.tipo !== tipo) return false;
             if(cat && p.categoria !== cat) return false;
-            if(nivel && p.nivel !== nivel) return false;
-            if(status && p.status !== status) return false;
+            if(status && (p.status||p.nivel) !== status) return false;
+            if(papel && p.papel !== papel) return false;
             if(cidade && p.cidade !== cidade) return false;
             if(potencial && !(p.potencial||[]).includes(potencial)) return false;
             if(tag && !(p.tags||[]).includes(tag)) return false;
             if(q) {
-              const haystack = [p.nome,p.categoria,p.cidade,p.pais,p.contatoInterno,p.segmento,p.contatoResponsavel,...(p.tags||[]),...(p.potencial||[])].join(' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+              const haystack = [p.nome,p.categoria,p.cidade,p.pais,p.contatoInterno,p.segmento,p.contatoResponsavel,p.papel,...(p.tags||[]),...(p.potencial||[])].join(' ').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
               if(!haystack.includes(q)) return false;
             }
             return true;
@@ -19511,7 +19563,7 @@
           bindCardClicks();
         }
 
-        [searchEl,fTipo,fCat,fNivel,fStatus,fCidade,fPotencial,fTag].forEach(el=>{
+        [searchEl,fTipo,fCat,fStatus,fPapel,fCidade,fPotencial,fTag].forEach(el=>{
           if(el) el.addEventListener(el.tagName==='SELECT'?'change':'input',applyFilters);
         });
 
