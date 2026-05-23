@@ -12108,6 +12108,10 @@
           if (!Array.isArray(weItem.fornecedoresEvento)) weItem.fornecedoresEvento = [];
           if (!Array.isArray(weItem.equipeEvento)) weItem.equipeEvento = [];
           if (!Array.isArray(weItem.checklistMontagem)) weItem.checklistMontagem = [];
+          if (!Array.isArray(weItem.areasEvento)) weItem.areasEvento = [];
+          if (!Array.isArray(weItem.clienteRecebe)) weItem.clienteRecebe = [];
+          if (!Array.isArray(weItem.flyApresenta)) weItem.flyApresenta = [];
+          if (!Array.isArray(weItem.flyVende)) weItem.flyVende = [];
           saveData();
         }
       }
@@ -21521,54 +21525,150 @@
 
       // ━━━━ TAB 1: APRESENTAÇÃO ━━━━
       function renderApresentacaoTab() {
-        const areas = [
-          {ico:'🚪',nome:'Recepção',desc:'Receber clientes, check-in, crachá VIP'},
-          {ico:'🎁',nome:'Kit Fly',desc:'Entrega de kit exclusivo com brindes da viagem'},
-          {ico:'🍽️',nome:'Buffet',desc:'Buffet completo para os convidados'},
-          {ico:'☕',nome:'Coffee Break',desc:'Coffee break com snacks e bebidas'},
-          {ico:'🥂',nome:'Coquetel',desc:'Coquetel de boas-vindas premium'},
-          {ico:'🎵',nome:'DJ',desc:'DJ ao vivo com set especial Fly'},
-          {ico:'💃',nome:'Dançarinas',desc:'Show de dançarinas temático'},
-          {ico:'📸',nome:'Fotos',desc:'Fotógrafo e filmmaker profissional'},
-          {ico:'💰',nome:'Investimentos',desc:'Apresentação de investimentos Fly'},
-          {ico:'🛍️',nome:'Loja Fly',desc:'Espaço de upsells e produtos exclusivos'},
-          {ico:'🎤',nome:'Apresentação',desc:'Apresentação da viagem e roteiro completo'},
-          {ico:'📚',nome:'Workshop',desc:'Workshop de preparação para a viagem'},
-          {ico:'📺',nome:'Telão',desc:'Telão com vídeos e conteúdo imersivo'},
-          {ico:'⭐',nome:'Área VIP',desc:'Área VIP para clientes Billionaire'}
+        // ── Defaults (seed on first access) ──
+        const DEFAULTS_AREAS = [
+          {id:'a1',ico:'🚪',nome:'Recepção',desc:'Receber clientes, check-in, crachá VIP',foto:''},
+          {id:'a2',ico:'🎁',nome:'Kit Fly',desc:'Entrega de kit exclusivo com brindes da viagem',foto:''},
+          {id:'a3',ico:'🍽️',nome:'Buffet',desc:'Buffet completo para os convidados',foto:''},
+          {id:'a4',ico:'☕',nome:'Coffee Break',desc:'Coffee break com snacks e bebidas',foto:''},
+          {id:'a5',ico:'🥂',nome:'Coquetel',desc:'Coquetel de boas-vindas premium',foto:''},
+          {id:'a6',ico:'🎵',nome:'DJ',desc:'DJ ao vivo com set especial Fly',foto:''},
+          {id:'a7',ico:'💃',nome:'Dançarinas',desc:'Show de dançarinas temático',foto:''},
+          {id:'a8',ico:'📸',nome:'Fotos',desc:'Fotógrafo e filmmaker profissional',foto:''},
+          {id:'a9',ico:'💰',nome:'Investimentos',desc:'Apresentação de investimentos Fly',foto:''},
+          {id:'a10',ico:'🛍️',nome:'Loja Fly',desc:'Espaço de upsells e produtos exclusivos',foto:''},
+          {id:'a11',ico:'🎤',nome:'Apresentação',desc:'Apresentação da viagem e roteiro completo',foto:''},
+          {id:'a12',ico:'📚',nome:'Workshop',desc:'Workshop de preparação para a viagem',foto:''},
+          {id:'a13',ico:'📺',nome:'Telão',desc:'Telão com vídeos e conteúdo imersivo',foto:''},
+          {id:'a14',ico:'⭐',nome:'Área VIP',desc:'Área VIP para clientes Billionaire',foto:''}
         ];
-        contentEl.innerHTML = `
-          <div class="we-hero-visual">
-            <h3>Welcome Event Fly — A Experiência Começa Aqui</h3>
-            <p>O Welcome Event é o primeiro contato presencial do cliente com a experiência Fly. Um evento premium de pré-viagem onde cada detalhe é pensado para encantar, informar e vender.</p>
-          </div>
-          <div class="we-section"><h4>Áreas do Evento</h4>
-            <div class="we-card-grid">${areas.map(a=>'<div class="we-vcard"><div class="ico">'+a.ico+'</div><h5>'+esc(a.nome)+'</h5><p>'+esc(a.desc)+'</p></div>').join('')}</div>
-          </div>
-          <div class="we-section"><h4>O que o Cliente Recebe</h4>
-            <div class="we-card-grid">
-              <div class="we-vcard"><div class="ico">🎁</div><h5>Kit Fly</h5><p>Mala, crachá VIP, brindes, materiais da viagem</p></div>
-              <div class="we-vcard"><div class="ico">📋</div><h5>Briefing Completo</h5><p>Roteiro, horários, documentação, dicas</p></div>
-              <div class="we-vcard"><div class="ico">📱</div><h5>App Fly</h5><p>Acesso ao app com todo o roteiro digital</p></div>
-              <div class="we-vcard"><div class="ico">🤝</div><h5>Networking</h5><p>Conhecer outros viajantes e a equipe Fly</p></div>
-            </div>
-          </div>
-          <div class="we-section"><h4>O que a Fly Apresenta</h4>
-            <div class="we-card-grid">
-              <div class="we-vcard"><div class="ico">🗺️</div><h5>Roteiro Detalhado</h5><p>Dia a dia da viagem com todos os passeios</p></div>
-              <div class="we-vcard"><div class="ico">🏨</div><h5>Hospedagem</h5><p>Hotéis, check-in, regras e dicas locais</p></div>
-              <div class="we-vcard"><div class="ico">🚗</div><h5>Transporte</h5><p>Como funciona o transporte durante a viagem</p></div>
-              <div class="we-vcard"><div class="ico">📞</div><h5>Suporte 24h</h5><p>Contatos de emergência e suporte Fly</p></div>
-            </div>
-          </div>
-          <div class="we-section"><h4>O que a Fly Vende (Upsells)</h4>
-            <div class="we-card-grid">
-              <div class="we-vcard"><div class="ico">🏎️</div><h5>Supercarro</h5><p>Experiência com supercarros em Dubai</p></div>
-              <div class="we-vcard"><div class="ico">💎</div><h5>Billionaire</h5><p>Upgrade para experiência Billionaire</p></div>
-              <div class="we-vcard"><div class="ico">🧳</div><h5>Mala Premium</h5><p>Mala de viagem exclusiva Fly</p></div>
-              <div class="we-vcard"><div class="ico">📸</div><h5>Fotos/Vídeos</h5><p>Pacote de conteúdo profissional</p></div>
-            </div>
-          </div>`;
+        const DEFAULTS_CLIENTE = [
+          {id:'c1',ico:'🎁',nome:'Kit Fly',desc:'Mala, crachá VIP, brindes, materiais da viagem',foto:''},
+          {id:'c2',ico:'📋',nome:'Briefing Completo',desc:'Roteiro, horários, documentação, dicas',foto:''},
+          {id:'c3',ico:'📱',nome:'App Fly',desc:'Acesso ao app com todo o roteiro digital',foto:''},
+          {id:'c4',ico:'🤝',nome:'Networking',desc:'Conhecer outros viajantes e a equipe Fly',foto:''}
+        ];
+        const DEFAULTS_APRESENTA = [
+          {id:'p1',ico:'🗺️',nome:'Roteiro Detalhado',desc:'Dia a dia da viagem com todos os passeios',foto:''},
+          {id:'p2',ico:'🏨',nome:'Hospedagem',desc:'Hotéis, check-in, regras e dicas locais',foto:''},
+          {id:'p3',ico:'🚗',nome:'Transporte',desc:'Como funciona o transporte durante a viagem',foto:''},
+          {id:'p4',ico:'📞',nome:'Suporte 24h',desc:'Contatos de emergência e suporte Fly',foto:''}
+        ];
+        const DEFAULTS_VENDE = [
+          {id:'v1',ico:'🏎️',nome:'Supercarro',desc:'Experiência com supercarros em Dubai',foto:''},
+          {id:'v2',ico:'💎',nome:'Billionaire',desc:'Upgrade para experiência Billionaire',foto:''},
+          {id:'v3',ico:'🧳',nome:'Mala Premium',desc:'Mala de viagem exclusiva Fly',foto:''},
+          {id:'v4',ico:'📸',nome:'Fotos/Vídeos',desc:'Pacote de conteúdo profissional',foto:''}
+        ];
+        if (!item.areasEvento || item.areasEvento.length === 0) { item.areasEvento = JSON.parse(JSON.stringify(DEFAULTS_AREAS)); saveData(); }
+        if (!item.clienteRecebe || item.clienteRecebe.length === 0) { item.clienteRecebe = JSON.parse(JSON.stringify(DEFAULTS_CLIENTE)); saveData(); }
+        if (!item.flyApresenta || item.flyApresenta.length === 0) { item.flyApresenta = JSON.parse(JSON.stringify(DEFAULTS_APRESENTA)); saveData(); }
+        if (!item.flyVende || item.flyVende.length === 0) { item.flyVende = JSON.parse(JSON.stringify(DEFAULTS_VENDE)); saveData(); }
+
+        function renderCardGrid(arr, sectionKey) {
+          return arr.map(a => {
+            const thumb = a.foto ? '<img src="'+esc(a.foto)+'" style="width:100%;height:80px;object-fit:cover;border-radius:8px;margin-bottom:6px">' : '<div class="ico">'+a.ico+'</div>';
+            return '<div class="we-vcard we-vcard-edit" data-section="'+sectionKey+'" data-id="'+a.id+'" style="cursor:pointer;position:relative" title="Clique para editar">'
+              +thumb+'<h5>'+esc(a.nome)+'</h5><p>'+esc(a.desc)+'</p>'
+              +'<button class="we-card-del" data-section="'+sectionKey+'" data-del="'+a.id+'" title="Remover" style="position:absolute;top:6px;right:6px;background:rgba(255,60,60,.15);border:none;color:#ff4444;border-radius:50%;width:22px;height:22px;font-size:12px;cursor:pointer;display:none">✕</button>'
+              +'</div>';
+          }).join('')
+          + '<div class="we-vcard we-vcard-add" data-section="'+sectionKey+'" style="cursor:pointer;border:2px dashed rgba(212,175,55,.3);display:flex;align-items:center;justify-content:center;min-height:100px" title="Adicionar item">'
+          + '<div style="text-align:center;opacity:.6"><div style="font-size:28px">＋</div><p style="font-size:11px;margin:4px 0 0">Adicionar</p></div></div>';
+        }
+
+        contentEl.innerHTML = '<div class="we-hero-visual">'
+          +'<h3>Welcome Event Fly — A Experiência Começa Aqui</h3>'
+          +'<p>O Welcome Event é o primeiro contato presencial do cliente com a experiência Fly. Um evento premium de pré-viagem onde cada detalhe é pensado para encantar, informar e vender.</p>'
+          +'</div>'
+          +'<div class="we-section"><h4>Áreas do Evento <span style="font-size:11px;opacity:.5;font-weight:400">(clique para editar)</span></h4>'
+          +'<div class="we-card-grid">'+renderCardGrid(item.areasEvento, 'areasEvento')+'</div></div>'
+          +'<div class="we-section"><h4>O que o Cliente Recebe <span style="font-size:11px;opacity:.5;font-weight:400">(clique para editar)</span></h4>'
+          +'<div class="we-card-grid">'+renderCardGrid(item.clienteRecebe, 'clienteRecebe')+'</div></div>'
+          +'<div class="we-section"><h4>O que a Fly Apresenta <span style="font-size:11px;opacity:.5;font-weight:400">(clique para editar)</span></h4>'
+          +'<div class="we-card-grid">'+renderCardGrid(item.flyApresenta, 'flyApresenta')+'</div></div>'
+          +'<div class="we-section"><h4>O que a Fly Vende (Upsells) <span style="font-size:11px;opacity:.5;font-weight:400">(clique para editar)</span></h4>'
+          +'<div class="we-card-grid">'+renderCardGrid(item.flyVende, 'flyVende')+'</div></div>';
+
+        // ── Hover: show delete button ──
+        contentEl.querySelectorAll('.we-vcard-edit').forEach(card => {
+          const delBtn = card.querySelector('.we-card-del');
+          if (delBtn) {
+            card.addEventListener('mouseenter', () => { delBtn.style.display = 'block'; });
+            card.addEventListener('mouseleave', () => { delBtn.style.display = 'none'; });
+          }
+        });
+
+        // ── Click: edit card ──
+        contentEl.querySelectorAll('.we-vcard-edit').forEach(card => {
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('.we-card-del')) return;
+            const sec = card.dataset.section;
+            const id = card.dataset.id;
+            const arr = item[sec];
+            const c = arr ? arr.find(x => x.id === id) : null;
+            if (c) openCardApresentacaoForm(sec, c);
+          });
+        });
+
+        // ── Click: add card ──
+        contentEl.querySelectorAll('.we-vcard-add').forEach(btn => {
+          btn.addEventListener('click', () => {
+            openCardApresentacaoForm(btn.dataset.section, null);
+          });
+        });
+
+        // ── Click: delete card ──
+        contentEl.querySelectorAll('.we-card-del').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const sec = btn.dataset.section;
+            const id = btn.dataset.del;
+            if (!confirm('Remover este item?')) return;
+            const arr = item[sec];
+            if (arr) {
+              const idx = arr.findIndex(x => x.id === id);
+              if (idx >= 0) arr.splice(idx, 1);
+              saveData(); renderTabContent();
+            }
+          });
+        });
+      }
+
+      // ── FORM: Card da Apresentação ──
+      function openCardApresentacaoForm(sectionKey, existing) {
+        const SECTION_LABELS = {areasEvento:'Área do Evento',clienteRecebe:'O que o Cliente Recebe',flyApresenta:'O que a Fly Apresenta',flyVende:'Upsell / Produto'};
+        const label = SECTION_LABELS[sectionKey] || 'Item';
+        const c = existing || {};
+        const isEdit = !!existing;
+        const ov = openModal(
+          '<div class="we-modal-head"><h3>'+(isEdit?'Editar '+label:'Novo '+label)+'</h3><button class="we-modal-close">✕</button></div>'
+          +'<div class="we-modal-body"><div class="we-form-section"><h4>Dados do Item</h4><div class="we-form-grid">'
+          +'<label>Emoji / Ícone<input id="we-card-ico" value="'+esc(c.ico||'📌')+'" placeholder="Ex: 🎁" style="font-size:24px;text-align:center"></label>'
+          +'<label>Nome<input id="we-card-nome" value="'+esc(c.nome||'')+'"></label>'
+          +'<label class="full">Descrição<textarea id="we-card-desc" rows="3">'+esc(c.desc||'')+'</textarea></label>'
+          +_createImageUpload('we-card-foto', c.foto||'', 'Foto / Imagem')
+          +'</div></div></div>'
+          +'<div class="we-modal-actions"><button class="apple-btn ghost" data-act="cancel-modal">Cancelar</button><button class="apple-btn" data-act="save-card">Salvar</button></div>'
+        );
+        ov.querySelector('.we-modal-close').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="cancel-modal"]').addEventListener('click',()=>ov.remove());
+        _bindImageUpload(ov, 'we-card-foto');
+        ov.querySelector('[data-act="save-card"]').addEventListener('click', () => {
+          const obj = {
+            id: c.id || newId(),
+            ico: ov.querySelector('#we-card-ico').value.trim() || '📌',
+            nome: ov.querySelector('#we-card-nome').value.trim(),
+            desc: ov.querySelector('#we-card-desc').value.trim(),
+            foto: ov.querySelector('#we-card-foto').value || ''
+          };
+          if (!obj.nome) { alert('Nome é obrigatório'); return; }
+          const arr = item[sectionKey];
+          if (!arr) return;
+          if (isEdit) { const i = arr.findIndex(x => x.id === c.id); if (i >= 0) arr[i] = obj; else arr.push(obj); }
+          else arr.push(obj);
+          saveData(); ov.remove(); renderTabContent();
+        });
       }
 
       // ━━━━ TAB 2: EVENTOS E DATAS ━━━━
