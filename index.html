@@ -12047,8 +12047,8 @@
           if (!Array.isArray(alimItem.midias)) alimItem.midias = [];
           saveData();
         }
-        // Auto-seed TRANSPORTE
-        const transpItem = t.items.find(it => it.name === 'TRANSPORTE');
+        // Auto-seed TRANSPORTE / TRANSPORTES
+        const transpItem = t.items.find(it => it.name === 'TRANSPORTE' || it.name === 'TRANSPORTES');
         if (transpItem && transpItem.format !== 'transporte') {
           transpItem.format = 'transporte';
           transpItem.descricao = 'Central de Transporte Fly — Táxis, Carros, Supercarros, Rotas, Fornecedores.';
@@ -28828,7 +28828,7 @@
         const isAlimentacao    = (currentTopic && currentTopic.key === 'PRODUTOS' && upper === 'ALIMENTAÇÃO');
         if (isAlimentacao      && it.format !== 'alimentacao') { it.format = 'alimentacao'; try { saveData(); } catch (e) {} }
 
-        const isTransporte     = (currentTopic && currentTopic.key === 'PRODUTOS' && upper === 'TRANSPORTE');
+        const isTransporte     = (currentTopic && currentTopic.key === 'PRODUTOS' && (upper === 'TRANSPORTE' || upper === 'TRANSPORTES'));
         if (isTransporte       && it.format !== 'transporte') { it.format = 'transporte'; try { saveData(); } catch (e) {} }
 
         // Despacho por format
