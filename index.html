@@ -21317,9 +21317,131 @@
       .transp-alert-item{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12px;color:#a09080;border-bottom:1px solid #1a161244;}
       .transp-alert-item .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
       .transp-alert-item .dot.red{background:#e74c3c;} .transp-alert-item .dot.gold{background:#c9a84c;} .transp-alert-item .dot.green{background:#4ecdc4;} .transp-alert-item .dot.blue{background:#3498db;}
+      .transp-upload-zone{border:2px dashed #2a2218;border-radius:8px;padding:12px;text-align:center;cursor:pointer;transition:.2s;position:relative;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;}
+      .transp-upload-zone:hover,.transp-upload-zone.drag-over{border-color:#c9a84c;background:#c9a84c08;}
+      .transp-upload-zone .upload-hint{font-size:11px;color:#706050;}
+      .transp-upload-zone .upload-hint strong{color:#c9a84c;}
+      .transp-upload-zone input[type=file]{display:none;}
+      .transp-upload-zone .upload-preview{max-width:100%;max-height:160px;border-radius:6px;object-fit:contain;}
+      .transp-upload-zone .upload-remove{position:absolute;top:6px;right:6px;background:#e74c3c;color:#fff;border:none;border-radius:50%;width:22px;height:22px;font-size:13px;cursor:pointer;line-height:22px;text-align:center;}
+      .transp-upload-row{display:flex;gap:8px;align-items:center;margin-top:4px;}
+      .transp-upload-row input{flex:1;}
+      .transp-upload-row .or{font-size:10px;color:#706050;flex-shrink:0;}
       @media(max-width:640px){.transp-form-grid{grid-template-columns:1fr;}.transp-kpi-row{grid-template-columns:repeat(2,1fr);}.transp-card-grid{grid-template-columns:1fr;}.transp-hero{padding:18px 14px;}.transp-title{font-size:22px;}}
       `;
       document.head.appendChild(s);
+    }
+
+    /* ── Upload/Paste helper for image fields ── */
+    function _createImageUpload(inputId, currentVal, label) {
+      const id = inputId;
+      const previewId = id + '-preview';
+      const zoneId = id + '-zone';
+      const fileId = id + '-file';
+      const hasVal = !!currentVal;
+      return `
+        <label class="full">${label || 'Foto'}
+          <input id="${id}" type="hidden" value="${currentVal || ''}">
+          <div class="transp-upload-row">
+            <input id="${id}-url" placeholder="https://… ou cole/arraste uma imagem" value="${currentVal && !currentVal.startsWith('data:') ? currentVal : ''}" style="background:#0d0b09;border:1px solid #2a2218;border-radius:6px;padding:8px 10px;color:#e8e0d0;font-size:13px;">
+            <span class="or">ou</span>
+            <button type="button" class="apple-btn ghost sm" onclick="document.getElementById('${fileId}').click()" style="white-space:nowrap;font-size:11px;padding:6px 10px;">📁 Upload</button>
+          </div>
+          <div id="${zoneId}" class="transp-upload-zone" tabindex="0">
+            <input type="file" id="${fileId}" accept="image/*">
+            ${hasVal ? `<img src="${currentVal}" class="upload-preview" id="${previewId}"><button class="upload-remove" type="button" title="Remover">✕</button>` :
+            `<div class="upload-hint">📷 <strong>Arraste</strong> uma imagem, <strong>cole (Ctrl+V)</strong> ou clique em Upload</div><img src="" class="upload-preview" id="${previewId}" style="display:none">`}
+          </div>
+        </label>`;
+    }
+
+    function _bindImageUpload(ov, inputId) {
+      const hidden = ov.querySelector('#' + inputId);
+      const urlInput = ov.querySelector('#' + inputId + '-url');
+      const zone = ov.querySelector('#' + inputId + '-zone');
+      const fileInput = ov.querySelector('#' + inputId + '-file');
+      const preview = ov.querySelector('#' + inputId + '-preview');
+      if (!hidden || !zone) return;
+
+      function setImage(dataUrl) {
+        hidden.value = dataUrl;
+        preview.src = dataUrl;
+        preview.style.display = 'block';
+        // Add remove button if not present
+        if (!zone.querySelector('.upload-remove')) {
+          const rm = document.createElement('button');
+          rm.className = 'upload-remove'; rm.type = 'button'; rm.title = 'Remover'; rm.textContent = '✕';
+          rm.addEventListener('click', e => { e.stopPropagation(); clearImage(); });
+          zone.appendChild(rm);
+        }
+        // Hide hint
+        const hint = zone.querySelector('.upload-hint');
+        if (hint) hint.style.display = 'none';
+      }
+
+      function clearImage() {
+        hidden.value = '';
+        urlInput.value = '';
+        preview.src = '';
+        preview.style.display = 'none';
+        const hint = zone.querySelector('.upload-hint');
+        if (hint) hint.style.display = '';
+        const rm = zone.querySelector('.upload-remove');
+        if (rm) rm.remove();
+      }
+
+      function readFile(file) {
+        if (!file || !file.type.startsWith('image/')) return;
+        // Limit to 2MB for localStorage
+        if (file.size > 2 * 1024 * 1024) { alert('Imagem muito grande (máx 2MB). Use uma URL ou reduza o tamanho.'); return; }
+        const reader = new FileReader();
+        reader.onload = e => setImage(e.target.result);
+        reader.readAsDataURL(file);
+      }
+
+      // File input
+      fileInput.addEventListener('change', () => { if (fileInput.files[0]) readFile(fileInput.files[0]); });
+
+      // URL input blur → set as value
+      urlInput.addEventListener('blur', () => {
+        const url = urlInput.value.trim();
+        if (url && !url.startsWith('data:')) {
+          hidden.value = url;
+          preview.src = url;
+          preview.style.display = 'block';
+          const hint = zone.querySelector('.upload-hint');
+          if (hint) hint.style.display = 'none';
+        }
+      });
+
+      // Drag & drop
+      zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+      zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+      zone.addEventListener('drop', e => {
+        e.preventDefault(); zone.classList.remove('drag-over');
+        if (e.dataTransfer.files[0]) readFile(e.dataTransfer.files[0]);
+      });
+
+      // Paste (Ctrl+V / Cmd+V) — listen on zone AND on the modal
+      function handlePaste(e) {
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].type.startsWith('image/')) {
+            e.preventDefault();
+            readFile(items[i].getAsFile());
+            return;
+          }
+        }
+      }
+      zone.addEventListener('paste', handlePaste);
+      // Also listen on the modal body so paste works anywhere in the form
+      const modal = ov.querySelector('.transp-modal-body') || ov.querySelector('.transp-modal');
+      if (modal) modal.addEventListener('paste', handlePaste);
+
+      // Remove button if already exists
+      const existingRm = zone.querySelector('.upload-remove');
+      if (existingRm) existingRm.addEventListener('click', e => { e.stopPropagation(); clearImage(); });
     }
 
     function renderTransporteFlyItemView(item, topicData, idx) {
@@ -21693,7 +21815,7 @@
                 <label>Moeda<select id="tc-moeda"><option value="BRL"${c.moeda==='BRL'?' selected':''}>BRL</option><option value="AED"${c.moeda==='AED'?' selected':''}>AED</option><option value="USD"${c.moeda==='USD'?' selected':''}>USD</option></select></label>
                 <label>Fornecedor/App<input id="tc-forn" value="${esc(c.fornecedor||'')}"></label>
                 <label>Motorista<input id="tc-motor" value="${esc(c.motorista||'')}"></label>
-                <label>Comprovante URL<input id="tc-comprov" placeholder="https://…" value="${esc(c.comprovante||'')}"></label>
+                ${_createImageUpload('tc-comprov', c.comprovante, 'Comprovante')}
                 <label>Status<select id="tc-status">${Object.entries(STATUS_CORRIDA).map(([k,v])=>`<option value="${k}"${c.status===k?' selected':''}>${v}</option>`).join('')}</select></label>
                 <label>Responsável Interno<input id="tc-resp" value="${esc(c.responsavel||'')}"></label>
                 <label class="full">Observações<textarea id="tc-obs" rows="2">${esc(c.observacoes||'')}</textarea></label>
@@ -21707,6 +21829,7 @@
           </div>`);
         ov.querySelector('.transp-modal-close').addEventListener('click',()=>ov.remove());
         ov.querySelector('[data-act="cancel-modal"]').addEventListener('click',()=>ov.remove());
+        _bindImageUpload(ov, 'tc-comprov');
         const hospBtn = ov.querySelector('#tc-buscar-hosp');
         if (hospBtn) hospBtn.addEventListener('click', () => {
           const api = window.__flyHospedagem;
@@ -21759,7 +21882,7 @@
                 <label>Marca<input id="tv-marca" value="${esc(c.marca||'')}"></label>
                 <label>Ano<input id="tv-ano" value="${esc(c.ano||'')}"></label>
                 <label>Categoria<select id="tv-cat">${CAT_CARRO.map(ct=>`<option value="${ct}"${c.categoria===ct?' selected':''}>${ct}</option>`).join('')}</select></label>
-                <label>Foto URL<input id="tv-foto" placeholder="https://…" value="${esc(c.foto||'')}"></label>
+                ${_createImageUpload('tv-foto', c.foto, 'Foto do Veículo')}
                 <label>Vídeo URL<input id="tv-video" placeholder="https://…" value="${esc(c.video||'')}"></label>
                 <label>Placa<input id="tv-placa" value="${esc(c.placa||'')}"></label>
                 <label>Tipo Combustível<input id="tv-comb" value="${esc(c.tipoCombustivel||'Gasolina')}"></label>
@@ -21806,6 +21929,7 @@
           </div>`);
         ov.querySelector('.transp-modal-close').addEventListener('click',()=>ov.remove());
         ov.querySelector('[data-act="cancel-modal"]').addEventListener('click',()=>ov.remove());
+        _bindImageUpload(ov, 'tv-foto');
         ov.querySelector('[data-act="save-carro"]').addEventListener('click', () => {
           const obj = {
             id: c.id || newId(), modelo: ov.querySelector('#tv-modelo').value.trim(),
@@ -21851,7 +21975,7 @@
                 <label>Modelo<input id="ts-modelo" value="${esc(c.modelo||'')}"></label>
                 <label>Marca<input id="ts-marca" placeholder="Lamborghini, Ferrari…" value="${esc(c.marca||'')}"></label>
                 <label>Ano<input id="ts-ano" value="${esc(c.ano||'')}"></label>
-                <label>Foto URL<input id="ts-foto" placeholder="https://…" value="${esc(c.foto||'')}"></label>
+                ${_createImageUpload('ts-foto', c.foto, 'Foto do Supercarro')}
                 <label>Vídeo URL<input id="ts-video" placeholder="https://…" value="${esc(c.video||'')}"></label>
               </div>
             </div>
@@ -21900,6 +22024,7 @@
           </div>`);
         ov.querySelector('.transp-modal-close').addEventListener('click',()=>ov.remove());
         ov.querySelector('[data-act="cancel-modal"]').addEventListener('click',()=>ov.remove());
+        _bindImageUpload(ov, 'ts-foto');
         ov.querySelector('[data-act="save-super"]').addEventListener('click', () => {
           const obj = {
             id: c.id || newId(), modelo: ov.querySelector('#ts-modelo').value.trim(),
