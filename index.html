@@ -32929,292 +32929,172 @@ on conflict do nothing;`;
   </script>
 
   <!-- ============================================================
-       FLY i18n — Tradutor automático PT / EN / AR
-       Usa Google Translate API (client-side, gratuito).
-       Cache em localStorage pra não re-traduzir strings já conhecidas.
+       FLY i18n — Tradutor PT / EN / AR
+       Usa Google Translate Widget oficial (sem CORS, traduz TUDO).
+       Botões customizados controlam o widget escondido.
        ============================================================ -->
+  <div id="google_translate_element" style="display:none!important;"></div>
+  <script>
+  function googleTranslateElementInit() {
+    new google.translate.TranslateElement({
+      pageLanguage: 'pt',
+      includedLanguages: 'en,ar',
+      autoDisplay: false,
+      layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+    }, 'google_translate_element');
+    // Avisa que o widget carregou
+    window._gTranslateReady = true;
+    console.log('[FlyI18n] Google Translate widget pronto');
+  }
+  </script>
+  <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+  <style>
+    /* ── Esconde TODA a UI nativa do Google Translate ── */
+    .goog-te-banner-frame, .goog-te-balloon-frame,
+    #goog-gt-tt, .goog-te-menu-frame,
+    .goog-tooltip, .goog-tooltip:hover,
+    .goog-text-highlight,
+    div#google_translate_element,
+    .skiptranslate,
+    body > .skiptranslate { display: none !important; }
+    body { top: 0 !important; position: static !important; }
+    .goog-te-gadget { display: none !important; }
+    /* Impede o Google de empurrar o body pra baixo */
+    .translated-ltr, .translated-rtl { margin-top: 0 !important; }
+    html.translated-ltr, html.translated-rtl { overflow: visible !important; }
+    .VIpgJd-ZVi9od-ORHb-OEVmcd { display: none !important; }
+    .VIpgJd-ZVi9od-l4eHX-hSRGPd { display: none !important; }
+    iframe.VIpgJd-ZVi9od-ORHb-OEVmcd { display: none !important; }
+    /* Para o banner fixo que o Google injeta no topo */
+    body > iframe[style*="z-index"] { display: none !important; }
+    #goog-gt-tt { display: none !important; }
+  </style>
   <script>
   (function flyI18nBoot() {
     'use strict';
-
-    const CACHE_KEY = 'fly_i18n_cache_v1';
     let currentLang = 'pt';
-    let translationCache = {};
-    let originalTexts = new Map();   // node → texto original PT
-    let isTranslating = false;
 
-    // Carrega cache do localStorage
-    try { translationCache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}'); } catch (e) { translationCache = {}; }
-
-    function saveCache() {
-      try {
-        const str = JSON.stringify(translationCache);
-        if (str.length < 2 * 1024 * 1024) localStorage.setItem(CACHE_KEY, str);
-      } catch (e) {}
+    function setGoogleTranslateCookie(lang) {
+      // O Google Translate usa um cookie pra saber qual idioma exibir
+      // Formato: /auto/LANG  (ex: /auto/en, /auto/ar)
+      const val = lang === 'pt' ? '' : '/auto/' + lang;
+      document.cookie = 'googtrans=' + val + '; path=/; domain=' + window.location.hostname;
+      document.cookie = 'googtrans=' + val + '; path=/';
     }
 
-    // ── Coletar todos os nós de texto visíveis ──
-    function getTextNodes(root) {
-      const nodes = [];
-      const walker = document.createTreeWalker(
-        root || document.body,
-        NodeFilter.SHOW_TEXT,
-        {
-          acceptNode: function(node) {
-            // Pula scripts, styles, hidden elements
-            const p = node.parentElement;
-            if (!p) return NodeFilter.FILTER_REJECT;
-            const tag = p.tagName;
-            if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'CODE' || tag === 'PRE') return NodeFilter.FILTER_REJECT;
-            // Pula se invisible
-            if (p.offsetParent === null && p.style.position !== 'fixed' && !p.closest('.utility-dock') && !p.closest('[style*="fixed"]')) return NodeFilter.FILTER_REJECT;
-            // Pula textos vazios ou só números/símbolos
-            const t = node.textContent.trim();
-            if (!t || t.length < 2) return NodeFilter.FILTER_REJECT;
-            if (/^[\d\s.,;:!?%$€£¥R\$AED+\-×÷=\(\)\[\]{}#@&*\/\\|~`^<>]+$/.test(t)) return NodeFilter.FILTER_REJECT;
-            // Pula URLs
-            if (/^https?:\/\//.test(t)) return NodeFilter.FILTER_REJECT;
-            return NodeFilter.FILTER_ACCEPT;
-          }
-        }
-      );
-      while (walker.nextNode()) nodes.push(walker.currentNode);
-      return nodes;
-    }
-
-    // ── Traduzir via Google Translate API (gratuito, client-side) ──
-    async function translateBatch(texts, targetLang) {
-      if (!texts.length) return [];
-      const results = new Array(texts.length);
-      const toTranslate = [];
-      const toTranslateIdx = [];
-
-      // Checa cache primeiro
-      for (let i = 0; i < texts.length; i++) {
-        const key = targetLang + '::' + texts[i];
-        if (translationCache[key]) {
-          results[i] = translationCache[key];
-        } else {
-          toTranslate.push(texts[i]);
-          toTranslateIdx.push(i);
-        }
+    function triggerGoogleTranslate(lang) {
+      // Método 1: Usar o select interno do widget
+      const combo = document.querySelector('.goog-te-combo');
+      if (combo) {
+        combo.value = lang === 'pt' ? '' : lang;
+        combo.dispatchEvent(new Event('change', { bubbles: true }));
+        return true;
       }
-
-      if (toTranslate.length === 0) return results;
-
-      // Divide em batches de 80 strings (limite da API)
-      const BATCH_SIZE = 80;
-      for (let b = 0; b < toTranslate.length; b += BATCH_SIZE) {
-        const batch = toTranslate.slice(b, b + BATCH_SIZE);
-        const batchIdx = toTranslateIdx.slice(b, b + BATCH_SIZE);
-
-        try {
-          // Monta query params
-          const params = new URLSearchParams();
-          params.append('client', 'gtx');
-          params.append('sl', 'pt');
-          params.append('tl', targetLang);
-          params.append('dt', 't');
-          batch.forEach(t => params.append('q', t));
-
-          const resp = await fetch('https://translate.googleapis.com/translate_a/single?' + params.toString());
-          if (!resp.ok) throw new Error('HTTP ' + resp.status);
-
-          const data = await resp.json();
-
-          // Se só 1 texto, data[0] é array de segmentos
-          if (batch.length === 1) {
-            const translated = (data[0] || []).map(seg => seg[0] || '').join('');
-            results[batchIdx[0]] = translated || batch[0];
-            translationCache[targetLang + '::' + batch[0]] = results[batchIdx[0]];
-          } else {
-            // Múltiplos textos: cada q= gera um bloco separado no resultado
-            // A API Google retorna tudo junto em data[0] quando enviamos múltiplos q=
-            // Precisamos fazer request individual pra cada texto
-            // (a API batch não separa os resultados por query)
-            // Fallback: traduzir individualmente
-            for (let j = 0; j < batch.length; j++) {
-              try {
-                const p2 = new URLSearchParams();
-                p2.append('client', 'gtx');
-                p2.append('sl', 'pt');
-                p2.append('tl', targetLang);
-                p2.append('dt', 't');
-                p2.append('q', batch[j]);
-                const r2 = await fetch('https://translate.googleapis.com/translate_a/single?' + p2.toString());
-                const d2 = await r2.json();
-                const txt = (d2[0] || []).map(seg => seg[0] || '').join('');
-                results[batchIdx[j]] = txt || batch[j];
-                translationCache[targetLang + '::' + batch[j]] = results[batchIdx[j]];
-              } catch (e2) {
-                results[batchIdx[j]] = batch[j]; // mantém original se falhar
-              }
-              // Delay pra não fazer rate-limit
-              if (j < batch.length - 1) await new Promise(r => setTimeout(r, 50));
-            }
-          }
-        } catch (err) {
-          console.warn('[i18n] Erro tradução batch:', err);
-          // Mantém textos originais em caso de erro
-          for (let j = 0; j < batch.length; j++) {
-            if (!results[batchIdx[j]]) results[batchIdx[j]] = batch[j];
-          }
-        }
-
-        // Delay entre batches
-        if (b + BATCH_SIZE < toTranslate.length) await new Promise(r => setTimeout(r, 100));
-      }
-
-      saveCache();
-      return results;
+      return false;
     }
 
-    // ── Aplicar tradução na página ──
-    async function translatePage(lang) {
+    function restoreOriginal() {
+      // Restaura pro português — Google Translate usa iframe pra isso
+      // Método: setar cookie vazio + recarregar a tradução
+      const combo = document.querySelector('.goog-te-combo');
+      if (combo) {
+        combo.value = '';
+        combo.dispatchEvent(new Event('change', { bubbles: true }));
+        return;
+      }
+      // Fallback: limpa cookie e recarrega
+      setGoogleTranslateCookie('pt');
+      // Tenta o botão "Show original" do Google
+      const frame = document.querySelector('.goog-te-banner-frame');
+      if (frame && frame.contentDocument) {
+        const btn = frame.contentDocument.querySelector('.goog-close-link');
+        if (btn) { btn.click(); return; }
+      }
+      // Último recurso
+      window.location.reload();
+    }
+
+    function switchLang(lang) {
       if (lang === currentLang) return;
-      if (isTranslating) return;
-      isTranslating = true;
 
-      // Toast de feedback
-      const toastMsg = lang === 'pt' ? 'Restaurando português…' :
-                       lang === 'en' ? 'Translating to English…' :
-                       'جاري الترجمة إلى العربية…';
-      if (window.__flyMedia && window.__flyMedia.toast) {
-        window.__flyMedia.toast('🌐 ' + toastMsg);
+      if (lang === 'pt') {
+        restoreOriginal();
+        currentLang = 'pt';
+        document.body.removeAttribute('dir');
+        updateButtons();
+        showToast('🇧🇷 Português');
+        return;
       }
 
-      try {
-        // Se voltando pro PT, restaura originais
-        if (lang === 'pt') {
-          originalTexts.forEach((original, node) => {
-            if (node.parentNode) node.textContent = original;
-          });
-          document.body.removeAttribute('dir');
-          document.documentElement.lang = 'pt-BR';
-          currentLang = 'pt';
-          isTranslating = false;
-          updateLangButtons();
-          if (window.__flyMedia && window.__flyMedia.toast) window.__flyMedia.toast('🇧🇷 Português restaurado');
-          return;
-        }
+      // Feedback
+      const msg = lang === 'en' ? '🇬🇧 Translating…' : '🇸🇦 جاري الترجمة…';
+      showToast(msg);
 
-        // Coleta nós de texto
-        const nodes = getTextNodes(document.body);
-
-        // Salva originais (se não salvo ainda)
-        nodes.forEach(node => {
-          if (!originalTexts.has(node)) {
-            originalTexts.set(node, node.textContent);
+      // Tenta acionar o Google Translate
+      if (!triggerGoogleTranslate(lang)) {
+        // Widget ainda não carregou — espera e tenta de novo
+        setGoogleTranslateCookie(lang);
+        let attempts = 0;
+        const retry = setInterval(() => {
+          attempts++;
+          if (triggerGoogleTranslate(lang)) {
+            clearInterval(retry);
+            afterTranslate(lang);
+          } else if (attempts > 30) {
+            clearInterval(retry);
+            showToast('❌ Tradutor não carregou. Recarregue a página.', 'err');
           }
-        });
-
-        // Pega textos originais pra traduzir (sempre do PT)
-        const textsToTranslate = nodes.map(n => originalTexts.get(n) || n.textContent);
-
-        // Remove duplicatas pra economizar requests
-        const uniqueTexts = [...new Set(textsToTranslate)];
-        const translated = await translateBatch(uniqueTexts, lang);
-
-        // Monta mapa de tradução
-        const translationMap = {};
-        uniqueTexts.forEach((t, i) => { translationMap[t] = translated[i]; });
-
-        // Aplica traduções
-        nodes.forEach((node, i) => {
-          const origText = originalTexts.get(node) || node.textContent;
-          if (translationMap[origText]) {
-            node.textContent = translationMap[origText];
-          }
-        });
-
-        // Traduz placeholders e títulos de inputs visíveis
-        const inputs = document.querySelectorAll('input[placeholder], textarea[placeholder]');
-        for (const inp of inputs) {
-          if (inp.offsetParent === null) continue;
-          const ph = inp.getAttribute('placeholder');
-          if (!ph || ph.length < 3) continue;
-          const key = lang + '::' + ph;
-          if (translationCache[key]) {
-            inp.setAttribute('placeholder', translationCache[key]);
-          }
-        }
-
-        // Traduz title attributes de botões
-        const btns = document.querySelectorAll('button[title]');
-        for (const btn of btns) {
-          const t = btn.getAttribute('title');
-          if (!t || t.length < 3) continue;
-          const key = lang + '::' + t;
-          if (translationCache[key]) {
-            btn.setAttribute('title', translationCache[key]);
-          }
-        }
-
-        // Árabe: ativa RTL
-        if (lang === 'ar') {
-          document.body.setAttribute('dir', 'rtl');
-        } else {
-          document.body.removeAttribute('dir');
-        }
-        document.documentElement.lang = lang === 'en' ? 'en' : lang === 'ar' ? 'ar' : 'pt-BR';
-
-        currentLang = lang;
-        updateLangButtons();
-
-        const doneMsg = lang === 'en' ? 'English applied' : 'تم التطبيق بالعربية';
-        if (window.__flyMedia && window.__flyMedia.toast) window.__flyMedia.toast('✅ ' + doneMsg);
-
-      } catch (err) {
-        console.error('[i18n] Erro na tradução:', err);
-        if (window.__flyMedia && window.__flyMedia.toast) window.__flyMedia.toast('❌ Erro na tradução', 'err');
-      } finally {
-        isTranslating = false;
+        }, 300);
+        return;
       }
+
+      afterTranslate(lang);
     }
 
-    function updateLangButtons() {
+    function afterTranslate(lang) {
+      currentLang = lang;
+      // Árabe: ativa RTL
+      if (lang === 'ar') {
+        document.body.setAttribute('dir', 'rtl');
+      } else {
+        document.body.removeAttribute('dir');
+      }
+      updateButtons();
+      setTimeout(() => {
+        const ok = lang === 'en' ? '✅ English' : '✅ العربية';
+        showToast(ok);
+        // Remove a barra do Google que pode reaparecer
+        hideGoogleBar();
+      }, 600);
+    }
+
+    function hideGoogleBar() {
+      // O Google injeta um iframe/banner no topo — remove agressivamente
+      document.querySelectorAll('.skiptranslate').forEach(el => {
+        if (el.tagName === 'DIV' && el.style.display !== 'none') el.style.display = 'none';
+      });
+      document.querySelectorAll('iframe').forEach(f => {
+        if (f.className && f.className.indexOf('goog-te') !== -1) f.style.display = 'none';
+        if (f.className && f.className.indexOf('VIpgJd') !== -1) f.style.display = 'none';
+      });
+      document.body.style.top = '0px';
+      document.body.style.position = '';
+    }
+
+    function updateButtons() {
       document.querySelectorAll('.fly-lang-btn').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-lang') === currentLang);
       });
     }
 
-    // ── Observer: re-traduz conteúdo novo (quando mudar de aba/tela) ──
-    let retranslateTimer = null;
-    function scheduleRetranslate() {
-      if (currentLang === 'pt') return;
-      clearTimeout(retranslateTimer);
-      retranslateTimer = setTimeout(() => {
-        if (currentLang !== 'pt' && !isTranslating) {
-          // Traduz só os novos nós (que não estão no map)
-          const nodes = getTextNodes(document.body);
-          const newNodes = nodes.filter(n => !originalTexts.has(n));
-          if (newNodes.length === 0) return;
-          newNodes.forEach(n => originalTexts.set(n, n.textContent));
-          const newTexts = [...new Set(newNodes.map(n => n.textContent))];
-          translateBatch(newTexts, currentLang).then(translated => {
-            const map = {};
-            newTexts.forEach((t, i) => { map[t] = translated[i]; });
-            newNodes.forEach(n => {
-              const orig = originalTexts.get(n);
-              if (map[orig]) n.textContent = map[orig];
-            });
-          });
-        }
-      }, 800);
+    function showToast(msg, kind) {
+      if (window.__flyMedia && window.__flyMedia.toast) {
+        window.__flyMedia.toast(msg, kind);
+      }
     }
 
-    // Observa mudanças no DOM pra traduzir conteúdo dinâmico
-    const observer = new MutationObserver((mutations) => {
-      if (currentLang === 'pt') return;
-      let hasText = false;
-      for (const m of mutations) {
-        if (m.type === 'childList' && m.addedNodes.length) { hasText = true; break; }
-      }
-      if (hasText) scheduleRetranslate();
-    });
-
     // ── Init ──
-    function initLangSwitcher() {
+    function init() {
       const switcher = document.getElementById('flyLangSwitcher');
       if (!switcher) return;
 
@@ -33222,27 +33102,28 @@ on conflict do nothing;`;
         const btn = e.target.closest('.fly-lang-btn');
         if (!btn) return;
         const lang = btn.getAttribute('data-lang');
-        if (lang) translatePage(lang);
+        if (lang) switchLang(lang);
       });
 
-      // Observa mudanças no DOM
-      observer.observe(document.body, { childList: true, subtree: true });
+      // Observer pra esconder a barra do Google quando ela aparecer
+      const obs = new MutationObserver(() => {
+        if (currentLang !== 'pt') hideGoogleBar();
+      });
+      obs.observe(document.body, { childList: true, subtree: false });
+
+      console.log('[FlyI18n] Botões PT/EN/AR prontos');
     }
 
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initLangSwitcher);
+      document.addEventListener('DOMContentLoaded', init);
     } else {
-      initLangSwitcher();
+      init();
     }
 
-    // API pública
     window.__flyI18n = {
-      translate: translatePage,
-      current: () => currentLang,
-      clearCache: () => { translationCache = {}; localStorage.removeItem(CACHE_KEY); }
+      switchLang: switchLang,
+      current: () => currentLang
     };
-
-    console.log('[FlyI18n] Tradutor PT/EN/AR online');
   })();
   </script>
 </body>
