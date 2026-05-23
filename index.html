@@ -10289,7 +10289,7 @@
     <button class="print-btn" id="printBtn" title="Exportar como PDF (Cmd/Ctrl+Shift+P)">
       <span>📄</span><span class="prt-lbl">PDF</span>
     </button>
-    <div class="fly-lang-switcher" id="flyLangSwitcher">
+    <div class="fly-lang-switcher notranslate" translate="no" id="flyLangSwitcher">
       <button class="fly-lang-btn active" data-lang="pt" title="Português">🇧🇷</button>
       <button class="fly-lang-btn" data-lang="en" title="English">🇬🇧</button>
       <button class="fly-lang-btn" data-lang="ar" title="العربية">🇸🇦</button>
@@ -32974,66 +32974,120 @@ on conflict do nothing;`;
     'use strict';
     let currentLang = 'pt';
 
-    function setGoogleTranslateCookie(lang) {
-      // O Google Translate usa um cookie pra saber qual idioma exibir
-      // Formato: /auto/LANG  (ex: /auto/en, /auto/ar)
-      const val = lang === 'pt' ? '' : '/auto/' + lang;
+    // ── Detecta se a página já está traduzida (cookie persistiu) ──
+    function detectCurrentLang() {
+      const c = document.cookie.match(/googtrans=\/auto\/(\w+)/);
+      if (c && c[1]) return c[1];
+      if (document.documentElement.classList.contains('translated-rtl')) return 'ar';
+      if (document.documentElement.classList.contains('translated-ltr')) return 'en';
+      return 'pt';
+    }
+
+    // ── Limpa TODOS os cookies do Google Translate ──
+    function clearGoogleCookies() {
+      const domains = [window.location.hostname, '.' + window.location.hostname, ''];
+      domains.forEach(d => {
+        const dm = d ? '; domain=' + d : '';
+        document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/' + dm;
+        document.cookie = 'googtrans=/auto/pt; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/' + dm;
+      });
+    }
+
+    function setGoogleCookie(lang) {
+      const val = '/auto/' + lang;
       document.cookie = 'googtrans=' + val + '; path=/; domain=' + window.location.hostname;
       document.cookie = 'googtrans=' + val + '; path=/';
     }
 
     function triggerGoogleTranslate(lang) {
-      // Método 1: Usar o select interno do widget
       const combo = document.querySelector('.goog-te-combo');
       if (combo) {
-        combo.value = lang === 'pt' ? '' : lang;
+        combo.value = lang;
         combo.dispatchEvent(new Event('change', { bubbles: true }));
         return true;
       }
       return false;
     }
 
-    function restoreOriginal() {
-      // Restaura pro português — Google Translate usa iframe pra isso
-      // Método: setar cookie vazio + recarregar a tradução
+    // ── VOLTAR PRO PORTUGUÊS — método confiável ──
+    function restorePortugues() {
+      // 1. Limpa cookies
+      clearGoogleCookies();
+      // 2. Tenta o select do widget (valor vazio = original)
       const combo = document.querySelector('.goog-te-combo');
       if (combo) {
         combo.value = '';
         combo.dispatchEvent(new Event('change', { bubbles: true }));
+        // Espera e verifica se funcionou
+        setTimeout(() => {
+          const still = document.documentElement.classList.contains('translated-ltr') ||
+                        document.documentElement.classList.contains('translated-rtl');
+          if (still) {
+            // Não voltou — força reload limpo
+            clearGoogleCookies();
+            window.location.reload();
+          }
+        }, 800);
         return;
       }
-      // Fallback: limpa cookie e recarrega
-      setGoogleTranslateCookie('pt');
-      // Tenta o botão "Show original" do Google
-      const frame = document.querySelector('.goog-te-banner-frame');
-      if (frame && frame.contentDocument) {
-        const btn = frame.contentDocument.querySelector('.goog-close-link');
-        if (btn) { btn.click(); return; }
-      }
-      // Último recurso
+      // 3. Tenta o botão "Mostrar original" do iframe do Google
+      try {
+        const frames = document.querySelectorAll('iframe');
+        for (const f of frames) {
+          try {
+            if (f.contentDocument) {
+              const btn = f.contentDocument.querySelector('.goog-close-link, [id*="close"], .restore-btn');
+              if (btn) { btn.click(); return; }
+            }
+          } catch(e) {} // cross-origin
+        }
+      } catch(e) {}
+      // 4. Último recurso: reload limpo
+      clearGoogleCookies();
       window.location.reload();
     }
 
+    // ── SWITCH LANGUAGE ──
     function switchLang(lang) {
       if (lang === currentLang) return;
 
+      // Voltar pro português
       if (lang === 'pt') {
-        restoreOriginal();
         currentLang = 'pt';
         document.body.removeAttribute('dir');
         updateButtons();
-        showToast('🇧🇷 Português');
+        showToast('🇧🇷 Voltando ao Português…');
+        restorePortugues();
         return;
       }
 
-      // Feedback
+      // Traduzir pra EN ou AR
       const msg = lang === 'en' ? '🇬🇧 Translating…' : '🇸🇦 جاري الترجمة…';
       showToast(msg);
 
-      // Tenta acionar o Google Translate
+      // Se já está traduzido pra outra língua, primeiro volta pro PT e depois traduz
+      if (currentLang !== 'pt') {
+        clearGoogleCookies();
+        const combo = document.querySelector('.goog-te-combo');
+        if (combo) {
+          combo.value = '';
+          combo.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        // Espera o restore e então traduz
+        setTimeout(() => {
+          doTranslate(lang);
+        }, 600);
+        return;
+      }
+
+      doTranslate(lang);
+    }
+
+    function doTranslate(lang) {
+      setGoogleCookie(lang);
+
       if (!triggerGoogleTranslate(lang)) {
-        // Widget ainda não carregou — espera e tenta de novo
-        setGoogleTranslateCookie(lang);
+        // Widget não carregou — retry
         let attempts = 0;
         const retry = setInterval(() => {
           attempts++;
@@ -33042,18 +33096,16 @@ on conflict do nothing;`;
             afterTranslate(lang);
           } else if (attempts > 30) {
             clearInterval(retry);
-            showToast('❌ Tradutor não carregou. Recarregue a página.', 'err');
+            showToast('Tradutor não carregou. Recarregue a página.', 'err');
           }
         }, 300);
         return;
       }
-
       afterTranslate(lang);
     }
 
     function afterTranslate(lang) {
       currentLang = lang;
-      // Árabe: ativa RTL
       if (lang === 'ar') {
         document.body.setAttribute('dir', 'rtl');
       } else {
@@ -33063,27 +33115,31 @@ on conflict do nothing;`;
       setTimeout(() => {
         const ok = lang === 'en' ? '✅ English' : '✅ العربية';
         showToast(ok);
-        // Remove a barra do Google que pode reaparecer
         hideGoogleBar();
       }, 600);
     }
 
     function hideGoogleBar() {
-      // O Google injeta um iframe/banner no topo — remove agressivamente
       document.querySelectorAll('.skiptranslate').forEach(el => {
-        if (el.tagName === 'DIV' && el.style.display !== 'none') el.style.display = 'none';
+        if (el.tagName === 'DIV') el.style.display = 'none';
       });
       document.querySelectorAll('iframe').forEach(f => {
-        if (f.className && f.className.indexOf('goog-te') !== -1) f.style.display = 'none';
-        if (f.className && f.className.indexOf('VIpgJd') !== -1) f.style.display = 'none';
+        const cn = f.className || '';
+        if (cn.indexOf('goog-te') !== -1 || cn.indexOf('VIpgJd') !== -1) f.style.display = 'none';
       });
       document.body.style.top = '0px';
       document.body.style.position = '';
     }
 
     function updateButtons() {
-      document.querySelectorAll('.fly-lang-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-lang') === currentLang);
+      const btns = document.querySelectorAll('.fly-lang-btn');
+      btns.forEach(btn => {
+        const lang = btn.getAttribute('data-lang');
+        if (lang === currentLang) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
       });
     }
 
@@ -33098,6 +33154,11 @@ on conflict do nothing;`;
       const switcher = document.getElementById('flyLangSwitcher');
       if (!switcher) return;
 
+      // Detecta se a página carregou já traduzida (cookie do Google)
+      currentLang = detectCurrentLang();
+      updateButtons();
+      if (currentLang === 'ar') document.body.setAttribute('dir', 'rtl');
+
       switcher.addEventListener('click', (e) => {
         const btn = e.target.closest('.fly-lang-btn');
         if (!btn) return;
@@ -33111,7 +33172,7 @@ on conflict do nothing;`;
       });
       obs.observe(document.body, { childList: true, subtree: false });
 
-      console.log('[FlyI18n] Botões PT/EN/AR prontos');
+      console.log('[FlyI18n] Idioma atual:', currentLang);
     }
 
     if (document.readyState === 'loading') {
@@ -33120,10 +33181,7 @@ on conflict do nothing;`;
       init();
     }
 
-    window.__flyI18n = {
-      switchLang: switchLang,
-      current: () => currentLang
-    };
+    window.__flyI18n = { switchLang, current: () => currentLang };
   })();
   </script>
 </body>
