@@ -189,6 +189,88 @@
       confidence: 0.90, requiresConfirmation: false,
     },
 
+    /* === ALIMENTAÇÃO / BRAZILIAN MEAL / RESTAURANTES === */
+    {
+      re: /\b(?:cri[ae]|cadastra|adicion[ae]|registr[ae]|faz|fa[cç]a)\s+(?:um?\s+|novo?\s+)?(?:pedido|pedido\s+de\s+comida|pedido\s+(?:de\s+)?(?:almo[cç]o|jantar|lanche|refei[cç][ãa]o))\b/i,
+      type: 'alimentacao', subtype: 'pedido_add', category: 'alimentacao',
+      confidence: 0.95, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:mostra|mostre|lista|liste|quais|que)\s+(?:os\s+)?(?:pedidos?|refei[cç][õo]es|comidas?)\s+(?:de\s+(?:hoje|amanh[ãa]|semana)|(?:do|da|dos|das)\s+(?:dubai|explorer|family|in\s*love|gta|billionaire))/i,
+      type: 'alimentacao', subtype: 'pedido_list', category: 'alimentacao',
+      confidence: 0.94, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:pedidos?|refei[cç][õo]es)\s+(?:atrasad[oa]s?|pendentes?|entregues?)\b/i,
+      type: 'alimentacao', subtype: 'pedido_query', category: 'alimentacao',
+      confidence: 0.93, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:muda|atualiza|altera|status)\s+(?:o\s+|esse\s+)?pedido\b/i,
+      type: 'alimentacao', subtype: 'pedido_edit', category: 'alimentacao',
+      confidence: 0.92, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:cancela|remove|exclui)\s+(?:o\s+|esse\s+)?pedido\b/i,
+      type: 'alimentacao', subtype: 'pedido_delete', category: 'alimentacao',
+      confidence: 0.92, requiresConfirmation: true,
+    },
+    {
+      re: /\b(?:cri[ae]|cadastra|adicion[ae])\s+(?:um?\s+|novo?\s+)?(?:prato|comida|receita)\b/i,
+      type: 'alimentacao', subtype: 'prato_add', category: 'alimentacao',
+      confidence: 0.94, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:card[áa]pio|pratos?\s+(?:dispon[íi]veis|mais\s+pedidos?)|prato\s+mais\s+(?:saiu|vendido|pedido))\b/i,
+      type: 'alimentacao', subtype: 'prato_query', category: 'alimentacao',
+      confidence: 0.92, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:cri[ae]|cadastra|adicion[ae])\s+(?:um?\s+|novo?\s+)?restaurante\b/i,
+      type: 'alimentacao', subtype: 'restaurante_add', category: 'alimentacao',
+      confidence: 0.94, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:indica|sugere|recomenda|mostra)\s+(?:um?\s+)?restaurante/i,
+      type: 'alimentacao', subtype: 'restaurante_query', category: 'alimentacao',
+      confidence: 0.92, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:restaurantes?\s+(?:parceiro|parceira|com\s+comiss[ãa]o|com\s+cupom|brasileir))/i,
+      type: 'alimentacao', subtype: 'restaurante_filter', category: 'alimentacao',
+      confidence: 0.92, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:custo|custos?)\s+(?:de\s+)?(?:alimenta[cç][ãa]o|comida|refei[cç][ãa]o|brazilian\s*meal)\b/i,
+      type: 'alimentacao', subtype: 'alimentacao_custo', category: 'alimentacao',
+      confidence: 0.92, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:upsell|extra|adicional)\s+(?:de\s+)?(?:comida|bebida|refei[cç][ãa]o|pedido)\b/i,
+      type: 'alimentacao', subtype: 'pedido_upsell', category: 'alimentacao',
+      confidence: 0.91, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:rota|rotas?)\s+(?:de\s+)?entrega|entrega\s+(?:por\s+)?hotel|log[íi]stica\s+(?:de\s+)?entrega\b/i,
+      type: 'alimentacao', subtype: 'logistica_query', category: 'alimentacao',
+      confidence: 0.91, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:lista\s+(?:de\s+)?produ[cç][ãa]o|produ[cç][ãa]o\s+(?:da\s+)?cozinha)\b/i,
+      type: 'alimentacao', subtype: 'producao_query', category: 'alimentacao',
+      confidence: 0.90, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:quantas?\s+refei[cç][õo]es|quantos?\s+pedidos?\s+(?:sa[íi]ram|hoje|amanh[ãa])|total\s+(?:de\s+)?(?:pedidos?|refei[cç][õo]es))\b/i,
+      type: 'alimentacao', subtype: 'pedido_query', category: 'alimentacao',
+      confidence: 0.91, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:hot[ée]is?\s+(?:que\s+)?(?:precisam?\s+receber|com\s+entrega)|entrega\s+(?:de\s+)?(?:comida|refei[cç][ãa]o)\s+(?:no|em)\s+hotel)\b/i,
+      type: 'alimentacao', subtype: 'logistica_query', category: 'alimentacao',
+      confidence: 0.90, requiresConfirmation: false,
+    },
+
     /* === PACOTES · ALTA PRIORIDADE (vem antes de tudo pra não cair em CRM/vendas genéricos) ===
        Estes padrões só disparam quando há contexto claro de pacote/produto/passeio/passageiro
        ou quando o nome de um pacote (ex: "dubai", "explorer") aparece no comando. */

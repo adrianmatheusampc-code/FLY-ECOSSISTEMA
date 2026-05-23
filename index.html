@@ -12034,6 +12034,20 @@
         t.items = [comItem];
         saveData();
       }
+      // Auto-seed ECOSSISTEMA FLY → ALIMENTAÇÃO on first access
+      if (yearKey === 'ECOSSISTEMA FLY' && topicKey === 'PRODUTOS' && t.items.length > 0) {
+        const alimItem = t.items.find(it => it.name === 'ALIMENTAÇÃO');
+        if (alimItem && alimItem.format !== 'alimentacao') {
+          alimItem.format = 'alimentacao';
+          alimItem.descricao = 'Central de Alimentação Fly — Brazilian Meal + Restaurantes Gerais.';
+          if (!Array.isArray(alimItem.pedidos)) alimItem.pedidos = [];
+          if (!Array.isArray(alimItem.pratos)) alimItem.pratos = [];
+          if (!Array.isArray(alimItem.restaurantes)) alimItem.restaurantes = [];
+          if (!Array.isArray(alimItem.logistica)) alimItem.logistica = [];
+          if (!Array.isArray(alimItem.midias)) alimItem.midias = [];
+          saveData();
+        }
+      }
       return t;
     }
 
@@ -19697,6 +19711,1520 @@
       window.__flyComunidade = {list:allProfiles,summary,findByName,findByFilter,findComunidadeItems,create};
     })();
 
+    /* ============================================================
+       CENTRAL DE ALIMENTAÇÃO FLY
+       Brazilian Meal + Restaurantes Gerais · Dubai
+       format='alimentacao'
+       data: item.pedidos[], item.pratos[], item.restaurantes[],
+             item.logistica[], item.midias[]
+       ============================================================ */
+    function _alimentInjectStyles() {
+      if (document.getElementById('alim-fly-styles')) return;
+      const s = document.createElement('style');
+      s.id = 'alim-fly-styles';
+      s.textContent = `
+        .alim-module{max-width:1340px;margin:0 auto;padding:0 16px 60px;color:#fff;--alim-orange:#F2994A;--alim-orange-b:#FFBE76;--alim-border:rgba(242,153,74,.25);--alim-pos:#6FE3A8;--alim-warn:#F2C26B;--alim-neg:#FF6B6B;}
+        .alim-hero{position:relative;min-height:240px;border-radius:24px;overflow:hidden;margin-bottom:24px;border:1px solid var(--alim-border);background:linear-gradient(180deg,#130e08 0%,#0B0B0B 60%,#080808 100%);}
+        .alim-hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 90% 0%,rgba(242,153,74,.22),transparent 55%),radial-gradient(ellipse at 0% 100%,rgba(255,190,118,.10),transparent 45%);pointer-events:none;}
+        .alim-hero-content{position:relative;z-index:2;padding:30px 34px 26px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;}
+        .alim-eyebrow{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:rgba(242,153,74,.85);margin:0 0 10px;font-weight:700;}
+        .alim-hero-text h1{margin:0;font-size:40px;letter-spacing:3px;font-weight:200;background:linear-gradient(180deg,#fff 0%,var(--alim-orange) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+        .alim-hero-text p{margin:10px 0 0;font-size:13px;letter-spacing:1.2px;color:rgba(255,255,255,.6);max-width:560px;line-height:1.55;}
+        .alim-hero-actions{display:flex;gap:8px;flex-wrap:wrap;}
+        .alim-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:24px;}
+        .alim-stat{padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid var(--alim-border);transition:border-color .2s,transform .2s;}
+        .alim-stat:hover{border-color:rgba(242,153,74,.45);transform:translateY(-1px);}
+        .alim-stat .lbl{font-size:9px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:2.5px;font-weight:600;}
+        .alim-stat .val{font-size:26px;font-weight:300;color:var(--alim-orange-b);margin-top:8px;line-height:1.1;}
+        .alim-stat .val.small{font-size:14px;font-weight:500;letter-spacing:.4px;line-height:1.3;}
+        .alim-stat .sub{font-size:10px;color:rgba(255,255,255,.35);margin-top:5px;letter-spacing:.4px;}
+        .alim-stat.warn{background:linear-gradient(180deg,rgba(255,107,107,.06),rgba(0,0,0,.4));border-color:rgba(255,107,107,.32);}
+        .alim-stat.warn .val{color:var(--alim-neg);}
+        .alim-stat.ok{background:linear-gradient(180deg,rgba(111,227,168,.06),rgba(0,0,0,.4));border-color:rgba(111,227,168,.32);}
+        .alim-stat.ok .val{color:var(--alim-pos);}
+        .alim-tabs{display:flex;flex-wrap:wrap;gap:4px;padding:6px;margin-bottom:22px;background:rgba(255,255,255,.025);border:1px solid var(--alim-border);border-radius:18px;}
+        .alim-tab{background:transparent;border:0;color:rgba(255,255,255,.6);padding:10px 14px;border-radius:12px;font-size:11px;letter-spacing:1.2px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s;display:inline-flex;align-items:center;gap:6px;text-transform:uppercase;}
+        .alim-tab:hover{color:#fff;background:rgba(242,153,74,.08);}
+        .alim-tab.active{background:linear-gradient(180deg,var(--alim-orange-b),var(--alim-orange));color:#fff;box-shadow:0 0 18px rgba(242,153,74,.35);}
+        .alim-tab-n{display:inline-block;min-width:18px;padding:1px 6px;background:rgba(0,0,0,.35);color:inherit;border-radius:9px;font-size:10px;font-weight:700;}
+        .alim-subtabs{display:flex;gap:6px;overflow-x:auto;padding:0 0 14px;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-bottom:18px;}
+        .alim-subtabs::-webkit-scrollbar{display:none;}
+        .alim-subtab{padding:7px 14px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.4px;white-space:nowrap;cursor:pointer;border:1px solid rgba(242,153,74,.18);background:rgba(0,0,0,.3);color:rgba(255,255,255,.5);transition:all .15s;user-select:none;flex-shrink:0;}
+        .alim-subtab:hover{border-color:rgba(242,153,74,.4);color:rgba(255,255,255,.85);background:rgba(242,153,74,.07);}
+        .alim-subtab.active{background:rgba(242,153,74,.14);border-color:rgba(242,153,74,.5);color:var(--alim-orange-b);font-weight:700;}
+        .alim-block{margin-bottom:22px;padding:20px 22px;background:rgba(255,255,255,.025);border:1px solid rgba(242,153,74,.14);border-radius:18px;}
+        .alim-block-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+        .alim-block-head h3{margin:0;font-size:12px;letter-spacing:2.5px;text-transform:uppercase;color:var(--alim-orange-b);font-weight:700;}
+        .alim-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;}
+        .alim-filters .alim-search{flex:1;min-width:200px;padding:10px 12px;background:#000;border:1px solid rgba(242,153,74,.25);color:#fff;border-radius:8px;font-size:12px;font-family:inherit;}
+        .alim-filters .alim-search::placeholder{color:rgba(255,255,255,.35);}
+        .alim-filters select{padding:10px 12px;background:#000;border:1px solid rgba(242,153,74,.25);color:#fff;border-radius:8px;font-size:12px;font-family:inherit;}
+        .alim-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;}
+        .alim-empty{grid-column:1/-1;text-align:center;padding:60px 20px;background:rgba(0,0,0,.3);border:1px dashed rgba(242,153,74,.25);border-radius:12px;}
+        .alim-empty-ico{font-size:48px;margin-bottom:10px;}
+        .alim-empty h3{margin:0 0 6px;color:#fff;} .alim-empty p{margin:0;color:rgba(255,255,255,.5);font-size:13px;}
+        .alim-card{background:linear-gradient(180deg,rgba(242,153,74,.05),rgba(0,0,0,.5));border:1px solid rgba(242,153,74,.18);border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;display:flex;flex-direction:column;}
+        .alim-card:hover{transform:translateY(-2px);border-color:rgba(242,153,74,.45);box-shadow:0 8px 24px rgba(0,0,0,.5);}
+        .alim-card-media{position:relative;aspect-ratio:16/10;background:#111;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:44px;opacity:.75;}
+        .alim-card-media img{width:100%;height:100%;object-fit:cover;display:block;opacity:1;}
+        .alim-card-status{position:absolute;top:8px;right:8px;font-size:10px;padding:3px 7px;border-radius:5px;text-transform:uppercase;letter-spacing:.5px;font-weight:600;backdrop-filter:blur(4px);}
+        .alim-card-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1;}
+        .alim-card-title{font-size:15px;font-weight:700;color:#fff;line-height:1.25;}
+        .alim-card-meta{display:flex;gap:6px;flex-wrap:wrap;}
+        .alim-chip{display:inline-block;padding:3px 8px;background:rgba(242,153,74,.12);color:var(--alim-orange-b);border:1px solid rgba(242,153,74,.25);border-radius:5px;font-size:10px;}
+        .alim-chip.muted{background:rgba(255,255,255,.05);color:rgba(255,255,255,.55);border-color:rgba(255,255,255,.12);}
+        .alim-chip.green{background:rgba(111,227,168,.12);color:var(--alim-pos);border-color:rgba(111,227,168,.3);}
+        .alim-chip.red{background:rgba(255,107,107,.12);color:var(--alim-neg);border-color:rgba(255,107,107,.3);}
+        .alim-card-prices{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:auto;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);}
+        .alim-card-prices > div{display:flex;flex-direction:column;}
+        .alim-card-prices .lbl{font-size:9px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.5px;}
+        .alim-card-prices strong{font-size:12px;color:#fff;margin-top:2px;}
+        .alim-card-prices .pos strong{color:var(--alim-pos);}
+        .alim-card-actions{display:flex;gap:6px;margin-top:6px;}
+        .alim-card-actions .apple-btn.small{padding:5px 10px;font-size:11px;flex:1;}
+        .alim-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;color:rgba(255,255,255,.88);border-radius:12px;overflow:hidden;border:1px solid var(--alim-border);}
+        .alim-table th{padding:11px 12px;text-align:left;color:rgba(255,255,255,.6);text-transform:uppercase;font-size:10px;letter-spacing:2px;font-weight:700;background:rgba(242,153,74,.07);border-bottom:1px solid var(--alim-border);}
+        .alim-table td{padding:11px 12px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle;}
+        .alim-table tr:last-child td{border-bottom:none;}
+        .alim-table tbody tr{transition:background .15s;}
+        .alim-table tbody tr:hover td{background:rgba(242,153,74,.06);}
+        .alim-table .pos{color:var(--alim-pos);font-weight:600;}
+        .alim-table .neg{color:var(--alim-neg);font-weight:600;}
+        .alim-table .warn{color:var(--alim-warn);font-weight:600;}
+        .alim-kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:18px;}
+        .alim-kpi{padding:12px 14px;background:rgba(242,153,74,.06);border:1px solid rgba(242,153,74,.18);border-radius:10px;}
+        .alim-kpi .lbl{font-size:9px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:2px;font-weight:600;}
+        .alim-kpi strong{display:block;font-size:18px;color:var(--alim-orange-b);margin-top:4px;font-weight:300;}
+        .alim-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(6px);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;}
+        .alim-modal{width:min(960px,100%);max-height:90vh;background:#0a0a0a;border:1px solid rgba(242,153,74,.28);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;}
+        .alim-modal-head{padding:16px 20px;border-bottom:1px solid rgba(242,153,74,.18);display:flex;justify-content:space-between;align-items:center;}
+        .alim-modal-head h3{margin:0;color:var(--alim-orange-b);font-size:14px;letter-spacing:1px;text-transform:uppercase;}
+        .alim-modal-close{background:transparent;border:1px solid rgba(255,255,255,.18);color:#fff;width:32px;height:32px;border-radius:6px;cursor:pointer;font-size:16px;}
+        .alim-modal-body{padding:18px 20px;overflow-y:auto;flex:1;}
+        .alim-modal-actions{padding:14px 20px;border-top:1px solid rgba(242,153,74,.18);display:flex;justify-content:flex-end;gap:8px;}
+        .alim-form-section{margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.06);}
+        .alim-form-section:last-child{border-bottom:none;}
+        .alim-form-section h4{margin:0 0 12px;color:var(--alim-orange-b);font-size:12px;text-transform:uppercase;letter-spacing:.6px;}
+        .alim-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;}
+        .alim-form-grid label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.5px;}
+        .alim-form-grid label.full{grid-column:1/-1;}
+        .alim-form-grid input,.alim-form-grid select,.alim-form-grid textarea{padding:9px 11px;background:#000;border:1px solid rgba(242,153,74,.22);color:#fff;border-radius:6px;font-size:13px;font-family:inherit;}
+        .alim-form-grid textarea{resize:vertical;}
+        .alim-form-checks{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:4px;}
+        .alim-form-checks label{flex-direction:row;align-items:center;gap:6px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:12px;}
+        .alim-form-checks input[type=checkbox]{width:16px;height:16px;accent-color:var(--alim-orange);}
+        .alim-alerts{display:flex;flex-direction:column;gap:8px;}
+        .alim-alert{display:flex;align-items:center;gap:14px;padding:13px 16px;border-radius:12px;border:1px solid;}
+        .alim-alert.sev-high{background:rgba(255,107,107,.07);border-color:rgba(255,107,107,.3);}
+        .alim-alert.sev-medium{background:rgba(242,194,107,.06);border-color:rgba(242,194,107,.28);}
+        .alim-alert.sev-low{background:rgba(242,153,74,.05);border-color:rgba(242,153,74,.22);}
+        .alim-alert-ico{font-size:22px;flex-shrink:0;}
+        .alim-alert-body{flex:1;min-width:0;}
+        .alim-alert-msg{font-size:13px;font-weight:600;}
+        .alim-alert.sev-high .alim-alert-msg{color:#ffb088;}
+        .alim-alert.sev-medium .alim-alert-msg{color:var(--alim-warn);}
+        .alim-alert.sev-low .alim-alert-msg{color:var(--alim-orange-b);}
+        .alim-alert-atr{font-size:11px;color:rgba(255,255,255,.5);margin-top:3px;}
+        .alim-mkt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;}
+        .alim-mkt-card{cursor:pointer;border-radius:12px;overflow:hidden;background:#111;border:1px solid var(--alim-border);transition:transform .2s;}
+        .alim-mkt-card:hover{transform:scale(1.03);border-color:rgba(242,153,74,.5);}
+        .alim-mkt-media{aspect-ratio:1;background:#000 center/cover no-repeat;position:relative;display:flex;align-items:center;justify-content:center;font-size:32px;opacity:.85;}
+        .alim-mkt-name{padding:10px 12px;font-size:12px;color:#fff;font-weight:600;text-align:center;}
+        .alim-rank-block{padding:16px 18px;background:rgba(255,255,255,.025);border:1px solid var(--alim-border);border-radius:14px;margin-bottom:14px;}
+        .alim-rank-block h4{margin:0 0 12px;color:var(--alim-orange-b);font-size:11px;letter-spacing:2px;font-weight:700;text-transform:uppercase;}
+        .alim-rank-block ol{margin:0;padding-left:22px;font-size:12px;color:rgba(255,255,255,.85);}
+        .alim-rank-block ol li{padding:5px 0;display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(255,255,255,.05);}
+        .alim-rank-block ol li:last-child{border-bottom:none;}
+        .alim-rank-block strong{color:var(--alim-orange-b);flex-shrink:0;}
+        .alim-status-solicitado{background:rgba(126,207,255,.85);color:#000;}
+        .alim-status-confirmado{background:rgba(70,200,120,.85);color:#000;}
+        .alim-status-em-producao{background:rgba(242,153,74,.9);color:#000;}
+        .alim-status-pronto{background:rgba(111,227,168,.9);color:#000;}
+        .alim-status-saiu-entrega{background:rgba(74,144,217,.9);color:#fff;}
+        .alim-status-entregue{background:rgba(70,200,120,.9);color:#000;}
+        .alim-status-atrasado{background:rgba(255,107,107,.9);color:#fff;}
+        .alim-status-cancelado{background:rgba(100,100,100,.9);color:#fff;}
+        .alim-status-problema{background:rgba(255,50,50,.95);color:#fff;}
+        .alim-status-alteracao{background:rgba(242,194,107,.9);color:#000;}
+        .alim-status-ativo{background:rgba(70,200,120,.85);color:#000;}
+        .alim-status-indisponivel{background:rgba(100,100,100,.9);color:#fff;}
+        .alim-status-em-teste{background:rgba(242,153,74,.85);color:#000;}
+        .alim-status-parceiro-fly{background:linear-gradient(90deg,#F2994A,#FFBE76);color:#000;}
+        .alim-status-em-negociacao{background:rgba(126,207,255,.85);color:#000;}
+        .alim-status-evitar{background:rgba(255,50,50,.9);color:#fff;}
+        .alim-status-premium{background:linear-gradient(90deg,#C6A85A,#E6C77A);color:#000;}
+        .alim-status-operacional{background:rgba(70,200,120,.85);color:#000;}
+        .alim-status-entrega-indireta{background:rgba(242,194,107,.85);color:#000;}
+        .alim-status-inativo{background:rgba(100,100,100,.85);color:#fff;}
+        .alim-status-upsell-pendente{background:rgba(242,194,107,.9);color:#000;}
+        .alim-status-hotel-fora-rota{background:rgba(200,100,50,.9);color:#fff;}
+        .alim-status-aguardando-base{background:rgba(126,140,200,.85);color:#fff;}
+        .alim-badge{font-size:10px;padding:3px 7px;border-radius:5px;text-transform:uppercase;letter-spacing:.4px;font-weight:600;display:inline-block;}
+        .alim-callout{padding:12px 16px;background:rgba(242,153,74,.06);border:1px solid rgba(242,153,74,.25);color:#ffd0a0;border-radius:12px;font-size:12px;line-height:1.5;margin-bottom:16px;}
+        .alim-callout.danger{background:rgba(255,107,107,.07);border-color:rgba(255,107,107,.3);color:var(--alim-neg);}
+        .alim-callout.success{background:rgba(111,227,168,.06);border-color:rgba(111,227,168,.28);color:var(--alim-pos);}
+        @media(max-width:768px){
+          .alim-hero{min-height:auto;border-radius:16px;}.alim-hero-content{padding:20px 16px 16px;flex-direction:column;align-items:flex-start;}
+          .alim-hero-text h1{font-size:26px;letter-spacing:2px;}.alim-hero-actions{width:100%;flex-direction:column;gap:6px;}
+          .alim-summary{grid-template-columns:repeat(2,1fr);gap:8px;}.alim-stat{padding:12px 14px;}.alim-stat .val{font-size:20px;}
+          .alim-tabs{gap:2px;padding:4px;overflow-x:auto;flex-wrap:nowrap;}.alim-tab{padding:8px 10px;font-size:10px;white-space:nowrap;flex-shrink:0;}
+          .alim-filters{flex-direction:column;gap:6px;}.alim-filters .alim-search{min-width:unset;width:100%;}.alim-filters select{width:100%;}
+          .alim-grid{grid-template-columns:1fr;}.alim-form-grid{grid-template-columns:1fr;}.alim-modal{width:100%;max-height:95vh;border-radius:10px;}
+          .alim-table{font-size:10px;display:block;overflow-x:auto;}.alim-kpi-row{grid-template-columns:repeat(2,1fr);}
+        }
+      `;
+      document.head.appendChild(s);
+    }
+
+    function renderAlimentacaoFlyItemView(item, topicData, idx) {
+      _alimentInjectStyles();
+      itemView.innerHTML = '';
+      const topicName = (currentTopic && currentTopic.name) || 'tópico';
+      const back = document.createElement('div');
+      back.className = 'hier-back-bar';
+      back.innerHTML = `<button class="apple-btn" id="alim-back"><span class="apple-icon">←</span><span>Voltar para ${escapeHtml(topicName)}</span></button>`;
+      itemView.appendChild(back);
+      back.querySelector('#alim-back').addEventListener('click', () => { switchTo('topic'); showTopic(currentTopic); });
+
+      if (!Array.isArray(item.pedidos)) item.pedidos = [];
+      if (!Array.isArray(item.pratos)) item.pratos = [];
+      if (!Array.isArray(item.restaurantes)) item.restaurantes = [];
+      if (!Array.isArray(item.logistica)) item.logistica = [];
+      if (!Array.isArray(item.midias)) item.midias = [];
+
+      const newId = () => 'alm-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,6);
+      const fmtBRL = (v) => 'R$ ' + (Number(v)||0).toLocaleString('pt-BR',{maximumFractionDigits:0});
+      const esc = escapeHtml;
+      const today = new Date().toISOString().slice(0,10);
+
+      const PACOTES = ['Dubai Explorer','Dubai Family','Dubai In Love','Dubai GTA','Dubai Billionaire','Fly Network','Pacote Customizado'];
+      const STATUS_PEDIDO_LABELS = {
+        'solicitado':'Solicitado','confirmado':'Confirmado','em-producao':'Em Produção',
+        'pronto':'Pronto p/ Retirada','saiu-entrega':'Saiu p/ Entrega','entregue':'Entregue',
+        'atrasado':'Atrasado','cancelado':'Cancelado','problema':'Problema na Entrega','alteracao':'Alteração Solicitada',
+        'upsell-pendente':'Upsell Pend. Pagamento','hotel-fora-rota':'Hotel Fora da Rota','aguardando-base':'Aguardando Base Fly'
+      };
+
+      // ── Computed summary ──────────────────────────────────────────
+      function getSummary() {
+        const pedHoje = item.pedidos.filter(p => (p.dataRefeicao||'').slice(0,10) === today);
+        const entregues = pedHoje.filter(p => p.statusPedido === 'entregue').length;
+        const pendentes = pedHoje.filter(p => !['entregue','cancelado'].includes(p.statusPedido)).length;
+        const custoHoje = pedHoje.reduce((s,p) => s + (Number(p.custoBase)||0), 0);
+        const upsellHoje = pedHoje.reduce((s,p) => s + (Number(p.valorUpsell)||0), 0);
+        const pratoCount = {};
+        item.pedidos.forEach(p => { if (p.prato) pratoCount[p.prato] = (pratoCount[p.prato]||0) + 1; });
+        const pratoPop = Object.entries(pratoCount).sort((a,b)=>b[1]-a[1])[0];
+        const hoteisFeed = [...new Set(pedHoje.map(p=>p.hotel).filter(Boolean))].length;
+        const alertas = item.pedidos.filter(p=>p.statusPedido==='atrasado'||p.statusPedido==='problema').length;
+        return { pedHoje: pedHoje.length, entregues, pendentes, custoHoje, upsellHoje,
+          pratoPop: pratoPop ? pratoPop[0] : '—', hoteisFeed, alertas };
+      }
+
+      const wrap = document.createElement('div');
+      wrap.className = 'alim-module';
+      itemView.appendChild(wrap);
+
+      // ── Hero ──────────────────────────────────────────────────────
+      const hero = document.createElement('div');
+      hero.className = 'alim-hero';
+      hero.innerHTML = `
+        <div class="alim-hero-content">
+          <div class="alim-hero-text">
+            <div class="alim-eyebrow">🍽️ Ecossistema Fly · Dubai</div>
+            <h1>CENTRAL DE ALIMENTAÇÃO FLY</h1>
+            <p>Brazilian Meal · Restaurantes Gerais · Logística de Entrega · Performance</p>
+          </div>
+          <div class="alim-hero-actions">
+            <button class="apple-btn" id="alim-add-pedido">＋ Adicionar Pedido</button>
+            <button class="apple-btn" id="alim-add-restaurante">＋ Adicionar Restaurante</button>
+            <button class="apple-btn" id="alim-add-prato">＋ Adicionar Prato</button>
+            <button class="apple-btn ghost" id="alim-add-rota">🗺️ Criar Rota de Entrega</button>
+            <button class="apple-btn ghost" id="alim-relatorio">📊 Gerar Relatório</button>
+            <button class="apple-btn ghost" id="alim-james">🤖 Falar com James</button>
+          </div>
+        </div>`;
+      wrap.appendChild(hero);
+
+      // ── Summary cards ─────────────────────────────────────────────
+      const summaryEl = document.createElement('div');
+      summaryEl.className = 'alim-summary';
+      summaryEl.id = 'alim-summary-grid';
+      wrap.appendChild(summaryEl);
+
+      function renderSummary() {
+        const s = getSummary();
+        summaryEl.innerHTML = `
+          <div class="alim-stat"><div class="lbl">Pedidos Hoje</div><div class="val">${s.pedHoje}</div><div class="sub">${today}</div></div>
+          <div class="alim-stat ok"><div class="lbl">Refeições Entregues</div><div class="val">${s.entregues}</div><div class="sub">hoje</div></div>
+          <div class="alim-stat${s.pendentes>0?' warn':''}"><div class="lbl">Pedidos Pendentes</div><div class="val">${s.pendentes}</div><div class="sub">em aberto</div></div>
+          <div class="alim-stat"><div class="lbl">Custo Alimentação Hoje</div><div class="val small">${fmtBRL(s.custoHoje)}</div></div>
+          <div class="alim-stat ok"><div class="lbl">Upsell Gerado</div><div class="val small">${fmtBRL(s.upsellHoje)}</div></div>
+          <div class="alim-stat"><div class="lbl">Prato Mais Pedido</div><div class="val small">${esc(s.pratoPop)}</div></div>
+          <div class="alim-stat"><div class="lbl">Hotéis com Entrega Hoje</div><div class="val">${s.hoteisFeed}</div></div>
+          <div class="alim-stat${s.alertas>0?' warn':''}"><div class="lbl">Alertas Críticos</div><div class="val">${s.alertas}</div><div class="sub">${s.alertas>0?'atenção necessária':'tudo ok'}</div></div>`;
+      }
+      renderSummary();
+
+      // ── Main tabs ────────────────────────────────────────────────
+      const MAIN_TABS = [
+        {id:'brazilian-meal', label:'🍖 Brazilian Meal'},
+        {id:'restaurantes-gerais', label:'🗺️ Restaurantes Gerais'},
+        {id:'restaurantes-parceiros', label:'🤝 Parceiros Fly'},
+        {id:'pedidos-reservas', label:'📋 Pedidos e Reservas'},
+        {id:'custos-performance', label:'📊 Custos e Performance'},
+        {id:'mkt-midia', label:'📸 Marketing e Mídia'},
+        {id:'alertas-james', label:'🤖 Alertas James'}
+      ];
+      let activeMainTab = 'brazilian-meal';
+
+      const tabsEl = document.createElement('div');
+      tabsEl.className = 'alim-tabs';
+      tabsEl.id = 'alim-main-tabs';
+      wrap.appendChild(tabsEl);
+
+      const contentEl = document.createElement('div');
+      contentEl.id = 'alim-tab-content';
+      wrap.appendChild(contentEl);
+
+      function renderMainTabs() {
+        tabsEl.innerHTML = MAIN_TABS.map(t =>
+          `<button class="alim-tab${activeMainTab===t.id?' active':''}" data-tab="${t.id}">${t.label}</button>`
+        ).join('');
+      }
+
+      // ── Status badge helper ────────────────────────────────────
+      function statusBadge(status, prefix='alim-status') {
+        const cls = `${prefix}-${status}`;
+        return `<span class="alim-badge ${cls}">${esc(status)}</span>`;
+      }
+
+      // ── BRAZILIAN MEAL tab ───────────────────────────────────────
+      const MEAL_SUBTABS = [
+        ...PACOTES.map(p => ({id:'pkg-'+p.toLowerCase().replace(/\s+/g,'-'), label:p})),
+        {id:'todos-pedidos', label:'Todos os Pedidos'},
+        {id:'cardapio', label:'Cardápio'},
+        {id:'logistica', label:'Logística de Entrega'},
+        {id:'performance', label:'Performance dos Pratos'}
+      ];
+      let activeMealSubtab = 'todos-pedidos';
+
+      function renderBrazilianMealTab() {
+        const subtabsHtml = `<div class="alim-subtabs" id="alim-meal-subtabs">${
+          MEAL_SUBTABS.map(st => `<button class="alim-subtab${activeMealSubtab===st.id?' active':''}" data-st="${st.id}">${esc(st.label)}</button>`).join('')
+        }</div><div id="alim-meal-content"></div>`;
+        contentEl.innerHTML = subtabsHtml;
+        renderMealSubcontent();
+      }
+
+      function renderMealSubcontent() {
+        const el = document.getElementById('alim-meal-content');
+        if (!el) return;
+        // Package-specific subtab
+        const pkgSt = MEAL_SUBTABS.find(st => st.id === activeMealSubtab && st.id.startsWith('pkg-'));
+        if (pkgSt) {
+          const pkgName = pkgSt.label;
+          const pkgPedidos = item.pedidos.filter(p => p.pacote === pkgName);
+          const hoje = pkgPedidos.filter(p => (p.dataRefeicao||'').slice(0,10) === today);
+          el.innerHTML = `
+            <div class="alim-kpi-row">
+              <div class="alim-kpi"><div class="lbl">Total Pedidos</div><strong>${pkgPedidos.length}</strong></div>
+              <div class="alim-kpi"><div class="lbl">Pedidos Hoje</div><strong>${hoje.length}</strong></div>
+              <div class="alim-kpi"><div class="lbl">Custo Total</div><strong>${fmtBRL(pkgPedidos.reduce((s,p)=>s+(Number(p.custoBase)||0),0))}</strong></div>
+              <div class="alim-kpi"><div class="lbl">Upsell Total</div><strong>${fmtBRL(pkgPedidos.reduce((s,p)=>s+(Number(p.valorUpsell)||0),0))}</strong></div>
+            </div>
+            ${renderPedidosTable(pkgPedidos)}`;
+          return;
+        }
+        if (activeMealSubtab === 'todos-pedidos') {
+          const tomorrow = new Date(Date.now()+86400000).toISOString().slice(0,10);
+          const weekEnd = new Date(Date.now()+7*86400000).toISOString().slice(0,10);
+          const allHotels = [...new Set(item.pedidos.map(p=>p.hotel).filter(Boolean))];
+          const allClientes = [...new Set(item.pedidos.map(p=>p.cliente).filter(Boolean))];
+          el.innerHTML = `
+            <div class="alim-filters">
+              <input class="alim-search" id="alim-ped-search" placeholder="Buscar por cliente, hotel, prato…">
+              <select id="alim-ped-periodo"><option value="">Todos os Períodos</option><option value="hoje">Hoje</option><option value="amanha">Amanhã</option><option value="semana">Esta Semana</option></select>
+              <select id="alim-ped-status"><option value="">Todos os Status</option>${Object.entries(STATUS_PEDIDO_LABELS).map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>
+              <select id="alim-ped-tipo"><option value="">Todos os Tipos</option><option value="almoco">Almoço</option><option value="jantar">Jantar</option><option value="lanche">Lanche</option></select>
+              <select id="alim-ped-hotel"><option value="">Todos os Hotéis</option>${allHotels.map(h=>`<option>${h}</option>`).join('')}</select>
+              <select id="alim-ped-cliente"><option value="">Todos os Clientes</option>${allClientes.map(c=>`<option>${c}</option>`).join('')}</select>
+              <select id="alim-ped-pacote"><option value="">Todos os Pacotes</option>${PACOTES.map(p=>`<option>${p}</option>`).join('')}</select>
+            </div>
+            <div id="alim-ped-table-wrap">${renderPedidosTable(item.pedidos)}</div>`;
+          const filterEvt = () => {
+            const q = (document.getElementById('alim-ped-search')?.value||'').toLowerCase();
+            const per = document.getElementById('alim-ped-periodo')?.value||'';
+            const st = document.getElementById('alim-ped-status')?.value||'';
+            const tp = document.getElementById('alim-ped-tipo')?.value||'';
+            const ht = document.getElementById('alim-ped-hotel')?.value||'';
+            const cl = document.getElementById('alim-ped-cliente')?.value||'';
+            const pk = document.getElementById('alim-ped-pacote')?.value||'';
+            let list = item.pedidos;
+            if (q) list = list.filter(p => (p.cliente+p.hotel+p.prato+p.grupo).toLowerCase().includes(q));
+            if (per === 'hoje') list = list.filter(p => (p.dataRefeicao||'').slice(0,10) === today);
+            else if (per === 'amanha') list = list.filter(p => (p.dataRefeicao||'').slice(0,10) === tomorrow);
+            else if (per === 'semana') list = list.filter(p => { const d=(p.dataRefeicao||'').slice(0,10); return d >= today && d <= weekEnd; });
+            if (st) list = list.filter(p => p.statusPedido === st);
+            if (tp) list = list.filter(p => p.tipo === tp);
+            if (ht) list = list.filter(p => p.hotel === ht);
+            if (cl) list = list.filter(p => p.cliente === cl);
+            if (pk) list = list.filter(p => p.pacote === pk);
+            const w = document.getElementById('alim-ped-table-wrap');
+            if (w) w.innerHTML = renderPedidosTable(list);
+          };
+          ['alim-ped-search','alim-ped-periodo','alim-ped-status','alim-ped-tipo','alim-ped-hotel','alim-ped-cliente','alim-ped-pacote'].forEach(id => {
+            const el2 = document.getElementById(id);
+            if (el2) el2.addEventListener(id.includes('search')?'input':'change', filterEvt);
+          });
+          return;
+        }
+        if (activeMealSubtab === 'cardapio') {
+          renderCardapio(el); return;
+        }
+        if (activeMealSubtab === 'logistica') {
+          renderLogistica(el); return;
+        }
+        if (activeMealSubtab === 'performance') {
+          renderPerformance(el); return;
+        }
+      }
+
+      /* filterPedidos — agora inline nos listeners acima */
+
+      function renderPedidosTable(list) {
+        if (!list.length) return `<div class="alim-empty"><div class="alim-empty-ico">📋</div><h3>Nenhum pedido</h3><p>Adicione pedidos usando o botão acima.</p></div>`;
+        return `<div style="overflow-x:auto"><table class="alim-table">
+          <thead><tr>
+            <th>Cliente</th><th>Grupo</th><th>Pacote</th><th>Hotel / Quarto</th><th>Data</th><th>Horário</th><th>Tipo</th><th>Prato</th><th>Qtd</th><th>Adicionais</th><th>Bebidas</th><th>Status Pedido</th><th>Status Entrega</th><th>Custo</th><th>Upsell</th><th>Responsável</th><th>Ações</th>
+          </tr></thead>
+          <tbody>${list.map(p => `<tr>
+            <td><strong>${esc(p.cliente||'—')}</strong></td>
+            <td style="font-size:11px">${esc(p.grupo||'—')}</td>
+            <td>${esc(p.pacote||'—')}</td>
+            <td>${esc(p.hotel||'—')}<br><span style="font-size:10px;opacity:.6">${p.quarto?'Qto '+esc(p.quarto):''}</span></td>
+            <td style="white-space:nowrap">${esc(p.dataRefeicao||'—')}</td>
+            <td>${esc(p.horario||'—')}</td>
+            <td>${esc(p.tipo||'—')}</td>
+            <td>${esc(p.prato||'—')}</td>
+            <td style="text-align:center">${p.quantidade||1}</td>
+            <td style="font-size:11px">${esc(p.adicionais||'—')}</td>
+            <td style="font-size:11px">${esc(p.bebidas||'—')}</td>
+            <td>${statusBadge(p.statusPedido||'solicitado')}</td>
+            <td>${statusBadge(p.statusEntrega||p.statusPedido||'solicitado')}</td>
+            <td class="pos">${fmtBRL(p.custoBase)}</td>
+            <td class="warn">${fmtBRL(p.valorUpsell)}</td>
+            <td style="font-size:11px">${esc(p.entregador||p.baseResponsavel||'—')}</td>
+            <td><button class="apple-btn small" data-act="edit-pedido" data-id="${esc(p.id||'')}">Editar</button></td>
+          </tr>`).join('')}</tbody>
+        </table></div>`;
+      }
+
+      function renderCardapio(el) {
+        el.innerHTML = `
+          <div class="alim-filters">
+            <input class="alim-search" id="alim-prato-search" placeholder="Buscar prato…">
+            <select id="alim-prato-cat"><option value="">Todas as Categorias</option>
+              ${['almoco','jantar','lanche','sobremesa','bebida','extra','combo','infantil','fitness'].map(c=>`<option>${c}</option>`).join('')}
+            </select>
+            <select id="alim-prato-status"><option value="">Todos os Status</option><option>disponivel</option><option>indisponivel</option><option>em-teste</option></select>
+          </div>
+          <div class="alim-grid" id="alim-prato-grid"></div>`;
+        renderPratoGrid();
+        document.getElementById('alim-prato-search')?.addEventListener('input', renderPratoGrid);
+        document.getElementById('alim-prato-cat')?.addEventListener('change', renderPratoGrid);
+        document.getElementById('alim-prato-status')?.addEventListener('change', renderPratoGrid);
+      }
+
+      function renderPratoGrid() {
+        const grid = document.getElementById('alim-prato-grid');
+        if (!grid) return;
+        const q = (document.getElementById('alim-prato-search')?.value||'').toLowerCase();
+        const cat = document.getElementById('alim-prato-cat')?.value||'';
+        const st = document.getElementById('alim-prato-status')?.value||'';
+        let list = item.pratos;
+        if (q) list = list.filter(p => (p.nome||'').toLowerCase().includes(q));
+        if (cat) list = list.filter(p => p.categoria === cat);
+        if (st) list = list.filter(p => p.status === st);
+        if (!list.length) { grid.innerHTML = `<div class="alim-empty"><div class="alim-empty-ico">🍽️</div><h3>Nenhum prato</h3><p>Adicione pratos ao cardápio.</p></div>`; return; }
+        grid.innerHTML = list.map(p => `
+          <div class="alim-card" data-act="detail-prato" data-id="${esc(p.id||'')}">
+            <div class="alim-card-media">${p.foto ? `<img src="${esc(p.foto)}" alt="${esc(p.nome||'')}">` : '🍽️'}
+              <span class="alim-card-status alim-status-${p.status||'disponivel'}">${esc(p.status||'disponivel')}</span>
+            </div>
+            <div class="alim-card-body">
+              <div class="alim-card-title">${esc(p.nome||'Prato')}</div>
+              <div class="alim-card-meta">
+                <span class="alim-chip">${esc(p.categoria||'—')}</span>
+                <span class="alim-chip muted">Serve ${p.servePessoas||1}px</span>
+                <span class="alim-chip muted">${p.tempoPreparoMin||'?'} min</span>
+              </div>
+              <p style="font-size:12px;color:rgba(255,255,255,.6);margin:4px 0 0;line-height:1.4">${esc((p.descricao||'').slice(0,80))}${(p.descricao||'').length>80?'…':''}</p>
+              <div class="alim-card-prices">
+                <div><div class="lbl">Custo</div><strong>${fmtBRL(p.custoProducao)}</strong></div>
+                <div class="pos"><div class="lbl">Interno</div><strong>${fmtBRL(p.precoInterno)}</strong></div>
+                <div class="pos"><div class="lbl">Upsell</div><strong>${fmtBRL(p.precoUpsell)}</strong></div>
+              </div>
+              <div class="alim-card-actions">
+                <button class="apple-btn small" data-act="edit-prato" data-id="${esc(p.id||'')}">Editar</button>
+              </div>
+            </div>
+          </div>`).join('');
+      }
+
+      function renderLogistica(el) {
+        const list = item.logistica;
+        el.innerHTML = `
+          <div class="alim-block">
+            <div class="alim-block-head"><h3>Logística de Entrega por Hotel</h3>
+              <button class="apple-btn small" data-act="add-logistica">＋ Adicionar Hotel</button>
+            </div>
+            ${list.length === 0 ? `<div class="alim-empty"><div class="alim-empty-ico">🗺️</div><h3>Nenhuma entrada de logística</h3><p>Adicione hotéis à grade de entrega.</p></div>` :
+            `<div style="overflow-x:auto"><table class="alim-table">
+              <thead><tr><th>Hotel</th><th>Região</th><th>Pacotes</th><th>Entrega Direta</th><th>Retirada Base</th><th>Tempo Médio</th><th>Ponto de Entrega</th><th>Base Responsável</th><th>Distância</th><th>Horário Limite</th><th>Status</th><th>Ações</th></tr></thead>
+              <tbody>${list.map(l => `<tr>
+                <td><strong>${esc(l.hotel||'—')}</strong></td>
+                <td>${esc(l.regiao||'—')}</td>
+                <td>${(l.pacotesHospedados||[]).map(p=>`<span class="alim-chip muted">${esc(p)}</span>`).join(' ')}</td>
+                <td>${l.entregaDireta!==false ? '<span class="alim-chip green">Sim</span>' : '<span class="alim-chip red">Não</span>'}</td>
+                <td>${l.precisaRetiradaBase ? '<span class="alim-chip red">Sim</span>' : '<span class="alim-chip green">Não</span>'}</td>
+                <td>${esc(l.tempoMedioEntrega||'—')} min</td>
+                <td>${esc(l.pontoEntrega||'—')}</td>
+                <td>${esc(l.baseResponsavel||'—')}</td>
+                <td>${esc(l.distanciaCozinha||'—')}</td>
+                <td>${esc(l.horarioLimitePedido||'—')}</td>
+                <td>${statusBadge(l.status||'operacional')}</td>
+                <td><button class="apple-btn small" data-act="edit-logistica" data-id="${esc(l.id||'')}">Editar</button></td>
+              </tr>`).join('')}</tbody>
+            </table></div>`}`;
+      }
+
+      function renderPerformance(el) {
+        const stats = {};
+        item.pedidos.forEach(p => {
+          if (!p.prato) return;
+          if (!stats[p.prato]) stats[p.prato] = {qtd:0,custoTotal:0,upsellTotal:0,atrasos:0,problemas:0};
+          const s = stats[p.prato];
+          s.qtd += (Number(p.quantidade)||1);
+          s.custoTotal += (Number(p.custoBase)||0);
+          s.upsellTotal += (Number(p.valorUpsell)||0);
+          if (p.statusPedido==='atrasado') s.atrasos++;
+          if (p.statusPedido==='problema') s.problemas++;
+        });
+        const pratoMap = {};
+        item.pratos.forEach(pr => { pratoMap[pr.nome] = pr; });
+        const ranked = Object.entries(stats).sort((a,b)=>b[1].qtd-a[1].qtd);
+        const topPrato = ranked[0]?ranked[0][0]:'—';
+        const bottomPrato = ranked.length>1?ranked[ranked.length-1][0]:'—';
+        const maxCusto = ranked.length?ranked.slice().sort((a,b)=>b[1].custoTotal-a[1].custoTotal)[0][0]:'—';
+        const bestRated = item.pratos.filter(p=>p.avaliacao>0).sort((a,b)=>(b.avaliacao||0)-(a.avaliacao||0))[0];
+        const slowest = item.pratos.filter(p=>p.tempoPreparoMin>0).sort((a,b)=>(b.tempoPreparoMin||0)-(a.tempoPreparoMin||0))[0];
+        const mostDelay = ranked.filter(r=>r[1].atrasos>0).sort((a,b)=>b[1].atrasos-a[1].atrasos)[0];
+        const topUpsell = ranked.filter(r=>r[1].upsellTotal>0).sort((a,b)=>b[1].upsellTotal-a[1].upsellTotal)[0];
+        const bebidas = item.pratos.filter(p=>p.categoria==='bebida');
+        const topBebida = bebidas.length?bebidas.sort((a,b)=>(stats[b.nome]?.qtd||0)-(stats[a.nome]?.qtd||0))[0]:null;
+        const combos = item.pratos.filter(p=>p.categoria==='combo');
+        const topCombo = combos.length?combos.sort((a,b)=>(stats[b.nome]?.qtd||0)-(stats[a.nome]?.qtd||0))[0]:null;
+        el.innerHTML = `
+          <div class="alim-kpi-row">
+            <div class="alim-kpi"><div class="lbl">Prato Mais Pedido</div><strong>${esc(topPrato)}</strong></div>
+            <div class="alim-kpi"><div class="lbl">Prato Menos Pedido</div><strong>${esc(bottomPrato)}</strong></div>
+            <div class="alim-kpi"><div class="lbl">Maior Custo</div><strong>${esc(maxCusto)}</strong></div>
+            <div class="alim-kpi"><div class="lbl">Melhor Avaliação</div><strong>${bestRated?esc(bestRated.nome)+' ('+bestRated.avaliacao+')':'—'}</strong></div>
+            <div class="alim-kpi"><div class="lbl">Maior Tempo Preparo</div><strong>${slowest?esc(slowest.nome)+' ('+slowest.tempoPreparoMin+'min)':'—'}</strong></div>
+            <div class="alim-kpi"><div class="lbl">Mais Atrasos</div><strong>${mostDelay?esc(mostDelay[0])+' ('+mostDelay[1].atrasos+')':'—'}</strong></div>
+            <div class="alim-kpi"><div class="lbl">Top Upsell</div><strong>${topUpsell?esc(topUpsell[0])+' '+fmtBRL(topUpsell[1].upsellTotal):'—'}</strong></div>
+            <div class="alim-kpi"><div class="lbl">Bebida + Vendida</div><strong>${topBebida?esc(topBebida.nome):'—'}</strong></div>
+            <div class="alim-kpi"><div class="lbl">Combo + Escolhido</div><strong>${topCombo?esc(topCombo.nome):'—'}</strong></div>
+          </div>
+          ${ranked.length === 0 ? '<div class="alim-empty"><div class="alim-empty-ico">📊</div><h3>Nenhum pedido ainda</h3><p>Cadastre pedidos para ver a performance dos pratos.</p></div>' :
+          `<div style="overflow-x:auto"><table class="alim-table">
+            <thead><tr><th>Prato</th><th>Categoria</th><th>Pedidos</th><th>Custo Total</th><th>Custo Médio</th><th>Tempo Preparo</th><th>Tempo Embalagem</th><th>Avaliação</th><th>Atrasos</th><th>Upsell Vinculado</th><th>Status</th></tr></thead>
+            <tbody>${ranked.map(([nome,s]) => {
+              const pr = pratoMap[nome]||{};
+              return `<tr>
+                <td><strong>${esc(nome)}</strong></td>
+                <td>${esc(pr.categoria||'—')}</td>
+                <td style="text-align:center"><strong>${s.qtd}</strong></td>
+                <td class="pos">${fmtBRL(s.custoTotal)}</td>
+                <td>${fmtBRL(s.qtd>0?s.custoTotal/s.qtd:0)}</td>
+                <td>${pr.tempoPreparoMin||'—'} min</td>
+                <td>${pr.tempoEmbalagemMin||'—'} min</td>
+                <td>${pr.avaliacao?'⭐ '+pr.avaliacao:'—'}</td>
+                <td class="${s.atrasos>0?'neg':''}">${s.atrasos}</td>
+                <td class="warn">${fmtBRL(s.upsellTotal)}</td>
+                <td>${statusBadge(pr.status||'disponivel')}</td>
+              </tr>`;}).join('')}</tbody>
+          </table></div>`}`;
+      }
+
+      // ── RESTAURANTES GERAIS tab ─────────────────────────────────
+      const REST_SUBTABS = [
+        {id:'mapa', label:'🗺️ Mapa de Restaurantes'},
+        {id:'todos', label:'Todos'},
+        {id:'parceiros-fly', label:'⭐ Parceiros Fly'},
+        {id:'indicacoes', label:'🏙️ Indicações da Cidade'},
+        {id:'brasileiros', label:'🇧🇷 Restaurantes Brasileiros'},
+        {id:'premium', label:'💎 Premium / Luxo'},
+        {id:'comissoes', label:'💰 Comissões e Cupons'},
+        {id:'mkt-rest', label:'📸 Marketing'}
+      ];
+      let activeRestSubtab = 'todos';
+
+      function renderRestaurantesGeraisTab() {
+        const subtabsHtml = `<div class="alim-subtabs" id="alim-rest-subtabs">${
+          REST_SUBTABS.map(st => `<button class="alim-subtab${activeRestSubtab===st.id?' active':''}" data-rst="${st.id}">${esc(st.label)}</button>`).join('')
+        }</div><div id="alim-rest-content"></div>`;
+        contentEl.innerHTML = subtabsHtml;
+        renderRestSubcontent();
+      }
+
+      function renderRestSubcontent() {
+        const el = document.getElementById('alim-rest-content');
+        if (!el) return;
+        let list = item.restaurantes;
+        if (activeRestSubtab === 'mapa') {
+          el.innerHTML = `<div class="alim-callout">🗺️ Integração com Google Maps — abre localização de cada restaurante ao clicar no card.</div>
+            ${renderRestCards(list)}`;
+          return;
+        }
+        if (activeRestSubtab === 'parceiros-fly') { list = list.filter(r => r.isParceiro || r.status === 'parceiro-fly'); }
+        else if (activeRestSubtab === 'indicacoes') { list = list.filter(r => r.status === 'indicacao-aprovada' || (!r.isParceiro && r.status === 'ativo')); }
+        else if (activeRestSubtab === 'brasileiros') { list = list.filter(r => r.temBrasileira); }
+        else if (activeRestSubtab === 'premium') { list = list.filter(r => r.status === 'premium' || r.faixaPreco === '$$$$'); }
+        else if (activeRestSubtab === 'comissoes') { renderComissoes(el); return; }
+        else if (activeRestSubtab === 'mkt-rest') { renderMidiaGallery(el, list.flatMap(r=>r.galeria||[])); return; }
+        el.innerHTML = `
+          <div class="alim-filters">
+            <input class="alim-search" id="alim-rest-search" placeholder="Buscar restaurante, cozinha, região…">
+            <select id="alim-rest-faixa"><option value="">Faixa de Preço</option><option>$</option><option>$$</option><option>$$$</option><option>$$$$</option></select>
+            <select id="alim-rest-status"><option value="">Todos os Status</option>${['ativo','parceiro-fly','em-negociacao','indicacao-aprovada','evitar','premium','arquivado'].map(s=>`<option>${s}</option>`).join('')}</select>
+          </div>
+          <div class="alim-grid" id="alim-rest-grid"></div>`;
+        renderRestGrid(list);
+        document.getElementById('alim-rest-search')?.addEventListener('input', () => applyRestFilters(list));
+        document.getElementById('alim-rest-faixa')?.addEventListener('change', () => applyRestFilters(list));
+        document.getElementById('alim-rest-status')?.addEventListener('change', () => applyRestFilters(list));
+      }
+
+      function applyRestFilters(baseList) {
+        const q = (document.getElementById('alim-rest-search')?.value||'').toLowerCase();
+        const fx = document.getElementById('alim-rest-faixa')?.value||'';
+        const st = document.getElementById('alim-rest-status')?.value||'';
+        let list = baseList;
+        if (q) list = list.filter(r=>(r.nome+r.tipoCozinha+r.regiao).toLowerCase().includes(q));
+        if (fx) list = list.filter(r=>r.faixaPreco===fx);
+        if (st) list = list.filter(r=>r.status===st);
+        renderRestGrid(list);
+      }
+
+      function renderRestGrid(list) {
+        const grid = document.getElementById('alim-rest-grid');
+        if (!grid) return;
+        if (!list.length) { grid.innerHTML = `<div class="alim-empty"><div class="alim-empty-ico">🍜</div><h3>Nenhum restaurante</h3><p>Adicione restaurantes usando o botão acima.</p></div>`; return; }
+        grid.innerHTML = list.map(r => `
+          <div class="alim-card" data-act="detail-rest" data-id="${esc(r.id||'')}">
+            <div class="alim-card-media">${r.foto ? `<img src="${esc(r.foto)}" alt="${esc(r.nome||'')}">` : '🍜'}
+              <span class="alim-card-status alim-status-${r.status||'ativo'}">${esc(r.status||'ativo')}</span>
+            </div>
+            <div class="alim-card-body">
+              <div class="alim-card-title">${esc(r.nome||'Restaurante')}</div>
+              <div class="alim-card-meta">
+                <span class="alim-chip">${esc(r.tipoCozinha||'—')}</span>
+                <span class="alim-chip muted">${esc(r.faixaPreco||'—')}</span>
+                ${r.temBrasileira?'<span class="alim-chip green">🇧🇷 Brasileira</span>':''}
+                ${r.isParceiro?'<span class="alim-chip green">⭐ Parceiro</span>':''}
+              </div>
+              <p style="font-size:12px;color:rgba(255,255,255,.6);margin:4px 0 0;">${esc(r.regiao||'')}${r.regiao&&r.cidade?', ':''}${esc(r.cidade||'Dubai')}</p>
+              <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;font-size:12px;">
+                ${r.serveAlmoco?'<span class="alim-chip muted">☀️ Almoço</span>':''}
+                ${r.serveJantar?'<span class="alim-chip muted">🌙 Jantar</span>':''}
+                ${r.temReserva?'<span class="alim-chip muted">📅 Reserva</span>':''}
+                ${r.temRooftop?'<span class="alim-chip muted">🌆 Rooftop</span>':''}
+              </div>
+              <div class="alim-card-prices">
+                <div><div class="lbl">Preço Médio</div><strong>${fmtBRL(r.precoMedioPessoa)}/px</strong></div>
+                ${r.isParceiro?`<div class="pos"><div class="lbl">Comissão</div><strong>${esc(r.comissao||'—')}</strong></div>`:''}
+                ${r.cupom?`<div><div class="lbl">Cupom</div><strong>${esc(r.cupom)}</strong></div>`:''}
+              </div>
+              <div class="alim-card-actions">
+                ${r.googleMaps?`<button class="apple-btn small" onclick="window.open('${esc(r.googleMaps)}','_blank')">🗺️ Maps</button>`:''}
+                <button class="apple-btn small" data-act="edit-rest" data-id="${esc(r.id||'')}">Editar</button>
+              </div>
+            </div>
+          </div>`).join('');
+      }
+
+      function renderRestCards(list) {
+        return `<div class="alim-grid">${list.map(r=>`
+          <div class="alim-card" data-act="detail-rest" data-id="${esc(r.id||'')}">
+            <div class="alim-card-media">${r.foto?`<img src="${esc(r.foto)}" alt="${esc(r.nome||'')}">` : '🍜'}
+              <span class="alim-card-status alim-status-${r.status||'ativo'}">${esc(r.status||'ativo')}</span>
+            </div>
+            <div class="alim-card-body">
+              <div class="alim-card-title">${esc(r.nome||'Restaurante')}</div>
+              <div class="alim-card-meta"><span class="alim-chip">${esc(r.tipoCozinha||'—')}</span><span class="alim-chip muted">${esc(r.faixaPreco||'—')}</span></div>
+              <p style="font-size:12px;color:rgba(255,255,255,.6);margin:4px 0 0;">${esc(r.regiao||'')} · ${esc(r.cidade||'Dubai')}</p>
+              ${r.googleMaps?`<div style="margin-top:8px"><button class="apple-btn small" onclick="window.open('${esc(r.googleMaps)}','_blank')">🗺️ Abrir no Maps</button></div>`:''}
+            </div>
+          </div>`).join('')}</div>`;
+      }
+
+      function renderComissoes(el) {
+        const parcs = item.restaurantes.filter(r => r.isParceiro || r.status === 'parceiro-fly' || r.status === 'em-negociacao');
+        el.innerHTML = `
+          <div class="alim-block">
+            <div class="alim-block-head"><h3>Comissões e Cupons — Parceiros Fly</h3></div>
+            ${parcs.length===0 ? `<div class="alim-empty"><div class="alim-empty-ico">💰</div><h3>Nenhum parceiro ainda</h3><p>Negocie parcerias com restaurantes e marque como parceiro.</p></div>` :
+            `<div style="overflow-x:auto"><table class="alim-table">
+              <thead><tr><th>Restaurante</th><th>Status</th><th>Tipo Parceria</th><th>Comissão</th><th>Cupom</th><th>Desconto</th><th>Validade</th><th>Próxima Ação</th></tr></thead>
+              <tbody>${parcs.map(r=>`<tr>
+                <td><strong>${esc(r.nome||'—')}</strong></td>
+                <td>${statusBadge(r.status||'ativo')}</td>
+                <td>${esc(r.tipoParceria||'—')}</td>
+                <td class="pos">${esc(r.comissao||'—')}</td>
+                <td>${esc(r.cupom||'—')}</td>
+                <td>${esc(r.desconto||'—')}</td>
+                <td>${esc(r.validadeParceria||'—')}</td>
+                <td>${esc(r.proximaAcao||'—')}</td>
+              </tr>`).join('')}</tbody>
+            </table></div>`}`;
+      }
+
+      // ── RESTAURANTES PARCEIROS (standalone) ──────────────────────
+      function renderRestaurantesParceirosTab() {
+        const parcs = item.restaurantes.filter(r => r.isParceiro || r.status === 'parceiro-fly');
+        contentEl.innerHTML = `
+          <div class="alim-kpi-row">
+            <div class="alim-kpi"><div class="lbl">Total Parceiros</div><strong>${parcs.length}</strong></div>
+            <div class="alim-kpi"><div class="lbl">Ativos</div><strong>${parcs.filter(r=>r.status==='parceiro-fly').length}</strong></div>
+            <div class="alim-kpi"><div class="lbl">Em Negociação</div><strong>${item.restaurantes.filter(r=>r.status==='em-negociacao').length}</strong></div>
+          </div>
+          <div class="alim-grid">${parcs.length===0?
+            `<div class="alim-empty"><div class="alim-empty-ico">🤝</div><h3>Nenhum parceiro ainda</h3><p>Negocie parcerias com restaurantes de Dubai.</p></div>`:
+            parcs.map(r=>`
+              <div class="alim-card" data-act="detail-rest" data-id="${esc(r.id||'')}">
+                <div class="alim-card-media">${r.foto?`<img src="${esc(r.foto)}" alt="${esc(r.nome||'')}">`:' 🤝'}
+                  <span class="alim-card-status alim-status-parceiro-fly">Parceiro</span>
+                </div>
+                <div class="alim-card-body">
+                  <div class="alim-card-title">${esc(r.nome||'—')}</div>
+                  <div class="alim-card-meta"><span class="alim-chip">${esc(r.tipoCozinha||'—')}</span><span class="alim-chip muted">${esc(r.faixaPreco||'—')}</span></div>
+                  <div class="alim-card-prices">
+                    <div><div class="lbl">Comissão</div><strong>${esc(r.comissao||'—')}</strong></div>
+                    <div><div class="lbl">Cupom</div><strong>${esc(r.cupom||'—')}</strong></div>
+                    <div><div class="lbl">Validade</div><strong>${esc(r.validadeParceria||'—')}</strong></div>
+                  </div>
+                  <div class="alim-card-actions">
+                    <button class="apple-btn small" data-act="edit-rest" data-id="${esc(r.id||'')}">Editar</button>
+                  </div>
+                </div>
+              </div>`).join('')}</div>`;
+      }
+
+      // ── PEDIDOS E RESERVAS tab ───────────────────────────────────
+      function renderPedidosReservasTab() {
+        contentEl.innerHTML = `
+          <div class="alim-kpi-row">
+            <div class="alim-kpi"><div class="lbl">Total Pedidos</div><strong>${item.pedidos.length}</strong></div>
+            <div class="alim-kpi"><div class="lbl">Entregues</div><strong>${item.pedidos.filter(p=>p.statusPedido==='entregue').length}</strong></div>
+            <div class="alim-kpi"><div class="lbl">Atrasados</div><strong style="color:var(--alim-neg)">${item.pedidos.filter(p=>p.statusPedido==='atrasado').length}</strong></div>
+            <div class="alim-kpi"><div class="lbl">Cancelados</div><strong style="color:rgba(255,255,255,.5)">${item.pedidos.filter(p=>p.statusPedido==='cancelado').length}</strong></div>
+          </div>
+          <div class="alim-filters">
+            <input class="alim-search" id="alim-pr-search" placeholder="Buscar pedido…">
+            <select id="alim-pr-pacote"><option value="">Todos os Pacotes</option>${PACOTES.map(p=>`<option>${p}</option>`).join('')}</select>
+            <select id="alim-pr-status"><option value="">Todos os Status</option>${Object.entries(STATUS_PEDIDO_LABELS).map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>
+          </div>
+          <div id="alim-pr-wrap">${renderPedidosTable(item.pedidos)}</div>`;
+        document.getElementById('alim-pr-search')?.addEventListener('input', filterPR);
+        document.getElementById('alim-pr-pacote')?.addEventListener('change', filterPR);
+        document.getElementById('alim-pr-status')?.addEventListener('change', filterPR);
+        function filterPR() {
+          const q=(document.getElementById('alim-pr-search')?.value||'').toLowerCase();
+          const pk=document.getElementById('alim-pr-pacote')?.value||'';
+          const st=document.getElementById('alim-pr-status')?.value||'';
+          let list=item.pedidos;
+          if(q) list=list.filter(p=>(p.cliente+p.hotel+p.prato).toLowerCase().includes(q));
+          if(pk) list=list.filter(p=>p.pacote===pk);
+          if(st) list=list.filter(p=>p.statusPedido===st);
+          const w=document.getElementById('alim-pr-wrap');
+          if(w) w.innerHTML=renderPedidosTable(list);
+        }
+      }
+
+      // ── CUSTOS E PERFORMANCE tab ─────────────────────────────────
+      function renderCustosPerformanceTab() {
+        const total = item.pedidos.reduce((s,p)=>s+(Number(p.custoBase)||0),0);
+        const totalUp = item.pedidos.reduce((s,p)=>s+(Number(p.valorUpsell)||0),0);
+        const porPacote = {};
+        const porHotel = {};
+        const porDia = {};
+        item.pedidos.forEach(p => {
+          if(p.pacote) { porPacote[p.pacote] = (porPacote[p.pacote]||0)+(Number(p.custoBase)||0); }
+          if(p.hotel) { porHotel[p.hotel] = (porHotel[p.hotel]||0)+(Number(p.custoBase)||0); }
+          const dia = (p.dataRefeicao||'').slice(0,10);
+          if(dia) { porDia[dia] = (porDia[dia]||0)+(Number(p.custoBase)||0); }
+        });
+        contentEl.innerHTML = `
+          <div class="alim-kpi-row">
+            <div class="alim-kpi"><div class="lbl">Custo Total Acumulado</div><strong>${fmtBRL(total)}</strong></div>
+            <div class="alim-kpi"><div class="lbl">Upsell Total Acumulado</div><strong>${fmtBRL(totalUp)}</strong></div>
+            <div class="alim-kpi"><div class="lbl">Margem Upsell</div><strong>${total>0?Math.round(totalUp/total*100)+'%':'—'}</strong></div>
+            <div class="alim-kpi"><div class="lbl">Pedidos Registrados</div><strong>${item.pedidos.length}</strong></div>
+          </div>
+          <div class="alim-rank-block">
+            <h4>💼 Custo por Pacote</h4>
+            ${Object.keys(porPacote).length===0?'<p style="color:rgba(255,255,255,.5);font-size:13px">Nenhum dado ainda.</p>':
+            `<ol>${Object.entries(porPacote).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<li><span>${esc(k)}</span><strong>${fmtBRL(v)}</strong></li>`).join('')}</ol>`}
+          </div>
+          <div class="alim-rank-block">
+            <h4>🏨 Custo por Hotel</h4>
+            ${Object.keys(porHotel).length===0?'<p style="color:rgba(255,255,255,.5);font-size:13px">Nenhum dado ainda.</p>':
+            `<ol>${Object.entries(porHotel).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>`<li><span>${esc(k)}</span><strong>${fmtBRL(v)}</strong></li>`).join('')}</ol>`}
+          </div>
+          <div class="alim-rank-block">
+            <h4>📅 Custo por Dia (últimos 14 dias)</h4>
+            ${Object.keys(porDia).length===0?'<p style="color:rgba(255,255,255,.5);font-size:13px">Nenhum dado ainda.</p>':
+            `<ol>${Object.entries(porDia).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,14).map(([k,v])=>`<li><span>${esc(k)}</span><strong>${fmtBRL(v)}</strong></li>`).join('')}</ol>`}
+          </div>
+          <div class="alim-rank-block">
+            <h4>🍖 Brazilian Meal por Pacote — Inclusão e Custo</h4>
+            <div style="overflow-x:auto"><table class="alim-table">
+              <thead><tr><th>Pacote</th><th>Pedidos</th><th>Custo Total</th><th>Upsell</th><th>Média Entrega (min)</th><th>Pratos Únicos</th></tr></thead>
+              <tbody>${PACOTES.map(pk => {
+                const pkPeds = item.pedidos.filter(p=>p.pacote===pk);
+                const pkCusto = pkPeds.reduce((s,p)=>s+(Number(p.custoBase)||0),0);
+                const pkUpsell = pkPeds.reduce((s,p)=>s+(Number(p.valorUpsell)||0),0);
+                const pratosUnicos = [...new Set(pkPeds.map(p=>p.prato).filter(Boolean))].length;
+                return `<tr>
+                  <td><strong>${esc(pk)}</strong></td>
+                  <td style="text-align:center">${pkPeds.length}</td>
+                  <td class="pos">${fmtBRL(pkCusto)}</td>
+                  <td class="warn">${fmtBRL(pkUpsell)}</td>
+                  <td>—</td>
+                  <td style="text-align:center">${pratosUnicos}</td>
+                </tr>`;}).join('')}</tbody>
+            </table></div>
+          </div>
+          <div class="alim-rank-block">
+            <h4>🤝 Comissão Restaurantes Parceiros</h4>
+            ${(function(){
+              const parcs = item.restaurantes.filter(r=>r.isParceiro||r.status==='parceiro-fly');
+              if(!parcs.length) return '<p style="color:rgba(255,255,255,.5);font-size:13px">Nenhum parceiro registrado.</p>';
+              return '<div style="overflow-x:auto"><table class="alim-table"><thead><tr><th>Restaurante</th><th>Comissão</th><th>Cupom</th><th>Tipo Parceria</th><th>Status</th></tr></thead><tbody>'+parcs.map(r=>'<tr><td><strong>'+esc(r.nome||'—')+'</strong></td><td class="pos">'+esc(r.comissao||'—')+'</td><td>'+esc(r.cupom||'—')+'</td><td>'+esc(r.tipoParceria||'—')+'</td><td>'+statusBadge(r.status||'ativo')+'</td></tr>').join('')+'</tbody></table></div>';
+            })()}
+          </div>
+          <div class="alim-rank-block">
+            <h4>🏨 Média de Entrega por Hotel</h4>
+            ${item.logistica.length===0?'<p style="color:rgba(255,255,255,.5);font-size:13px">Nenhum hotel cadastrado na logística.</p>':
+            `<div style="overflow-x:auto"><table class="alim-table"><thead><tr><th>Hotel</th><th>Tempo Médio</th><th>Entrega Direta</th><th>Base</th><th>Status</th></tr></thead><tbody>${item.logistica.map(l=>`<tr><td><strong>${esc(l.hotel||'—')}</strong></td><td>${l.tempoMedioEntrega||'—'} min</td><td>${l.entregaDireta!==false?'<span class="alim-chip green">Sim</span>':'<span class="alim-chip red">Não</span>'}</td><td>${esc(l.baseResponsavel||'—')}</td><td>${statusBadge(l.status||'operacional')}</td></tr>`).join('')}</tbody></table></div>`}
+          </div>`;
+
+      }
+
+      // ── MARKETING E MÍDIA tab ────────────────────────────────────
+      function renderMidiaGallery(el, customList) {
+        const list = customList !== undefined ? customList : item.midias;
+        if (!el) el = contentEl;
+        el.innerHTML = `
+          <div class="alim-block-head" style="margin-bottom:14px">
+            <h3 style="color:var(--alim-orange-b);font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700;margin:0;">Galeria de Mídia</h3>
+            <button class="apple-btn small" data-act="add-midia">＋ Adicionar Mídia</button>
+          </div>
+          ${list.length===0?`<div class="alim-empty"><div class="alim-empty-ico">📸</div><h3>Nenhuma mídia</h3><p>Adicione fotos, vídeos e materiais de marketing.</p></div>`:
+          `<div class="alim-mkt-grid">${list.map((m,i)=>`
+            <div class="alim-mkt-card" data-idx="${i}">
+              <div class="alim-mkt-media" style="${m.url?`background-image:url('${esc(m.url)}')`:''}">
+                ${!m.url?'📸':''}
+              </div>
+              <div class="alim-mkt-name">${esc(m.nome||m.tipo||'Mídia')}</div>
+            </div>`).join('')}</div>`}`;
+      }
+
+      function renderMarketingMidiaTab() {
+        renderMidiaGallery(contentEl, undefined);
+      }
+
+      // ── ALERTAS JAMES tab ─────────────────────────────────────────
+      function renderAlertasJamesTab() {
+        const alerts = [];
+        const tomorrow = new Date(Date.now()+86400000).toISOString().slice(0,10);
+        const hoje = item.pedidos.filter(p=>(p.dataRefeicao||'').slice(0,10)===today);
+        const amanha = item.pedidos.filter(p=>(p.dataRefeicao||'').slice(0,10)===tomorrow);
+        const atrasados = item.pedidos.filter(p=>p.statusPedido==='atrasado');
+        const problemas = item.pedidos.filter(p=>p.statusPedido==='problema');
+        const hoteisCadastrados = item.logistica.map(l=>l.hotel?.toLowerCase());
+        // ── ALERTAS BRAZILIAN MEAL ──
+        // 1. Pedidos atrasados
+        if (atrasados.length>0) alerts.push({sev:'high',ico:'⏰',msg:`${atrasados.length} pedido(s) com status ATRASADO`,det:'Verificar entregador e rota imediatamente.'});
+        // 2. Problemas
+        if (problemas.length>0) alerts.push({sev:'high',ico:'🚨',msg:`${problemas.length} pedido(s) com PROBLEMA na entrega`,det:'Acionar base de operações.'});
+        // 3. Pedidos amanhã sem confirmação
+        const amanhaSemConf = amanha.filter(p=>p.statusPedido==='solicitado');
+        if (amanhaSemConf.length>0) alerts.push({sev:'high',ico:'📋',msg:`${amanhaSemConf.length} pedido(s) para AMANHÃ sem confirmação`,det:'Confirmar com operação antes do prazo.'});
+        // 4. Pedido em hotel fora da rota
+        const foraRota = item.pedidos.filter(p=>p.hotel && !hoteisCadastrados.includes(p.hotel.toLowerCase()) && !['entregue','cancelado'].includes(p.statusPedido));
+        if (foraRota.length>0) alerts.push({sev:'high',ico:'🗺️',msg:`${foraRota.length} pedido(s) em hotel SEM rota de entrega cadastrada`,det:'Cadastrar hotel na logística ou definir ponto de retirada.'});
+        // 5. Cliente sem hotel
+        const semHotel = item.pedidos.filter(p=>!p.hotel && !['entregue','cancelado'].includes(p.statusPedido));
+        if (semHotel.length>0) alerts.push({sev:'high',ico:'🏨',msg:`${semHotel.length} pedido(s) sem hotel cadastrado`,det:'Verificar dados do cliente e pacote.'});
+        // 6. Pedido sem prato
+        const semPrato = item.pedidos.filter(p=>!p.prato && !['cancelado'].includes(p.statusPedido));
+        if (semPrato.length>0) alerts.push({sev:'medium',ico:'🍽️',msg:`${semPrato.length} pedido(s) sem prato selecionado`,det:'Entrar em contato com o cliente.'});
+        // 7. Pedido sem horário
+        const semHorario = item.pedidos.filter(p=>!p.horario && !['entregue','cancelado'].includes(p.statusPedido));
+        if (semHorario.length>0) alerts.push({sev:'medium',ico:'🕐',msg:`${semHorario.length} pedido(s) sem horário definido`,det:'Definir horário de entrega.'});
+        // 8. Upsell sem pagamento
+        const upsellPend = item.pedidos.filter(p=>(Number(p.valorUpsell)>0) && p.upsellPagamento!=='pago' && !['cancelado'].includes(p.statusPedido));
+        if (upsellPend.length>0) alerts.push({sev:'medium',ico:'💳',msg:`${upsellPend.length} pedido(s) com upsell PENDENTE de pagamento`,det:`Valor total pendente: ${fmtBRL(upsellPend.reduce((s,p)=>s+(Number(p.valorUpsell)||0),0))}`});
+        // 9. Pratos indisponíveis
+        const indisponiveis = item.pratos.filter(p=>p.status==='indisponivel');
+        if (indisponiveis.length>0) alerts.push({sev:'medium',ico:'🚫',msg:`${indisponiveis.length} prato(s) indisponível no cardápio`,det:'Atualizar menu ou repor insumos: '+indisponiveis.map(p=>p.nome).join(', ')});
+        // 10. Muitos pedidos no mesmo horário
+        const horariosHoje = {};
+        hoje.forEach(p=>{if(p.horario)horariosHoje[p.horario]=(horariosHoje[p.horario]||0)+1;});
+        Object.entries(horariosHoje).forEach(([h,c])=>{if(c>=5) alerts.push({sev:'medium',ico:'⚡',msg:`${c} pedidos concentrados às ${h} hoje`,det:'Cozinha pode ficar sobrecarregada. Considerar preparo antecipado.'});});
+        // 11. Restrição alimentar vs prato incompatível
+        const restricoes = item.pedidos.filter(p=>p.restricaoAlimentar && p.prato && !['cancelado'].includes(p.statusPedido));
+        if (restricoes.length>0) alerts.push({sev:'low',ico:'⚠️',msg:`${restricoes.length} pedido(s) com restrição alimentar registrada`,det:'Verificar compatibilidade com os pratos: '+restricoes.map(p=>p.cliente+': '+p.restricaoAlimentar).join('; ')});
+        // 12. Hotel exige ponto específico
+        const pontoEspecifico = item.logistica.filter(l=>l.precisaRetiradaBase);
+        if (pontoEspecifico.length>0) alerts.push({sev:'low',ico:'📍',msg:`${pontoEspecifico.length} hotel(is) exigem entrega em ponto específico / base`,det:pontoEspecifico.map(l=>l.hotel).join(', ')});
+        // 13. Base não definida
+        const semBase = item.logistica.filter(l=>!l.baseResponsavel);
+        if (semBase.length>0) alerts.push({sev:'medium',ico:'🏗️',msg:`${semBase.length} hotel(is) sem base responsável definida`,det:'Configurar na logística: '+semBase.map(l=>l.hotel).join(', ')});
+        // 14. Rota inativa
+        if (item.logistica.filter(l=>l.status==='inativo').length>0) alerts.push({sev:'medium',ico:'🗺️',msg:`${item.logistica.filter(l=>l.status==='inativo').length} rota(s) de entrega inativa`,det:'Rever logística hoteleira.'});
+        // 15. Pendentes hoje (geral)
+        const pendHoje = hoje.filter(p=>!['entregue','cancelado'].includes(p.statusPedido)).length;
+        if (pendHoje>5) alerts.push({sev:'medium',ico:'📋',msg:`${pendHoje} pedidos pendentes hoje`,det:'Verificar fila de produção e capacidade.'});
+        // ── ALERTAS RESTAURANTES GERAIS ──
+        // 16. Parceiro sem contrato
+        const semContrato = item.restaurantes.filter(r=>(r.isParceiro||r.status==='parceiro-fly') && !r.contratoUrl);
+        if (semContrato.length>0) alerts.push({sev:'medium',ico:'📄',msg:`${semContrato.length} restaurante(s) parceiro sem contrato registrado`,det:semContrato.map(r=>r.nome).join(', ')});
+        // 17. Parceiro sem contato atualizado
+        const semContatoParceiro = item.restaurantes.filter(r=>(r.isParceiro||r.status==='parceiro-fly') && !r.whatsapp && !r.contato);
+        if (semContatoParceiro.length>0) alerts.push({sev:'low',ico:'📞',msg:`${semContatoParceiro.length} parceiro(s) sem contato atualizado`,det:semContatoParceiro.map(r=>r.nome).join(', ')});
+        // 18. Restaurante muito indicado sem parceria
+        const muitoIndicado = item.restaurantes.filter(r=>!r.isParceiro && r.status!=='parceiro-fly' && r.status==='indicacao-aprovada');
+        if (muitoIndicado.length>3) alerts.push({sev:'low',ico:'🤝',msg:`${muitoIndicado.length} restaurante(s) aprovados sem parceria`,det:'Considerar negociar parceria com: '+muitoIndicado.slice(0,5).map(r=>r.nome).join(', ')});
+        // 19. Restaurante sem foto/vídeo
+        const semMidia = item.restaurantes.filter(r=>!r.foto && !r.video && r.status!=='arquivado' && r.status!=='evitar');
+        if (semMidia.length>0) alerts.push({sev:'low',ico:'📸',msg:`${semMidia.length} restaurante(s) sem foto ou vídeo`,det:'Adicionar conteúdo visual para marketing.'});
+        // 20. Premium sem conteúdo visual
+        const premiumSemMidia = item.restaurantes.filter(r=>(r.status==='premium'||r.faixaPreco==='$$$$') && !r.foto);
+        if (premiumSemMidia.length>0) alerts.push({sev:'low',ico:'💎',msg:`${premiumSemMidia.length} restaurante(s) premium sem foto`,det:'Conteúdo visual é essencial para indicação premium.'});
+        // 21. Em negociação
+        const emNeg = item.restaurantes.filter(r=>r.status==='em-negociacao');
+        if (emNeg.length>0) alerts.push({sev:'low',ico:'🤝',msg:`${emNeg.length} restaurante(s) em negociação de parceria`,det:'Acompanhar processo: '+emNeg.map(r=>r.nome).join(', ')});
+        // ALL OK
+        if (alerts.length===0) alerts.push({sev:'low',ico:'✅',msg:'Tudo operacional — nenhum alerta crítico.',det:`Checagem em: ${new Date().toLocaleTimeString('pt-BR')}`});
+        const bmAlerts = alerts.filter(a=>!['📄','📞','🤝','📸','💎'].includes(a.ico) || a.ico==='🤝'&&a.msg.includes('negociação')?false:true);
+        contentEl.innerHTML = `
+          <div class="alim-callout success">🤖 James monitorando ${item.pedidos.length} pedidos · ${item.restaurantes.length} restaurantes · ${item.pratos.length} pratos no cardápio.</div>
+          <div class="alim-block"><div class="alim-block-head"><h3>🍖 Alertas Brazilian Meal</h3></div>
+            <div class="alim-alerts">${alerts.filter(a=>['⏰','🚨','📋','🗺️','🏨','🍽️','🕐','💳','🚫','⚡','⚠️','📍','🏗️','✅'].includes(a.ico)).map(a=>`
+              <div class="alim-alert sev-${a.sev}"><div class="alim-alert-ico">${a.ico}</div><div class="alim-alert-body"><div class="alim-alert-msg">${esc(a.msg)}</div><div class="alim-alert-atr">${esc(a.det)}</div></div></div>`).join('')}
+            </div>
+          </div>
+          <div class="alim-block"><div class="alim-block-head"><h3>🗺️ Alertas Restaurantes Gerais</h3></div>
+            <div class="alim-alerts">${alerts.filter(a=>['📄','📞','📸','💎'].includes(a.ico) || (a.ico==='🤝'&&a.msg.includes('parceria'))).map(a=>`
+              <div class="alim-alert sev-${a.sev}"><div class="alim-alert-ico">${a.ico}</div><div class="alim-alert-body"><div class="alim-alert-msg">${esc(a.msg)}</div><div class="alim-alert-atr">${esc(a.det)}</div></div></div>`).join('')}
+              ${alerts.filter(a=>['📄','📞','📸','💎'].includes(a.ico)||(a.ico==='🤝'&&a.msg.includes('parceria'))).length===0?'<div class="alim-alert sev-low"><div class="alim-alert-ico">✅</div><div class="alim-alert-body"><div class="alim-alert-msg">Restaurantes OK</div><div class="alim-alert-atr">Sem alertas pendentes.</div></div></div>':''}
+            </div>
+          </div>
+          <div style="margin-top:20px">
+            <button class="apple-btn" data-act="james-chat">🤖 Abrir James para Análise Alimentação</button>
+          </div>`;
+      }
+
+      // ── RENDER ACTIVE TAB ─────────────────────────────────────────
+      function renderTabContent() {
+        contentEl.innerHTML = '';
+        if (activeMainTab === 'brazilian-meal') { renderBrazilianMealTab(); return; }
+        if (activeMainTab === 'restaurantes-gerais') { renderRestaurantesGeraisTab(); return; }
+        if (activeMainTab === 'restaurantes-parceiros') { renderRestaurantesParceirosTab(); return; }
+        if (activeMainTab === 'pedidos-reservas') { renderPedidosReservasTab(); return; }
+        if (activeMainTab === 'custos-performance') { renderCustosPerformanceTab(); return; }
+        if (activeMainTab === 'mkt-midia') { renderMarketingMidiaTab(); return; }
+        if (activeMainTab === 'alertas-james') { renderAlertasJamesTab(); return; }
+      }
+
+      // ── MODALS ────────────────────────────────────────────────────
+      function openModal(html) {
+        const ov = document.createElement('div');
+        ov.className = 'alim-modal-overlay';
+        ov.innerHTML = `<div class="alim-modal">${html}</div>`;
+        document.body.appendChild(ov);
+        ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+        return ov;
+      }
+
+      function openPedidoForm(existing) {
+        const p = existing || {};
+        const isEdit = !!existing;
+        const ov = openModal(`
+          <div class="alim-modal-head">
+            <h3>${isEdit ? 'Editar Pedido' : 'Novo Pedido'}</h3>
+            <button class="alim-modal-close">✕</button>
+          </div>
+          <div class="alim-modal-body">
+            <div class="alim-form-section"><h4>Cliente <button type="button" class="apple-btn small" id="af-buscar-hosp" style="float:right;font-size:10px">🏨 Buscar do Hospedagem</button></h4>
+              <div class="alim-form-grid">
+                <label>Nome do Cliente<input id="af-cliente" value="${esc(p.cliente||'')}"></label>
+                <label>Grupo / Família<input id="af-grupo" value="${esc(p.grupo||'')}"></label>
+                <label>Pacote<select id="af-pacote">${PACOTES.map(pk=>`<option${p.pacote===pk?' selected':''}>${pk}</option>`).join('')}</select></label>
+                <label>Hotel<input id="af-hotel" value="${esc(p.hotel||'')}"></label>
+                <label>Quarto / Apto<input id="af-quarto" value="${esc(p.quarto||'')}"></label>
+              </div>
+            </div>
+            <div class="alim-form-section"><h4>Refeição</h4>
+              <div class="alim-form-grid">
+                <label>Data da Refeição<input type="date" id="af-data" value="${esc(p.dataRefeicao||today)}"></label>
+                <label>Horário<input id="af-horario" placeholder="Ex: 13:00" value="${esc(p.horario||'')}"></label>
+                <label>Tipo<select id="af-tipo"><option value="almoco"${p.tipo==='almoco'?' selected':''}>Almoço</option><option value="jantar"${p.tipo==='jantar'?' selected':''}>Jantar</option><option value="lanche"${p.tipo==='lanche'?' selected':''}>Lanche</option></select></label>
+                <label>Prato<input id="af-prato" list="af-prato-list" value="${esc(p.prato||'')}">
+                  <datalist id="af-prato-list">${item.pratos.map(pr=>`<option value="${esc(pr.nome||'')}"></option>`).join('')}</datalist>
+                </label>
+                <label>Quantidade<input type="number" id="af-qty" min="1" value="${p.quantidade||1}"></label>
+                <label>Adicionais<input id="af-adicionais" value="${esc(p.adicionais||'')}"></label>
+                <label>Bebidas<input id="af-bebidas" value="${esc(p.bebidas||'')}"></label>
+                <label class="full">Observações<textarea id="af-obs" rows="2">${esc(p.observacoes||'')}</textarea></label>
+              </div>
+            </div>
+            <div class="alim-form-section"><h4>Upsell / Extras</h4>
+              <div class="alim-form-grid">
+                <label>Item Extra / Upsell<input id="af-upsell-item" placeholder="Ex: Coca-Cola, Sobremesa, Porção Extra" value="${esc(p.upsellItem||'')}"></label>
+                <label>Qtd Upsell<input type="number" id="af-upsell-qty" value="${p.upsellQtd||0}" min="0"></label>
+                <label>Valor Cobrado (R$)<input type="number" id="af-upsell" value="${p.valorUpsell||0}"></label>
+                <label>Custo Fly Upsell (R$)<input type="number" id="af-upsell-custo" value="${p.upsellCustoFly||0}"></label>
+                <label>Status Pagamento Upsell<select id="af-upsell-pag"><option value=""${!p.upsellPagamento?' selected':''}>—</option><option value="pago"${p.upsellPagamento==='pago'?' selected':''}>Pago</option><option value="pendente"${p.upsellPagamento==='pendente'?' selected':''}>Pendente</option><option value="cortesia"${p.upsellPagamento==='cortesia'?' selected':''}>Cortesia</option></select></label>
+                <label>Forma de Pagamento<input id="af-upsell-forma" placeholder="Pix, Cartão, Dinheiro" value="${esc(p.upsellFormaPagamento||'')}"></label>
+              </div>
+            </div>
+            <div class="alim-form-section"><h4>Status e Logística</h4>
+              <div class="alim-form-grid">
+                <label>Custo Base (R$)<input type="number" id="af-custo" value="${p.custoBase||0}"></label>
+                <label>Status do Pedido<select id="af-status">${Object.entries(STATUS_PEDIDO_LABELS).map(([v,l])=>`<option value="${v}"${p.statusPedido===v?' selected':''}>${l}</option>`).join('')}</select></label>
+                <label>Status da Entrega<select id="af-st-entrega"><option value=""${!p.statusEntrega?' selected':''}>—</option><option value="aguardando"${p.statusEntrega==='aguardando'?' selected':''}>Aguardando</option><option value="saiu-entrega"${p.statusEntrega==='saiu-entrega'?' selected':''}>Saiu p/ Entrega</option><option value="entregue"${p.statusEntrega==='entregue'?' selected':''}>Entregue</option><option value="atrasado"${p.statusEntrega==='atrasado'?' selected':''}>Atrasado</option><option value="problema"${p.statusEntrega==='problema'?' selected':''}>Problema</option></select></label>
+                <label>Entregador<input id="af-entregador" value="${esc(p.entregador||'')}"></label>
+                <label>Base Responsável<input id="af-base" value="${esc(p.baseResponsavel||'')}"></label>
+                <label>Restrição Alimentar<input id="af-restricao" placeholder="Ex: sem glúten, vegetariano" value="${esc(p.restricaoAlimentar||'')}"></label>
+              </div>
+            </div>
+          </div>
+          <div class="alim-modal-actions">
+            <button class="apple-btn ghost" data-act="cancel-modal">Cancelar</button>
+            <button class="apple-btn" data-act="save-pedido">Salvar Pedido</button>
+          </div>`);
+        ov.querySelector('.alim-modal-close').addEventListener('click', () => ov.remove());
+        ov.querySelector('[data-act="cancel-modal"]').addEventListener('click', () => ov.remove());
+        // ── CONEXÃO COM HOSPEDAGEM ──
+        ov.querySelector('#af-buscar-hosp')?.addEventListener('click', () => {
+          const api = window.__flyHospedagem;
+          if (!api) { alert('Módulo Hospedagem não encontrado.'); return; }
+          const hoteis = typeof api.hoteis === 'function' ? api.hoteis() : [];
+          if (!hoteis.length) { alert('Nenhum hotel cadastrado no módulo Hospedagem.'); return; }
+          const nomeCliente = ov.querySelector('#af-cliente').value.trim().toLowerCase();
+          let matched = null;
+          if (nomeCliente) {
+            for (const h of hoteis) {
+              if (Array.isArray(h.reservas)) {
+                const res = h.reservas.find(r => (r.cliente||'').toLowerCase().includes(nomeCliente));
+                if (res) { matched = { hotel: h.nome||h.name, pacote: res.pacote, quarto: res.quarto, checkIn: res.checkin||res.checkIn, checkOut: res.checkout||res.checkOut, pessoas: res.pessoas||res.qtdPessoas, restricao: res.restricaoAlimentar||'' }; break; }
+              }
+            }
+          }
+          if (matched) {
+            if (matched.hotel) ov.querySelector('#af-hotel').value = matched.hotel;
+            if (matched.pacote) { const sel = ov.querySelector('#af-pacote'); for(let i=0;i<sel.options.length;i++) if(sel.options[i].text===matched.pacote) sel.selectedIndex=i; }
+            if (matched.quarto) ov.querySelector('#af-quarto').value = matched.quarto;
+            if (matched.restricao) ov.querySelector('#af-restricao').value = matched.restricao;
+            alert('✅ Dados encontrados na Hospedagem!\nHotel: '+matched.hotel+(matched.quarto?'\nQuarto: '+matched.quarto:''));
+          } else {
+            const hotelList = hoteis.slice(0,10).map(h=>h.nome||h.name).join('\n');
+            alert('Cliente não encontrado nas reservas.\n\nHotéis disponíveis:\n'+hotelList);
+          }
+        });
+        ov.querySelector('[data-act="save-pedido"]').addEventListener('click', () => {
+          const obj = {
+            id: p.id || newId(),
+            cliente: ov.querySelector('#af-cliente').value.trim(),
+            grupo: ov.querySelector('#af-grupo').value.trim(),
+            pacote: ov.querySelector('#af-pacote').value,
+            hotel: ov.querySelector('#af-hotel').value.trim(),
+            quarto: ov.querySelector('#af-quarto').value.trim(),
+            dataRefeicao: ov.querySelector('#af-data').value,
+            horario: ov.querySelector('#af-horario').value.trim(),
+            tipo: ov.querySelector('#af-tipo').value,
+            prato: ov.querySelector('#af-prato').value.trim(),
+            quantidade: Number(ov.querySelector('#af-qty').value)||1,
+            adicionais: ov.querySelector('#af-adicionais').value.trim(),
+            bebidas: ov.querySelector('#af-bebidas').value.trim(),
+            observacoes: ov.querySelector('#af-obs').value.trim(),
+            upsellItem: ov.querySelector('#af-upsell-item').value.trim(),
+            upsellQtd: Number(ov.querySelector('#af-upsell-qty').value)||0,
+            valorUpsell: Number(ov.querySelector('#af-upsell').value)||0,
+            upsellCustoFly: Number(ov.querySelector('#af-upsell-custo').value)||0,
+            upsellPagamento: ov.querySelector('#af-upsell-pag').value,
+            upsellFormaPagamento: ov.querySelector('#af-upsell-forma').value.trim(),
+            custoBase: Number(ov.querySelector('#af-custo').value)||0,
+            statusPedido: ov.querySelector('#af-status').value,
+            statusEntrega: ov.querySelector('#af-st-entrega').value,
+            entregador: ov.querySelector('#af-entregador').value.trim(),
+            baseResponsavel: ov.querySelector('#af-base').value.trim(),
+            restricaoAlimentar: ov.querySelector('#af-restricao').value.trim(),
+            criadoEm: p.criadoEm || Date.now(),
+            atualizadoEm: Date.now()
+          };
+          if (isEdit) { const i = item.pedidos.findIndex(x=>x.id===p.id); if(i>=0) item.pedidos[i]=obj; else item.pedidos.push(obj); }
+          else { item.pedidos.push(obj); }
+          saveData();
+          ov.remove();
+          renderSummary();
+          renderTabContent();
+          window.dispatchEvent(new CustomEvent('fly:data-update',{detail:{entity:'alimentacao',action:'pedido-saved'}}));
+        });
+      }
+
+      function openPratoForm(existing) {
+        const p = existing || {};
+        const isEdit = !!existing;
+        const CATS = ['almoco','jantar','lanche','sobremesa','bebida','extra','combo','infantil','fitness'];
+        const ov = openModal(`
+          <div class="alim-modal-head">
+            <h3>${isEdit ? 'Editar Prato' : 'Novo Prato'}</h3>
+            <button class="alim-modal-close">✕</button>
+          </div>
+          <div class="alim-modal-body">
+            <div class="alim-form-section"><h4>Informações do Prato</h4>
+              <div class="alim-form-grid">
+                <label>Nome do Prato<input id="ap-nome" value="${esc(p.nome||'')}"></label>
+                <label>Categoria<select id="ap-cat">${CATS.map(c=>`<option${p.categoria===c?' selected':''}>${c}</option>`).join('')}</select></label>
+                <label>Status<select id="ap-status"><option value="disponivel"${p.status==='disponivel'?' selected':''}>Disponível</option><option value="indisponivel"${p.status==='indisponivel'?' selected':''}>Indisponível</option><option value="em-teste"${p.status==='em-teste'?' selected':''}>Em Teste</option></select></label>
+                <label>Serve (pessoas)<input type="number" id="ap-serve" value="${p.servePessoas||1}" min="1"></label>
+                <label>Tempo Preparo (min)<input type="number" id="ap-tempo" value="${p.tempoPreparoMin||30}" min="1"></label>
+                <label>URL da Foto<input id="ap-foto" placeholder="https://…" value="${esc(p.foto||'')}"></label>
+                <label>URL do Vídeo<input id="ap-video" placeholder="https://…" value="${esc(p.video||'')}"></label>
+                <label class="full">Descrição<textarea id="ap-desc" rows="2">${esc(p.descricao||'')}</textarea></label>
+                <label class="full">Ingredientes<input id="ap-ingr" value="${esc(p.ingredientes||'')}"></label>
+                <label>Tempo Embalagem (min)<input type="number" id="ap-embal" value="${p.tempoEmbalagemMin||5}" min="0"></label>
+                <label>Avaliação (1-5)<input type="number" id="ap-aval" value="${p.avaliacao||0}" min="0" max="5" step="0.1"></label>
+                <label>Qtd Pedida<input type="number" id="ap-qtd" value="${p.quantidadePedida||0}" min="0" readonly></label>
+                <label class="full">Observações<textarea id="ap-obs" rows="2">${esc(p.observacoes||'')}</textarea></label>
+              </div>
+            </div>
+            <div class="alim-form-section"><h4>Disponibilidade</h4>
+              <div class="alim-form-grid">
+                <label class="full">Disponível para Pacotes
+                  <div class="alim-form-checks">
+                    ${PACOTES.map(pk=>`<label><input type="checkbox" class="ap-pkg" value="${esc(pk)}"${(p.pacotesDisponiveis||[]).includes(pk)?' checked':''}> ${esc(pk)}</label>`).join('')}
+                  </div>
+                </label>
+                <label class="full">Disponível em Dias
+                  <div class="alim-form-checks">
+                    ${['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'].map(d=>`<label><input type="checkbox" class="ap-dia" value="${d}"${(p.diasDisponiveis||[]).includes(d)?' checked':''}> ${d}</label>`).join('')}
+                  </div>
+                </label>
+              </div>
+            </div>
+            <div class="alim-form-section"><h4>Financeiro</h4>
+              <div class="alim-form-grid">
+                <label>Custo de Produção (R$)<input type="number" id="ap-custo" value="${p.custoProducao||0}"></label>
+                <label>Preço Interno (R$)<input type="number" id="ap-interno" value="${p.precoInterno||0}"></label>
+                <label>Preço Upsell (R$)<input type="number" id="ap-upsell" value="${p.precoUpsell||0}"></label>
+              </div>
+            </div>
+          </div>
+          <div class="alim-modal-actions">
+            <button class="apple-btn ghost" data-act="cancel-modal">Cancelar</button>
+            <button class="apple-btn" data-act="save-prato">Salvar Prato</button>
+          </div>`);
+        ov.querySelector('.alim-modal-close').addEventListener('click', ()=>ov.remove());
+        ov.querySelector('[data-act="cancel-modal"]').addEventListener('click', ()=>ov.remove());
+        ov.querySelector('[data-act="save-prato"]').addEventListener('click', ()=>{
+          const obj = {
+            id: p.id || newId(),
+            nome: ov.querySelector('#ap-nome').value.trim(),
+            categoria: ov.querySelector('#ap-cat').value,
+            status: ov.querySelector('#ap-status').value,
+            servePessoas: Number(ov.querySelector('#ap-serve').value)||1,
+            tempoPreparoMin: Number(ov.querySelector('#ap-tempo').value)||30,
+            foto: ov.querySelector('#ap-foto').value.trim(),
+            descricao: ov.querySelector('#ap-desc').value.trim(),
+            ingredientes: ov.querySelector('#ap-ingr').value.trim(),
+            observacoes: ov.querySelector('#ap-obs').value.trim(),
+            video: ov.querySelector('#ap-video').value.trim(),
+            tempoEmbalagemMin: Number(ov.querySelector('#ap-embal').value)||5,
+            avaliacao: Number(ov.querySelector('#ap-aval').value)||0,
+            quantidadePedida: Number(ov.querySelector('#ap-qtd').value)||0,
+            custoProducao: Number(ov.querySelector('#ap-custo').value)||0,
+            precoInterno: Number(ov.querySelector('#ap-interno').value)||0,
+            precoUpsell: Number(ov.querySelector('#ap-upsell').value)||0,
+            pacotesDisponiveis: [...ov.querySelectorAll('.ap-pkg:checked')].map(c=>c.value),
+            diasDisponiveis: [...ov.querySelectorAll('.ap-dia:checked')].map(c=>c.value),
+            criadoEm: p.criadoEm || Date.now()
+          };
+          if(isEdit){ const i=item.pratos.findIndex(x=>x.id===p.id); if(i>=0) item.pratos[i]=obj; else item.pratos.push(obj); }
+          else { item.pratos.push(obj); }
+          saveData();
+          ov.remove();
+          renderTabContent();
+          window.dispatchEvent(new CustomEvent('fly:data-update',{detail:{entity:'alimentacao',action:'prato-saved'}}));
+        });
+      }
+
+      function openRestauranteForm(existing) {
+        const r = existing || {};
+        const isEdit = !!existing;
+        const ov = openModal(`
+          <div class="alim-modal-head">
+            <h3>${isEdit ? 'Editar Restaurante' : 'Novo Restaurante'}</h3>
+            <button class="alim-modal-close">✕</button>
+          </div>
+          <div class="alim-modal-body">
+            <div class="alim-form-section"><h4>Informações Gerais</h4>
+              <div class="alim-form-grid">
+                <label>Nome<input id="ar-nome" value="${esc(r.nome||'')}"></label>
+                <label>Tipo de Cozinha<input id="ar-cozinha" value="${esc(r.tipoCozinha||'')}"></label>
+                <label>Região<input id="ar-regiao" value="${esc(r.regiao||'')}"></label>
+                <label>Endereço<input id="ar-endereco" value="${esc(r.endereco||'')}"></label>
+                <label>Google Maps URL<input id="ar-maps" placeholder="https://maps.google.com/…" value="${esc(r.googleMaps||'')}"></label>
+                <label>Faixa de Preço<select id="ar-faixa"><option value="$"${r.faixaPreco==='$'?' selected':''}>$ (Econômico)</option><option value="$$"${r.faixaPreco==='$$'?' selected':''}>$$ (Moderado)</option><option value="$$$"${r.faixaPreco==='$$$'?' selected':''}>$$$ (Caro)</option><option value="$$$$"${r.faixaPreco==='$$$$'?' selected':''}>$$$$ (Luxo)</option></select></label>
+                <label>Preço Médio/Pessoa (R$)<input type="number" id="ar-preco" value="${r.precoMedioPessoa||0}"></label>
+                <label>Categoria<input id="ar-categ" placeholder="Ex: Fine Dining, Casual, Fast Food" value="${esc(r.categoria||'')}"></label>
+                <label>Cidade<input id="ar-cidade" value="${esc(r.cidade||'Dubai')}"></label>
+                <label>Status<select id="ar-status">${['ativo','parceiro-fly','em-negociacao','indicacao-aprovada','indicacao-em-teste','evitar','premium','lotado','contato-pendente','reserva-pendente','cupom-ativo','comissao-ativa','arquivado'].map(s=>`<option value="${s}"${r.status===s?' selected':''}>${s}</option>`).join('')}</select></label>
+                <label>URL Foto<input id="ar-foto" placeholder="https://…" value="${esc(r.foto||'')}"></label>
+                <label>URL Vídeo<input id="ar-video" placeholder="https://…" value="${esc(r.video||'')}"></label>
+                <label>Cardápio / Menu URL<input id="ar-cardapio" placeholder="https://…" value="${esc(r.cardapioUrl||'')}"></label>
+                <label>Contato Nome<input id="ar-contato" value="${esc(r.contato||'')}"></label>
+                <label>Cargo<input id="ar-cargo" placeholder="Gerente, Proprietário" value="${esc(r.cargo||'')}"></label>
+                <label>Instagram<input id="ar-ig" value="${esc(r.instagram||'')}"></label>
+                <label>WhatsApp<input id="ar-wa" value="${esc(r.whatsapp||'')}"></label>
+                <label>E-mail<input id="ar-email" value="${esc(r.email||'')}"></label>
+                <label>Site<input id="ar-site" value="${esc(r.site||'')}"></label>
+              </div>
+            </div>
+            <div class="alim-form-section"><h4>Características</h4>
+              <div class="alim-form-checks">
+                <label><input type="checkbox" id="ar-almoco"${r.serveAlmoco?' checked':''}> Serve Almoço</label>
+                <label><input type="checkbox" id="ar-jantar"${r.serveJantar?' checked':''}> Serve Jantar</label>
+                <label><input type="checkbox" id="ar-cafe"${r.serveCafe?' checked':''}> Serve Café</label>
+                <label><input type="checkbox" id="ar-brunch"${r.serveBrunch?' checked':''}> Brunch</label>
+                <label><input type="checkbox" id="ar-br"${r.temBrasileira?' checked':''}> Culinária Brasileira</label>
+                <label><input type="checkbox" id="ar-inf"${r.temInfantil?' checked':''}> Menu Infantil</label>
+                <label><input type="checkbox" id="ar-veg"${r.temVegetariano?' checked':''}> Vegetariano</label>
+                <label><input type="checkbox" id="ar-fam"${r.ambienteFamiliar?' checked':''}> Ambiente Familiar</label>
+                <label><input type="checkbox" id="ar-rom"${r.ambienteRomantico?' checked':''}> Ambiente Romântico</label>
+                <label><input type="checkbox" id="ar-prem"${r.ambientePremium?' checked':''}> Premium</label>
+                <label><input type="checkbox" id="ar-grupo"${r.areaGrupo?' checked':''}> Área para Grupos</label>
+                <label><input type="checkbox" id="ar-vista"${r.temVista?' checked':''}> Vista</label>
+                <label><input type="checkbox" id="ar-roof"${r.temRooftop?' checked':''}> Rooftop</label>
+                <label><input type="checkbox" id="ar-show"${r.temShow?' checked':''}> Show / Entretenimento</label>
+                <label><input type="checkbox" id="ar-reserva"${r.temReserva?' checked':''}> Aceita Reserva</label>
+              </div>
+            </div>
+            <div class="alim-form-section"><h4>Parceria Fly</h4>
+              <div class="alim-form-grid">
+                <label><input type="checkbox" id="ar-parceiro"${r.isParceiro?' checked':''}> É Parceiro Fly</label>
+                <label>Tipo de Parceria<input id="ar-tipop" value="${esc(r.tipoParceria||'')}"></label>
+                <label>Comissão %<input id="ar-com" value="${esc(r.comissao||'')}"></label>
+                <label>Cupom<input id="ar-cupom" value="${esc(r.cupom||'')}"></label>
+                <label>Desconto<input id="ar-desc" value="${esc(r.desconto||'')}"></label>
+                <label>Validade Parceria<input type="date" id="ar-val" value="${esc(r.validadeParceria||'')}"></label>
+                <label>Benefício para a Fly<input id="ar-beneficio" value="${esc(r.beneficioFly||'')}"></label>
+                <label>Como Rastrear Venda<input id="ar-rastrear" placeholder="cupom + nome do cliente" value="${esc(r.comoRastrear||'')}"></label>
+                <label>Forma Pagamento Comissão<input id="ar-pgcom" value="${esc(r.formaPagamentoComissao||'')}"></label>
+                <label>Contrato / Anexo URL<input id="ar-contrato" placeholder="https://…" value="${esc(r.contratoUrl||'')}"></label>
+                <label>Último Contato<input type="date" id="ar-ultcont" value="${esc(r.ultimoContato||'')}"></label>
+                <label>Responsável<input id="ar-resp" value="${esc(r.responsavel||'')}"></label>
+                <label>Próxima Ação<input id="ar-prox" value="${esc(r.proximaAcao||'')}"></label>
+                <label class="full">Obs. Internas<textarea id="ar-obs" rows="2">${esc(r.obsInternas||'')}</textarea></label>
+              </div>
+            </div>
+            <div class="alim-form-section"><h4>Indicação e Cliente</h4>
+              <div class="alim-form-grid">
+                <label>Por que Indicar<input id="ar-pq-indicar" placeholder="Ambiente, vista, qualidade…" value="${esc(r.porQueIndicar||'')}"></label>
+                <label>Perfil Ideal<input id="ar-perfil" placeholder="Casal, Família, Empresário" value="${esc(r.perfilIdeal||'')}"></label>
+                <label>Bom para Ocasião<input id="ar-ocasiao" placeholder="Romântico, Negócios, Família" value="${esc(r.bomParaOcasiao||'')}"></label>
+                <label>Pontos Fortes<input id="ar-fortes" value="${esc(r.pontosFortes||'')}"></label>
+                <label>Pontos Fracos<input id="ar-fracos" value="${esc(r.pontosFracos||'')}"></label>
+                <label class="full">Indicado para Pacotes
+                  <div class="alim-form-checks">
+                    ${PACOTES.map(pk=>`<label><input type="checkbox" class="ar-indpkg" value="${esc(pk)}"${(r.indicadoPacotes||[]).includes(pk)?' checked':''}> ${esc(pk)}</label>`).join('')}
+                  </div>
+                </label>
+                <label class="full">Obs. para Cliente<textarea id="ar-obs-cli" rows="2" placeholder="O que o cliente precisa saber">${esc(r.obsCliente||'')}</textarea></label>
+              </div>
+            </div>
+          </div>
+          <div class="alim-modal-actions">
+            <button class="apple-btn ghost" data-act="cancel-modal">Cancelar</button>
+            <button class="apple-btn" data-act="save-rest">Salvar Restaurante</button>
+          </div>`);
+        ov.querySelector('.alim-modal-close').addEventListener('click', ()=>ov.remove());
+        ov.querySelector('[data-act="cancel-modal"]').addEventListener('click', ()=>ov.remove());
+        ov.querySelector('[data-act="save-rest"]').addEventListener('click', ()=>{
+          const obj = {
+            id: r.id || newId(),
+            nome: ov.querySelector('#ar-nome').value.trim(),
+            tipoCozinha: ov.querySelector('#ar-cozinha').value.trim(),
+            categoria: ov.querySelector('#ar-categ').value.trim(),
+            cidade: ov.querySelector('#ar-cidade').value.trim() || 'Dubai',
+            regiao: ov.querySelector('#ar-regiao').value.trim(),
+            endereco: ov.querySelector('#ar-endereco').value.trim(),
+            googleMaps: ov.querySelector('#ar-maps').value.trim(),
+            faixaPreco: ov.querySelector('#ar-faixa').value,
+            precoMedioPessoa: Number(ov.querySelector('#ar-preco').value)||0,
+            status: ov.querySelector('#ar-status').value,
+            foto: ov.querySelector('#ar-foto').value.trim(),
+            instagram: ov.querySelector('#ar-ig').value.trim(),
+            whatsapp: ov.querySelector('#ar-wa').value.trim(),
+            site: ov.querySelector('#ar-site').value.trim(),
+            serveAlmoco: ov.querySelector('#ar-almoco').checked,
+            serveJantar: ov.querySelector('#ar-jantar').checked,
+            serveCafe: ov.querySelector('#ar-cafe').checked,
+            serveBrunch: ov.querySelector('#ar-brunch').checked,
+            temBrasileira: ov.querySelector('#ar-br').checked,
+            temInfantil: ov.querySelector('#ar-inf').checked,
+            temVegetariano: ov.querySelector('#ar-veg').checked,
+            ambienteFamiliar: ov.querySelector('#ar-fam').checked,
+            ambienteRomantico: ov.querySelector('#ar-rom').checked,
+            ambientePremium: ov.querySelector('#ar-prem').checked,
+            areaGrupo: ov.querySelector('#ar-grupo').checked,
+            temVista: ov.querySelector('#ar-vista').checked,
+            temRooftop: ov.querySelector('#ar-roof').checked,
+            temShow: ov.querySelector('#ar-show').checked,
+            temReserva: ov.querySelector('#ar-reserva').checked,
+            isParceiro: ov.querySelector('#ar-parceiro').checked,
+            tipoParceria: ov.querySelector('#ar-tipop').value.trim(),
+            comissao: ov.querySelector('#ar-com').value.trim(),
+            cupom: ov.querySelector('#ar-cupom').value.trim(),
+            desconto: ov.querySelector('#ar-desc').value.trim(),
+            validadeParceria: ov.querySelector('#ar-val').value,
+            video: ov.querySelector('#ar-video').value.trim(),
+            cardapioUrl: ov.querySelector('#ar-cardapio').value.trim(),
+            contato: ov.querySelector('#ar-contato').value.trim(),
+            cargo: ov.querySelector('#ar-cargo').value.trim(),
+            email: ov.querySelector('#ar-email').value.trim(),
+            beneficioFly: ov.querySelector('#ar-beneficio').value.trim(),
+            comoRastrear: ov.querySelector('#ar-rastrear').value.trim(),
+            formaPagamentoComissao: ov.querySelector('#ar-pgcom').value.trim(),
+            contratoUrl: ov.querySelector('#ar-contrato').value.trim(),
+            ultimoContato: ov.querySelector('#ar-ultcont').value,
+            responsavel: ov.querySelector('#ar-resp').value.trim(),
+            proximaAcao: ov.querySelector('#ar-prox').value.trim(),
+            obsInternas: ov.querySelector('#ar-obs').value.trim(),
+            porQueIndicar: ov.querySelector('#ar-pq-indicar').value.trim(),
+            perfilIdeal: ov.querySelector('#ar-perfil').value.trim(),
+            bomParaOcasiao: ov.querySelector('#ar-ocasiao').value.trim(),
+            pontosFortes: ov.querySelector('#ar-fortes').value.trim(),
+            pontosFracos: ov.querySelector('#ar-fracos').value.trim(),
+            obsCliente: ov.querySelector('#ar-obs-cli').value.trim(),
+            galeria: r.galeria||[],
+            indicadoPerfis: r.indicadoPerfis||[],
+            indicadoPacotes: [...ov.querySelectorAll('.ar-indpkg:checked')].map(c=>c.value),
+            criadoEm: r.criadoEm || Date.now()
+          };
+          if(isEdit){ const i=item.restaurantes.findIndex(x=>x.id===r.id); if(i>=0) item.restaurantes[i]=obj; else item.restaurantes.push(obj); }
+          else { item.restaurantes.push(obj); }
+          saveData();
+          ov.remove();
+          renderTabContent();
+          window.dispatchEvent(new CustomEvent('fly:data-update',{detail:{entity:'alimentacao',action:'restaurante-saved'}}));
+        });
+      }
+
+      function openLogisticaForm(existing) {
+        const l = existing || {};
+        const isEdit = !!existing;
+        const ov = openModal(`
+          <div class="alim-modal-head">
+            <h3>${isEdit ? 'Editar Logística' : 'Nova Entrada de Logística'}</h3>
+            <button class="alim-modal-close">✕</button>
+          </div>
+          <div class="alim-modal-body">
+            <div class="alim-form-grid">
+              <label>Hotel<input id="al-hotel" value="${esc(l.hotel||'')}"></label>
+              <label>Região<input id="al-regiao" value="${esc(l.regiao||'')}"></label>
+              <label>Tempo Médio Entrega (min)<input type="number" id="al-tempo" value="${l.tempoMedioEntrega||30}"></label>
+              <label>Ponto de Entrega<input id="al-ponto" value="${esc(l.pontoEntrega||'')}" placeholder="Ex: recepção, lobby, portaria"></label>
+              <label>Horário Limite de Pedido<input id="al-limite" placeholder="Ex: 11:00" value="${esc(l.horarioLimitePedido||'')}"></label>
+              <label>Distância da Cozinha<input id="al-dist" value="${esc(l.distanciaCozinha||'')}" placeholder="Ex: 5 km"></label>
+              <label>Base Responsável<input id="al-base" value="${esc(l.baseResponsavel||'')}"></label>
+              <label>Rota Recomendada<input id="al-rota" value="${esc(l.rotaRecomendada||'')}"></label>
+              <label class="full">Pacotes Hospedados neste Hotel
+                <div class="alim-form-checks">
+                  ${PACOTES.map(pk=>`<label><input type="checkbox" class="al-pkg" value="${esc(pk)}"${(l.pacotesHospedados||[]).includes(pk)?' checked':''}> ${esc(pk)}</label>`).join('')}
+                </div>
+              </label>
+              <label><input type="checkbox" id="al-direta" ${l.entregaDireta!==false?' checked':''}> Entrega Direta ao Hotel</label>
+              <label><input type="checkbox" id="al-retira" ${l.precisaRetiradaBase?' checked':''}> Precisa Retirada pela Base Fly</label>
+              <label>Status<select id="al-status"><option value="operacional"${l.status==='operacional'?' selected':''}>Operacional</option><option value="entrega-indireta"${l.status==='entrega-indireta'?' selected':''}>Entrega Indireta</option><option value="inativo"${l.status==='inativo'?' selected':''}>Inativo</option></select></label>
+              <label class="full">Observações<textarea id="al-obs" rows="2">${esc(l.observacoes||'')}</textarea></label>
+            </div>
+          </div>
+          <div class="alim-modal-actions">
+            <button class="apple-btn ghost" data-act="cancel-modal">Cancelar</button>
+            <button class="apple-btn" data-act="save-log">Salvar</button>
+          </div>`);
+        ov.querySelector('.alim-modal-close').addEventListener('click', ()=>ov.remove());
+        ov.querySelector('[data-act="cancel-modal"]').addEventListener('click', ()=>ov.remove());
+        ov.querySelector('[data-act="save-log"]').addEventListener('click', ()=>{
+          const obj = {
+            id: l.id || newId(),
+            hotel: ov.querySelector('#al-hotel').value.trim(),
+            regiao: ov.querySelector('#al-regiao').value.trim(),
+            pacotesHospedados: [...ov.querySelectorAll('.al-pkg:checked')].map(c=>c.value),
+            entregaDireta: ov.querySelector('#al-direta').checked,
+            precisaRetiradaBase: ov.querySelector('#al-retira').checked,
+            tempoMedioEntrega: Number(ov.querySelector('#al-tempo').value)||30,
+            pontoEntrega: ov.querySelector('#al-ponto').value.trim(),
+            horarioLimitePedido: ov.querySelector('#al-limite').value.trim(),
+            distanciaCozinha: ov.querySelector('#al-dist').value.trim(),
+            baseResponsavel: ov.querySelector('#al-base').value.trim(),
+            rotaRecomendada: ov.querySelector('#al-rota').value.trim(),
+            observacoes: ov.querySelector('#al-obs').value.trim(),
+            status: ov.querySelector('#al-status').value
+          };
+          if(isEdit){ const i=item.logistica.findIndex(x=>x.id===l.id); if(i>=0) item.logistica[i]=obj; else item.logistica.push(obj); }
+          else { item.logistica.push(obj); }
+          saveData();
+          ov.remove();
+          renderTabContent();
+          window.dispatchEvent(new CustomEvent('fly:data-update',{detail:{entity:'alimentacao',action:'logistica-saved'}}));
+        });
+      }
+
+      // ── EVENT DELEGATION ──────────────────────────────────────────
+      wrap.addEventListener('click', e => {
+        const btn = e.target.closest('[data-act]');
+        if (!btn) return;
+        const act = btn.dataset.act;
+        if (act === 'edit-pedido') {
+          const p = item.pedidos.find(x=>x.id===btn.dataset.id);
+          if (p) openPedidoForm(p);
+        } else if (act === 'edit-prato') {
+          const p = item.pratos.find(x=>x.id===btn.dataset.id);
+          if (p) openPratoForm(p);
+        } else if (act === 'edit-rest') {
+          const r = item.restaurantes.find(x=>x.id===btn.dataset.id);
+          if (r) openRestauranteForm(r);
+        } else if (act === 'edit-logistica') {
+          const l = item.logistica.find(x=>x.id===btn.dataset.id);
+          if (l) openLogisticaForm(l);
+        } else if (act === 'add-logistica') {
+          openLogisticaForm(null);
+        } else if (act === 'add-midia') {
+          const url = prompt('URL da mídia (foto/vídeo):','');
+          if (url) {
+            const nome = prompt('Nome da mídia:','') || 'Mídia';
+            item.midias.push({url:url.trim(),nome,tipo:'foto',criadoEm:Date.now()});
+            saveData();
+            renderTabContent();
+          }
+        } else if (act === 'james-chat' || act === 'james') {
+          window.__james?.open?.();
+        } else if (act === 'detail-prato') {
+          // show prato detail inline
+        } else if (act === 'detail-rest') {
+          // show rest detail inline
+        }
+      });
+
+      // ── MAIN TAB DELEGATION ───────────────────────────────────────
+      tabsEl.addEventListener('click', e => {
+        const btn = e.target.closest('[data-tab]');
+        if (!btn) return;
+        activeMainTab = btn.dataset.tab;
+        renderMainTabs();
+        renderTabContent();
+      });
+
+      // ── CONTENT DELEGATION (subtabs) ─────────────────────────────
+      contentEl.addEventListener('click', e => {
+        const st = e.target.closest('[data-st]');
+        if (st) { activeMealSubtab = st.dataset.st; renderBrazilianMealTab(); return; }
+        const rst = e.target.closest('[data-rst]');
+        if (rst) { activeRestSubtab = rst.dataset.rst; renderRestaurantesGeraisTab(); return; }
+      });
+
+      // ── HERO BUTTON DELEGATION ────────────────────────────────────
+      hero.querySelector('#alim-add-pedido').addEventListener('click', () => openPedidoForm(null));
+      hero.querySelector('#alim-add-restaurante').addEventListener('click', () => openRestauranteForm(null));
+      hero.querySelector('#alim-add-prato').addEventListener('click', () => openPratoForm(null));
+      hero.querySelector('#alim-add-rota').addEventListener('click', () => openLogisticaForm(null));
+      hero.querySelector('#alim-relatorio').addEventListener('click', () => {
+        const s = getSummary();
+        alert(`Relatório Alimentação — ${today}\n\nPedidos hoje: ${s.pedHoje}\nEntregues: ${s.entregues}\nPendentes: ${s.pendentes}\nCusto hoje: ${fmtBRL(s.custoHoje)}\nUpsell hoje: ${fmtBRL(s.upsellHoje)}\nPrato mais pedido: ${s.pratoPop}\nHotéis com entrega: ${s.hoteisFeed}\nAlertas críticos: ${s.alertas}`);
+      });
+      hero.querySelector('#alim-james').addEventListener('click', () => window.__james?.open?.());
+
+      // ── INITIAL RENDER ────────────────────────────────────────────
+      renderMainTabs();
+      renderTabContent();
+    }
+
+    /* Alimentação Fly · API global window.__flyAlimentacao */
+    (function(){
+      function findAlimentacaoItems() {
+        const out = [];
+        const root = (typeof data !== 'undefined' && (data['ECOSSISTEMA FLY'] || data)) || {};
+        Object.keys(root).forEach(k => {
+          const t = root[k];
+          if (t && Array.isArray(t.items)) t.items.forEach((it,idx) => {
+            if (it && it.format === 'alimentacao') out.push({topic:k,item:it,idx});
+          });
+        });
+        return out;
+      }
+      function allPedidos() { const o=[]; findAlimentacaoItems().forEach(e=>(e.item.pedidos||[]).forEach(p=>o.push(p))); return o; }
+      function allPratos() { const o=[]; findAlimentacaoItems().forEach(e=>(e.item.pratos||[]).forEach(p=>o.push(p))); return o; }
+      function allRestaurantes() { const o=[]; findAlimentacaoItems().forEach(e=>(e.item.restaurantes||[]).forEach(r=>o.push(r))); return o; }
+      function summary() {
+        const peds=allPedidos();
+        const today=new Date().toISOString().slice(0,10);
+        const hoje=peds.filter(p=>(p.dataRefeicao||'').slice(0,10)===today);
+        return{totalPedidos:peds.length,pedidosHoje:hoje.length,entreguesHoje:hoje.filter(p=>p.statusPedido==='entregue').length,totalRestaurantes:allRestaurantes().length,parceiros:allRestaurantes().filter(r=>r.isParceiro||r.status==='parceiro-fly').length,totalPratos:allPratos().length};
+      }
+      function findPedido(id) { return allPedidos().find(p=>p.id===id)||null; }
+      function findPrato(id) { return allPratos().find(p=>p.id===id)||null; }
+      function findRestaurante(nome) {
+        if(!nome)return null; const n=nome.toLowerCase();
+        return allRestaurantes().find(r=>(r.nome||'').toLowerCase()===n)||allRestaurantes().find(r=>(r.nome||'').toLowerCase().includes(n))||null;
+      }
+      function createPedido(data_in) {
+        const items=findAlimentacaoItems(); if(!items.length) return{ok:false,msg:'Nenhum item alimentacao encontrado.'};
+        const item=items[0].item;
+        const id='alm-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
+        const p={id,cliente:data_in.cliente||'',grupo:data_in.grupo||'',pacote:data_in.pacote||'',hotel:data_in.hotel||'',quarto:data_in.quarto||'',dataRefeicao:data_in.dataRefeicao||new Date().toISOString().slice(0,10),horario:data_in.horario||'',tipo:data_in.tipo||'almoco',prato:data_in.prato||'',quantidade:Number(data_in.quantidade)||1,adicionais:data_in.adicionais||'',bebidas:data_in.bebidas||'',observacoes:data_in.observacoes||'',custoBase:Number(data_in.custoBase)||0,valorUpsell:Number(data_in.valorUpsell)||0,statusPedido:data_in.statusPedido||'solicitado',entregador:data_in.entregador||'',baseResponsavel:data_in.baseResponsavel||'',criadoEm:Date.now(),atualizadoEm:Date.now()};
+        item.pedidos.push(p);
+        try{if(typeof saveData==='function')saveData();}catch(e){}
+        return{ok:true,msg:`Pedido de "${p.prato}" para ${p.cliente} criado.`,data:p};
+      }
+      function createPrato(data_in) {
+        const items=findAlimentacaoItems(); if(!items.length) return{ok:false,msg:'Nenhum item alimentacao encontrado.'};
+        const item=items[0].item;
+        const id='alm-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
+        const p={id,nome:data_in.nome||'Novo Prato',categoria:data_in.categoria||'almoco',status:data_in.status||'disponivel',servePessoas:Number(data_in.servePessoas)||1,tempoPreparoMin:Number(data_in.tempoPreparoMin)||30,foto:data_in.foto||'',descricao:data_in.descricao||'',ingredientes:data_in.ingredientes||'',custoProducao:Number(data_in.custoProducao)||0,precoInterno:Number(data_in.precoInterno)||0,precoUpsell:Number(data_in.precoUpsell)||0,criadoEm:Date.now()};
+        item.pratos.push(p);
+        try{if(typeof saveData==='function')saveData();}catch(e){}
+        return{ok:true,msg:`Prato "${p.nome}" adicionado ao cardápio.`,data:p};
+      }
+      function createRestaurante(data_in) {
+        const items=findAlimentacaoItems(); if(!items.length) return{ok:false,msg:'Nenhum item alimentacao encontrado.'};
+        const item=items[0].item;
+        const id='alm-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6);
+        const r={id,nome:data_in.nome||'Novo Restaurante',tipoCozinha:data_in.tipoCozinha||'',cidade:'Dubai',regiao:data_in.regiao||'',endereco:data_in.endereco||'',googleMaps:data_in.googleMaps||'',faixaPreco:data_in.faixaPreco||'$$',precoMedioPessoa:Number(data_in.precoMedioPessoa)||0,status:data_in.status||'ativo',foto:data_in.foto||'',instagram:data_in.instagram||'',whatsapp:data_in.whatsapp||'',site:data_in.site||'',serveAlmoco:!!data_in.serveAlmoco,serveJantar:!!data_in.serveJantar,temBrasileira:!!data_in.temBrasileira,isParceiro:!!data_in.isParceiro,comissao:data_in.comissao||'',cupom:data_in.cupom||'',tipoParceria:data_in.tipoParceria||'',galeria:[],indicadoPerfis:[],indicadoPacotes:[],criadoEm:Date.now()};
+        item.restaurantes.push(r);
+        try{if(typeof saveData==='function')saveData();}catch(e){}
+        return{ok:true,msg:`Restaurante "${r.nome}" adicionado.`,data:r};
+      }
+      window.__flyAlimentacao = {pedidos:allPedidos,pratos:allPratos,restaurantes:allRestaurantes,summary,findPedido,findPrato,findRestaurante,createPedido,createPrato,createRestaurante,findAlimentacaoItems};
+    })();
+
     function renderMetasItemView(item, topicData, idx) {
       itemView.innerHTML = '';
       const topicName = (currentTopic && currentTopic.name) || 'tópico';
@@ -21067,7 +22595,7 @@
       it.id = it.id || base.id;
       it.categoria = it.categoria || '';
       it.folder = it.folder || '';
-      it.format = ['pacotes', 'presskit', 'hierarchy', 'bases', 'sellers', 'influencers', 'metas', 'operacoes', 'atracoes', 'hospedagem', 'comunidade', 'default'].includes(it.format) ? it.format : 'default';
+      it.format = ['pacotes', 'presskit', 'hierarchy', 'bases', 'sellers', 'influencers', 'metas', 'operacoes', 'atracoes', 'hospedagem', 'comunidade', 'alimentacao', 'default'].includes(it.format) ? it.format : 'default';
       it.descricao = it.descricao || '';
       it.inclui = Array.isArray(it.inclui) ? it.inclui : [];
       it.publico = it.publico || '';
@@ -26404,6 +27932,9 @@
         if (isLegacyHierarchy  && it.format !== 'hierarchy') { it.format = 'hierarchy'; try { saveData(); } catch (e) {} }
         if (isLegacyBases      && it.format !== 'bases')     { it.format = 'bases';     try { saveData(); } catch (e) {} }
 
+        const isAlimentacao    = (currentTopic && currentTopic.key === 'PRODUTOS' && upper === 'ALIMENTAÇÃO');
+        if (isAlimentacao      && it.format !== 'alimentacao') { it.format = 'alimentacao'; try { saveData(); } catch (e) {} }
+
         // Despacho por format
         if (it.format === 'hierarchy' || isLegacyHierarchy) {
           renderHierarchyItemView(it, topicData, idx);
@@ -26457,6 +27988,11 @@
         }
         if (it.format === 'comunidade') {
           renderComunidadeFlyItemView(it, topicData, idx);
+          switchTo('item');
+          return;
+        }
+        if (it.format === 'alimentacao') {
+          renderAlimentacaoFlyItemView(it, topicData, idx);
           switchTo('item');
           return;
         }
@@ -27328,6 +28864,14 @@
                 <div class="format-ico">🌐</div>
                 <div class="format-name">Comunidade <span class="format-badge">CRM</span></div>
                 <div class="format-desc">Pessoas · marcas · parceiros · fornecedores · instituições · relacionamento · mapa de poder · James</div>
+              </div>
+            </label>
+            <label class="format-opt ${it.format === 'alimentacao' ? 'active' : ''}">
+              <input type="radio" name="m_format" value="alimentacao" ${it.format === 'alimentacao' ? 'checked' : ''}>
+              <div class="format-card alimentacao">
+                <div class="format-ico">🍽️</div>
+                <div class="format-name">Alimentação <span class="format-badge">CENTRAL</span></div>
+                <div class="format-desc">Brazilian Meal · restaurantes Dubai · pedidos · cardápio · logística · parceiros · custos · James</div>
               </div>
             </label>
           </div>

@@ -555,6 +555,52 @@
       if (intTextoM) entities.com_int_texto = intTextoM[1].trim();
     }
 
+    // ── Alimentação: extrai cliente, prato, hotel, pacote, restaurante, status ──
+    if (parsed && parsed.type === 'alimentacao') {
+      const txt = String(text || '');
+      const norm = txt.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+      // Cliente
+      const cliM = txt.match(/(?:cliente|para|do|da)\s+["""]?([A-ZÀ-Ú][a-zà-ú]+(?:\s+[A-ZÀ-Ú][a-zà-ú]+)*)["""]?/);
+      if (cliM) entities.alim_cliente = cliM[1].trim();
+
+      // Prato
+      const pratoM = txt.match(/(?:prato|comida|refei[cç][ãa]o|pedido\s+de)\s+["""]?(.+?)["""]?\s*(?:,|$|\bpara\b|\bno\b|\bàs\b|\bas\b)/i);
+      if (pratoM) entities.alim_prato = pratoM[1].trim();
+
+      // Hotel
+      const hotelM = txt.match(/(?:no|hotel|em)\s+(?:hotel\s+)?["""]?([A-ZÀ-Ú][^,"""\n]{2,40}?)["""]?\s*(?:,|$|\bàs\b|\bas\b|\bquarto\b)/i);
+      if (hotelM) entities.alim_hotel = hotelM[1].replace(/\s+/g,' ').trim();
+
+      // Pacote
+      const pkgs = ['dubai explorer','dubai family','dubai in love','dubai gta','dubai billionaire','fly network'];
+      for (const pk of pkgs) { if (norm.includes(pk)) { entities.alim_pacote = pk.split(' ').map(w=>w[0].toUpperCase()+w.slice(1)).join(' '); break; } }
+
+      // Horário
+      const horaM = txt.match(/(?:às|as|horario|hora)\s*(\d{1,2}[h:]?\d{0,2})/i);
+      if (horaM) entities.alim_horario = horaM[1];
+
+      // Data
+      if (norm.includes('hoje')) entities.alim_data = new Date().toISOString().slice(0,10);
+      if (norm.includes('amanha') || norm.includes('amanhã')) { const d = new Date(); d.setDate(d.getDate()+1); entities.alim_data = d.toISOString().slice(0,10); }
+
+      // Status
+      const stM = norm.match(/\b(solicitado|confirmado|em.producao|pronto|saiu.entrega|entregue|atrasado|cancelado|problema)\b/);
+      if (stM) entities.alim_status = stM[1].replace(/\./g,'-');
+
+      // Restaurante
+      const restM = txt.match(/restaurante\s+["""]?(.+?)["""]?\s*(?:,|$|\bcomo\b|\bcom\b|\bstatus\b)/i);
+      if (restM) entities.alim_restaurante = restM[1].trim();
+
+      // Upsell item
+      const upM = txt.match(/(?:upsell|extra|adicional|adiciona)\s+["""]?(.+?)["""]?\s*(?:,|$|\bnesse\b|\bno\b)/i);
+      if (upM) entities.alim_upsell = upM[1].trim();
+
+      // Valor
+      const valM = txt.match(/(?:R\$|valor|custo)\s*(\d[\d.,]*)/i);
+      if (valM) entities.alim_valor = parseFloat(valM[1].replace(/\./g,'').replace(',','.'));
+    }
+
     entities.raw = text;
     return entities;
   }
@@ -1250,6 +1296,120 @@
         }];
       },
     },
+
+    /* === ALIMENTAÇÃO / BRAZILIAN MEAL / RESTAURANTES === */
+    pedido_add: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'add', label:'Criando pedido', action:'pedido_add',
+          getParams:(e)=>({cliente:e.alim_cliente||e.raw, prato:e.alim_prato, hotel:e.alim_hotel, pacote:e.alim_pacote, horario:e.alim_horario, dataRefeicao:e.alim_data}),
+        }];
+      },
+    },
+    pedido_edit: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'edit', label:'Editando pedido', action:'pedido_edit',
+          getParams:(e)=>({status:e.alim_status, cliente:e.alim_cliente}),
+        }];
+      },
+    },
+    pedido_delete: {
+      requiresConfirmation: true, riskLevel: 'medium',
+      getSteps(e) {
+        return [{ id:'delete', label:'Cancelando pedido', action:'pedido_delete',
+          getParams:(e)=>({cliente:e.alim_cliente}),
+        }];
+      },
+    },
+    pedido_list: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'list', label:'Listando pedidos', action:'pedido_list',
+          getParams:(e)=>({pacote:e.alim_pacote, data:e.alim_data}),
+        }];
+      },
+    },
+    pedido_query: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'query', label:'Consultando pedidos', action:'pedido_query',
+          getParams:(e)=>({status:e.alim_status, pacote:e.alim_pacote}),
+        }];
+      },
+    },
+    pedido_upsell: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'upsell', label:'Adicionando upsell', action:'pedido_upsell',
+          getParams:(e)=>({item:e.alim_upsell, valor:e.alim_valor, cliente:e.alim_cliente}),
+        }];
+      },
+    },
+    prato_add: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'add', label:'Adicionando prato ao cardápio', action:'prato_add',
+          getParams:(e)=>({nome:e.alim_prato||e.raw}),
+        }];
+      },
+    },
+    prato_query: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'query', label:'Consultando cardápio', action:'prato_query',
+          getParams:(e)=>({}),
+        }];
+      },
+    },
+    restaurante_add: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'add', label:'Cadastrando restaurante', action:'restaurante_add',
+          getParams:(e)=>({nome:e.alim_restaurante||e.raw}),
+        }];
+      },
+    },
+    restaurante_query: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'query', label:'Buscando restaurantes', action:'restaurante_query',
+          getParams:(e)=>({q:e.alim_restaurante||e.raw}),
+        }];
+      },
+    },
+    restaurante_filter: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'filter', label:'Filtrando restaurantes', action:'restaurante_filter',
+          getParams:(e)=>({}),
+        }];
+      },
+    },
+    alimentacao_custo: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'custo', label:'Calculando custos de alimentação', action:'alimentacao_custo',
+          getParams:(e)=>({pacote:e.alim_pacote}),
+        }];
+      },
+    },
+    logistica_query: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'logistica', label:'Consultando logística de entrega', action:'logistica_query',
+          getParams:(e)=>({}),
+        }];
+      },
+    },
+    producao_query: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'producao', label:'Gerando lista de produção', action:'producao_query',
+          getParams:(e)=>({data:e.alim_data}),
+        }];
+      },
+    },
     comunidade_find: {
       requiresConfirmation: false, riskLevel: 'safe',
       getSteps(e) {
@@ -1348,6 +1508,17 @@
     if (subtype === 'hotel_reserva') {
       if (!entities.hotel_nome) missing.push({ key: 'hotel_nome', question: 'Chefe, reserva em qual hotel?' });
     }
+    // Alimentação
+    if (subtype === 'pedido_add') {
+      if (!entities.alim_cliente) missing.push({ key: 'alim_cliente', question: 'Chefe, qual o nome do cliente?' });
+      if (!entities.alim_prato) missing.push({ key: 'alim_prato', question: 'Chefe, qual prato o cliente quer?' });
+    }
+    if (subtype === 'prato_add') {
+      if (!entities.alim_prato && !entities.raw) missing.push({ key: 'alim_prato', question: 'Chefe, qual o nome do prato?' });
+    }
+    if (subtype === 'restaurante_add') {
+      if (!entities.alim_restaurante && !entities.raw) missing.push({ key: 'alim_restaurante', question: 'Chefe, qual o nome do restaurante?' });
+    }
     return missing;
   }
 
@@ -1442,6 +1613,34 @@
     if (subtype === 'hotel_reserva') {
       s.push('Lista os hotéis');
       s.push('Quantos hotéis temos');
+    }
+    // Alimentação
+    if (subtype === 'pedido_add') {
+      s.push('Mostra pedidos de hoje');
+      s.push('Custo de alimentação');
+      s.push('Lista de produção da cozinha');
+    }
+    if (subtype === 'pedido_list' || subtype === 'pedido_query') {
+      s.push('Cria um pedido');
+      s.push('Pedidos atrasados');
+      s.push('Custo de alimentação');
+    }
+    if (subtype === 'prato_add' || subtype === 'prato_query') {
+      s.push('Prato mais pedido');
+      s.push('Cria um pedido');
+    }
+    if (subtype === 'restaurante_add' || subtype === 'restaurante_query' || subtype === 'restaurante_filter') {
+      s.push('Restaurantes parceiros');
+      s.push('Restaurantes brasileiros');
+      s.push('Qual restaurante dá mais comissão');
+    }
+    if (subtype === 'alimentacao_custo') {
+      s.push('Mostra pedidos de hoje');
+      s.push('Prato mais pedido');
+    }
+    if (subtype === 'logistica_query' || subtype === 'producao_query') {
+      s.push('Hotéis com entrega hoje');
+      s.push('Pedidos pendentes');
     }
     return s;
   }
@@ -2029,8 +2228,73 @@
       const r = window.__flyReconcile?.reconcileMetas?.() || {};
       result = { ok: true, msg: `${r.metasUpdated || 0} meta(s) recalculada(s).`, data: r };
 
+    /* ── Alimentação / Brazilian Meal / Restaurantes ── */
+    } else if (action === 'pedido_add') {
+      const api = window.__flyAlimentacao;
+      if (api) { result = api.createPedido({cliente:params.cliente,prato:params.prato,hotel:params.hotel,pacote:params.pacote,horario:params.horario,dataRefeicao:params.dataRefeicao}); }
+      else result = {ok:false,msg:'Módulo de alimentação não disponível.'};
+    } else if (action === 'pedido_list' || action === 'pedido_query') {
+      const api = window.__flyAlimentacao;
+      if (api) {
+        let list = api.pedidos();
+        if (params.pacote) list = list.filter(p=>p.pacote===params.pacote);
+        if (params.data) list = list.filter(p=>(p.dataRefeicao||'').slice(0,10)===params.data);
+        if (params.status) list = list.filter(p=>p.statusPedido===params.status);
+        const today = new Date().toISOString().slice(0,10);
+        if (!params.data && !params.pacote && !params.status) list = list.filter(p=>(p.dataRefeicao||'').slice(0,10)===today);
+        result = {ok:true,msg:`Chefe, encontrei ${list.length} pedido(s).${list.slice(0,5).map(p=>`\n• ${p.cliente||'?'} → ${p.prato||'?'} (${p.statusPedido||'?'})`).join('')}${list.length>5?'\n…e mais '+(list.length-5):''}`,data:list};
+      } else result = {ok:false,msg:'Módulo de alimentação não disponível.'};
+    } else if (action === 'pedido_edit') {
+      result = {ok:true,msg:'Chefe, use o painel da Central de Alimentação para editar o pedido diretamente.'};
+    } else if (action === 'pedido_delete') {
+      result = {ok:true,msg:'Chefe, para cancelar um pedido, acesse a Central de Alimentação e altere o status para "Cancelado".'};
+    } else if (action === 'pedido_upsell') {
+      result = {ok:true,msg:`Chefe, upsell "${params.item||'?'}" anotado. Edite o pedido na Central de Alimentação para registrar o valor.`};
+    } else if (action === 'prato_add') {
+      const api = window.__flyAlimentacao;
+      if (api) { result = api.createPrato({nome:params.nome}); }
+      else result = {ok:false,msg:'Módulo de alimentação não disponível.'};
+    } else if (action === 'prato_query') {
+      const api = window.__flyAlimentacao;
+      if (api) {
+        const list = api.pratos();
+        const disp = list.filter(p=>p.status==='disponivel');
+        result = {ok:true,msg:`Chefe, temos ${list.length} prato(s) no cardápio (${disp.length} disponíveis).${list.slice(0,5).map(p=>`\n• ${p.nome||'?'} — ${p.categoria||'?'} (${p.status||'?'})`).join('')}`};
+      } else result = {ok:false,msg:'Módulo de alimentação não disponível.'};
+    } else if (action === 'restaurante_add') {
+      const api = window.__flyAlimentacao;
+      if (api) { result = api.createRestaurante({nome:params.nome}); }
+      else result = {ok:false,msg:'Módulo de alimentação não disponível.'};
+    } else if (action === 'restaurante_query' || action === 'restaurante_filter') {
+      const api = window.__flyAlimentacao;
+      if (api) {
+        let list = api.restaurantes();
+        if (params.q) { const q=params.q.toLowerCase(); list = list.filter(r=>(r.nome+r.tipoCozinha+r.regiao).toLowerCase().includes(q)); }
+        result = {ok:true,msg:`Chefe, encontrei ${list.length} restaurante(s).${list.slice(0,5).map(r=>`\n• ${r.nome||'?'} — ${r.tipoCozinha||'?'} (${r.faixaPreco||'?'}) ${r.isParceiro?'⭐ Parceiro':''}`).join('')}${list.length>5?'\n…e mais '+(list.length-5):''}`,data:list};
+      } else result = {ok:false,msg:'Módulo de alimentação não disponível.'};
+    } else if (action === 'alimentacao_custo') {
+      const api = window.__flyAlimentacao;
+      if (api) {
+        const s = api.summary();
+        let list = api.pedidos();
+        if (params.pacote) list = list.filter(p=>p.pacote===params.pacote);
+        const custo = list.reduce((s,p)=>s+(Number(p.custoBase)||0),0);
+        const upsell = list.reduce((s,p)=>s+(Number(p.valorUpsell)||0),0);
+        result = {ok:true,msg:`Chefe, custo de alimentação${params.pacote?' do '+params.pacote:' total'}: R$ ${custo.toLocaleString('pt-BR')}.\nUpsell gerado: R$ ${upsell.toLocaleString('pt-BR')}.\nTotal pedidos: ${list.length}.`};
+      } else result = {ok:false,msg:'Módulo de alimentação não disponível.'};
+    } else if (action === 'logistica_query') {
+      result = {ok:true,msg:'Chefe, acesse a aba Logística de Entrega na Central de Alimentação pra ver rotas, tempos e hotéis atendidos.'};
+    } else if (action === 'producao_query') {
+      const api = window.__flyAlimentacao;
+      if (api) {
+        const data = params.data || new Date(Date.now()+86400000).toISOString().slice(0,10);
+        const list = api.pedidos().filter(p=>(p.dataRefeicao||'').slice(0,10)===data && !['entregue','cancelado'].includes(p.statusPedido));
+        const pratos = {};
+        list.forEach(p=>{ if(p.prato) pratos[p.prato]=(pratos[p.prato]||0)+(Number(p.quantidade)||1); });
+        result = {ok:true,msg:`Chefe, lista de produção para ${data}:\n${Object.entries(pratos).map(([k,v])=>`• ${k}: ${v} unidade(s)`).join('\n')||'Nenhum pedido pendente.'}\nTotal: ${list.length} pedido(s).`};
+      } else result = {ok:false,msg:'Módulo de alimentação não disponível.'};
+
     } else if (window.__jamesActions?.execute) {
-      // Delega para o catálogo de ações existente
       result = window.__jamesActions.execute(action, params);
     } else {
       result = { ok: false, msg: `Ação "${action}" não disponível.` };
@@ -2130,6 +2394,24 @@
           suggestions: sug,
         };
       }
+    }
+
+    // Referência a alimentação / comida / restaurante / pedido
+    if (/\b(comida|refei[cç][ãa]o|pedido|brazilian\s*meal|card[áa]pio|prato|restaurante|alimenta[cç][ãa]o|entrega|cozinha|upsell|logistica)\b/.test(norm) && !/atra[cç]/.test(norm) && !/hotel/.test(norm)) {
+      const api = window.__flyAlimentacao;
+      if (api) {
+        const s = api.summary();
+        return {
+          type: 'executed',
+          text: `Chefe, na Central de Alimentação temos ${s.totalPedidos} pedido(s), ${s.totalPratos} prato(s) no cardápio e ${s.totalRestaurantes} restaurante(s) cadastrado(s) (${s.parceiros} parceiro(s)). Pedidos hoje: ${s.pedidosHoje}. Use "cria pedido" ou "mostra pedidos de hoje" pra começar.`,
+          suggestions: ['Cria um pedido', 'Mostra pedidos de hoje', 'Mostra o cardápio', 'Restaurantes parceiros', 'Custo de alimentação'],
+        };
+      }
+      return {
+        type: 'executed',
+        text: 'Chefe, a Central de Alimentação está disponível! Posso criar pedidos, gerenciar cardápio, cadastrar restaurantes e controlar logística de entrega. Use "cria pedido" pra começar.',
+        suggestions: ['Cria um pedido', 'Adiciona prato', 'Adiciona restaurante'],
+      };
     }
 
     // Referência a hotel / hospedagem
