@@ -21860,11 +21860,13 @@
           +'<label class="full">Tema/Conceito<input id="we-ev-tema" value="'+esc(c.tema||'')+'"></label>'
           +'<label class="full">Observações<textarea id="we-ev-obs" rows="2">'+esc(c.observacoes||'')+'</textarea></label>'
           +'<label class="full">Link Convite<input id="we-ev-link" value="'+esc(c.linkConvite||'')+'"></label>'
+          +_createImageUpload('we-ev-foto', c.foto||'', 'Foto do Evento')
           +'</div></div></div>'
           +'<div class="we-modal-actions"><button class="apple-btn ghost" data-act="cancel-modal">Cancelar</button><button class="apple-btn" data-act="save-evento">Salvar Evento</button></div>'
         );
         ov.querySelector('.we-modal-close').addEventListener('click',()=>ov.remove());
         ov.querySelector('[data-act="cancel-modal"]').addEventListener('click',()=>ov.remove());
+        _bindImageUpload(ov, 'we-ev-foto');
         ov.querySelector('[data-act="save-evento"]').addEventListener('click', () => {
           const obj = {
             id: c.id || newId(), nome: ov.querySelector('#we-ev-nome').value.trim(),
@@ -21875,7 +21877,8 @@
             horarioFim: ov.querySelector('#we-ev-hfim').value.trim(), status: ov.querySelector('#we-ev-status').value,
             responsavel: ov.querySelector('#we-ev-resp').value.trim(), custoPrevisto: Number(ov.querySelector('#we-ev-custo').value)||0,
             tema: ov.querySelector('#we-ev-tema').value.trim(), observacoes: ov.querySelector('#we-ev-obs').value.trim(),
-            linkConvite: ov.querySelector('#we-ev-link').value.trim(), criadoEm: c.criadoEm || Date.now()
+            linkConvite: ov.querySelector('#we-ev-link').value.trim(), foto: ov.querySelector('#we-ev-foto').value,
+            criadoEm: c.criadoEm || Date.now()
           };
           if (isEdit) { const i=item.eventos.findIndex(x=>x.id===c.id); if(i>=0) item.eventos[i]=obj; else item.eventos.push(obj); }
           else item.eventos.push(obj);
@@ -21903,11 +21906,13 @@
           +'<label>Responsável<input id="we-cl-resp" value="'+esc(c.responsavel||'')+'"></label>'
           +'<label class="full">Observações<textarea id="we-cl-obs" rows="2">'+esc(c.observacoes||'')+'</textarea></label>'
           +'<label class="full">Necessidades Especiais<input id="we-cl-nec" value="'+esc(c.necessidadesEspeciais||'')+'"></label>'
+          +_createImageUpload('we-cl-foto', c.foto||'', 'Foto / Documento')
           +'</div></div></div>'
           +'<div class="we-modal-actions"><button class="apple-btn ghost" data-act="cancel-modal">Cancelar</button><button class="apple-btn" data-act="save-cliente">Salvar Cliente</button></div>'
         );
         ov.querySelector('.we-modal-close').addEventListener('click',()=>ov.remove());
         ov.querySelector('[data-act="cancel-modal"]').addEventListener('click',()=>ov.remove());
+        _bindImageUpload(ov, 'we-cl-foto');
         ov.querySelector('[data-act="save-cliente"]').addEventListener('click', () => {
           const obj = {
             id: c.id || newId(), nome: ov.querySelector('#we-cl-nome').value.trim(),
@@ -21921,6 +21926,7 @@
             responsavel: ov.querySelector('#we-cl-resp').value.trim(),
             observacoes: ov.querySelector('#we-cl-obs').value.trim(),
             necessidadesEspeciais: ov.querySelector('#we-cl-nec').value.trim(),
+            foto: ov.querySelector('#we-cl-foto').value,
             criadoEm: c.criadoEm || Date.now()
           };
           if (isEdit) { const i=item.clientesEvento.findIndex(x=>x.id===c.id); if(i>=0) item.clientesEvento[i]=obj; else item.clientesEvento.push(obj); }
@@ -21944,11 +21950,13 @@
           +'<label>Duração (min)<input type="number" id="we-cr-duracao" value="'+(c.duracao||15)+'"></label>'
           +'<label>Status<select id="we-cr-status"><option value="pendente"'+(c.status==='pendente'?' selected':'')+'>Pendente</option><option value="confirmado"'+(c.status==='confirmado'?' selected':'')+'>Confirmado</option><option value="em-andamento"'+(c.status==='em-andamento'?' selected':'')+'>Em Andamento</option><option value="concluido"'+(c.status==='concluido'?' selected':'')+'>Concluído</option></select></label>'
           +'<label class="full">Observações<input id="we-cr-obs" value="'+esc(c.obs||'')+'"></label>'
+          +_createImageUpload('we-cr-foto', c.foto||'', 'Foto')
           +'</div></div></div>'
           +'<div class="we-modal-actions"><button class="apple-btn ghost" data-act="cancel-modal">Cancelar</button><button class="apple-btn" data-act="save-crono">Salvar</button></div>'
         );
         ov.querySelector('.we-modal-close').addEventListener('click',()=>ov.remove());
         ov.querySelector('[data-act="cancel-modal"]').addEventListener('click',()=>ov.remove());
+        _bindImageUpload(ov, 'we-cr-foto');
         ov.querySelector('[data-act="save-crono"]').addEventListener('click', () => {
           const obj = {
             id: c.id || newId(), horario: ov.querySelector('#we-cr-hora').value.trim(),
@@ -21958,6 +21966,7 @@
             duracao: Number(ov.querySelector('#we-cr-duracao').value)||15,
             status: ov.querySelector('#we-cr-status').value,
             obs: ov.querySelector('#we-cr-obs').value.trim(),
+            foto: ov.querySelector('#we-cr-foto').value,
             criadoEm: c.criadoEm || Date.now()
           };
           if (isEdit) { const i=item.cronogramaEvento.findIndex(x=>x.id===c.id); if(i>=0) item.cronogramaEvento[i]=obj; else item.cronogramaEvento.push(obj); }
@@ -21981,11 +21990,13 @@
           +'<label>Forma Pagamento<select id="we-lj-forma"><option value="">—</option><option value="pix"'+(c.formaPgto==='pix'?' selected':'')+'>PIX</option><option value="cartao"'+(c.formaPgto==='cartao'?' selected':'')+'>Cartão</option><option value="dinheiro"'+(c.formaPgto==='dinheiro'?' selected':'')+'>Dinheiro</option><option value="transferencia"'+(c.formaPgto==='transferencia'?' selected':'')+'>Transferência</option></select></label>'
           +'<label>Responsável<input id="we-lj-resp" value="'+esc(c.responsavel||'')+'"></label>'
           +'<label class="full">Observações<textarea id="we-lj-obs" rows="2">'+esc(c.obs||'')+'</textarea></label>'
+          +_createImageUpload('we-lj-foto', c.foto||'', 'Foto do Produto')
           +'</div></div></div>'
           +'<div class="we-modal-actions"><button class="apple-btn ghost" data-act="cancel-modal">Cancelar</button><button class="apple-btn" data-act="save-upsell">Salvar Upsell</button></div>'
         );
         ov.querySelector('.we-modal-close').addEventListener('click',()=>ov.remove());
         ov.querySelector('[data-act="cancel-modal"]').addEventListener('click',()=>ov.remove());
+        _bindImageUpload(ov, 'we-lj-foto');
         ov.querySelector('[data-act="save-upsell"]').addEventListener('click', () => {
           const obj = {
             id: c.id || newId(), produto: ov.querySelector('#we-lj-produto').value,
@@ -21996,6 +22007,7 @@
             formaPgto: ov.querySelector('#we-lj-forma').value,
             responsavel: ov.querySelector('#we-lj-resp').value.trim(),
             obs: ov.querySelector('#we-lj-obs').value.trim(),
+            foto: ov.querySelector('#we-lj-foto').value,
             criadoEm: c.criadoEm || Date.now()
           };
           if (isEdit) { const i=item.lojaFlyUpsells.findIndex(x=>x.id===c.id); if(i>=0) item.lojaFlyUpsells[i]=obj; else item.lojaFlyUpsells.push(obj); }
@@ -22021,11 +22033,13 @@
           +'<label>Data Pagamento<input type="date" id="we-cu-dpgto" value="'+esc(c.dataPgto||'')+'"></label>'
           +'<label>Responsável<input id="we-cu-resp" value="'+esc(c.responsavel||'')+'"></label>'
           +'<label>Status<select id="we-cu-status"><option value="pendente"'+(c.status==='pendente'?' selected':'')+'>Pendente</option><option value="confirmado"'+(c.status==='confirmado'?' selected':'')+'>Confirmado</option><option value="pago"'+(c.status==='pago'?' selected':'')+'>Pago</option></select></label>'
+          +_createImageUpload('we-cu-comprov', c.comprovante||'', 'Comprovante')
           +'</div></div></div>'
           +'<div class="we-modal-actions"><button class="apple-btn ghost" data-act="cancel-modal">Cancelar</button><button class="apple-btn" data-act="save-custo">Salvar Custo</button></div>'
         );
         ov.querySelector('.we-modal-close').addEventListener('click',()=>ov.remove());
         ov.querySelector('[data-act="cancel-modal"]').addEventListener('click',()=>ov.remove());
+        _bindImageUpload(ov, 'we-cu-comprov');
         ov.querySelector('[data-act="save-custo"]').addEventListener('click', () => {
           const obj = {
             id: c.id || newId(), categoria: ov.querySelector('#we-cu-cat').value,
@@ -22037,7 +22051,7 @@
             dataPgto: ov.querySelector('#we-cu-dpgto').value,
             responsavel: ov.querySelector('#we-cu-resp').value.trim(),
             status: ov.querySelector('#we-cu-status').value,
-            comprovante: c.comprovante || '',
+            comprovante: ov.querySelector('#we-cu-comprov').value || '',
             criadoEm: c.criadoEm || Date.now()
           };
           if (isEdit) { const i=item.custosEvento.findIndex(x=>x.id===c.id); if(i>=0) item.custosEvento[i]=obj; else item.custosEvento.push(obj); }
@@ -22065,11 +22079,13 @@
           +'<label>Último Contato<input type="date" id="we-fo-ultimo" value="'+esc(c.ultimoContato||'')+'"></label>'
           +'<label>Próxima Ação<input id="we-fo-proxima" value="'+esc(c.proximaAcao||'')+'"></label>'
           +'<label>Responsável<input id="we-fo-resp" value="'+esc(c.responsavel||'')+'"></label>'
+          +_createImageUpload('we-fo-foto', c.foto||'', 'Foto / Contrato')
           +'</div></div></div>'
           +'<div class="we-modal-actions"><button class="apple-btn ghost" data-act="cancel-modal">Cancelar</button><button class="apple-btn" data-act="save-forn">Salvar Fornecedor</button></div>'
         );
         ov.querySelector('.we-modal-close').addEventListener('click',()=>ov.remove());
         ov.querySelector('[data-act="cancel-modal"]').addEventListener('click',()=>ov.remove());
+        _bindImageUpload(ov, 'we-fo-foto');
         ov.querySelector('[data-act="save-forn"]').addEventListener('click', () => {
           const obj = {
             id: c.id || newId(), nome: ov.querySelector('#we-fo-nome').value.trim(),
@@ -22083,6 +22099,7 @@
             ultimoContato: ov.querySelector('#we-fo-ultimo').value,
             proximaAcao: ov.querySelector('#we-fo-proxima').value.trim(),
             responsavel: ov.querySelector('#we-fo-resp').value.trim(),
+            foto: ov.querySelector('#we-fo-foto').value,
             criadoEm: c.criadoEm || Date.now()
           };
           if (isEdit) { const i=item.fornecedoresEvento.findIndex(x=>x.id===c.id); if(i>=0) item.fornecedoresEvento[i]=obj; else item.fornecedoresEvento.push(obj); }
@@ -22105,11 +22122,13 @@
           +'<label>Responsabilidade<input id="we-eq-resp" value="'+esc(c.responsabilidade||'')+'"></label>'
           +'<label>Status<select id="we-eq-status"><option value="pendente"'+(c.status==='pendente'?' selected':'')+'>Pendente</option><option value="confirmado"'+(c.status==='confirmado'?' selected':'')+'>Confirmado</option><option value="presente"'+(c.status==='presente'?' selected':'')+'>Presente</option></select></label>'
           +'<label class="full">Observações<textarea id="we-eq-obs" rows="2">'+esc(c.obs||'')+'</textarea></label>'
+          +_createImageUpload('we-eq-foto', c.foto||'', 'Foto do Membro')
           +'</div></div></div>'
           +'<div class="we-modal-actions"><button class="apple-btn ghost" data-act="cancel-modal">Cancelar</button><button class="apple-btn" data-act="save-equipe">Salvar</button></div>'
         );
         ov.querySelector('.we-modal-close').addEventListener('click',()=>ov.remove());
         ov.querySelector('[data-act="cancel-modal"]').addEventListener('click',()=>ov.remove());
+        _bindImageUpload(ov, 'we-eq-foto');
         ov.querySelector('[data-act="save-equipe"]').addEventListener('click', () => {
           const obj = {
             id: c.id || newId(), nome: ov.querySelector('#we-eq-nome').value.trim(),
@@ -22118,6 +22137,7 @@
             responsabilidade: ov.querySelector('#we-eq-resp').value.trim(),
             status: ov.querySelector('#we-eq-status').value,
             obs: ov.querySelector('#we-eq-obs').value.trim(),
+            foto: ov.querySelector('#we-eq-foto').value,
             criadoEm: c.criadoEm || Date.now()
           };
           if (isEdit) { const i=item.equipeEvento.findIndex(x=>x.id===c.id); if(i>=0) item.equipeEvento[i]=obj; else item.equipeEvento.push(obj); }
@@ -22140,11 +22160,13 @@
           +'<label>Prazo<input type="date" id="we-mt-prazo" value="'+esc(c.prazo||'')+'"></label>'
           +'<label>Prioridade<select id="we-mt-prio">'+Object.entries(PRIORIDADES).map(([k,v])=>'<option value="'+k+'"'+(c.prioridade===k?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'
           +'<label class="full">Observações<textarea id="we-mt-obs" rows="2">'+esc(c.obs||'')+'</textarea></label>'
+          +_createImageUpload('we-mt-foto', c.foto||'', 'Foto da Montagem')
           +'</div></div></div>'
           +'<div class="we-modal-actions"><button class="apple-btn ghost" data-act="cancel-modal">Cancelar</button><button class="apple-btn" data-act="save-tarefa">Salvar Tarefa</button></div>'
         );
         ov.querySelector('.we-modal-close').addEventListener('click',()=>ov.remove());
         ov.querySelector('[data-act="cancel-modal"]').addEventListener('click',()=>ov.remove());
+        _bindImageUpload(ov, 'we-mt-foto');
         ov.querySelector('[data-act="save-tarefa"]').addEventListener('click', () => {
           const obj = {
             id: c.id || newId(), tarefa: ov.querySelector('#we-mt-tarefa').value.trim(),
@@ -22153,6 +22175,7 @@
             prazo: ov.querySelector('#we-mt-prazo').value,
             prioridade: ov.querySelector('#we-mt-prio').value,
             obs: ov.querySelector('#we-mt-obs').value.trim(),
+            foto: ov.querySelector('#we-mt-foto').value,
             concluido: c.concluido || false,
             criadoEm: c.criadoEm || Date.now()
           };
