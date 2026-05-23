@@ -271,6 +271,78 @@
       confidence: 0.90, requiresConfirmation: false,
     },
 
+    /* === TRANSPORTE · intents de mobilidade Fly === */
+    {
+      re: /\b(?:cria|adicion[ae]|cadastra|registra|pede)\s+(?:uma?\s+)?(?:corrida|t[áa]xi|uber|transfer)\b/i,
+      type: 'transporte', subtype: 'corrida_add', category: 'transporte',
+      confidence: 0.96, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:lista|mostra|quais?)\s+(?:os?\s+)?(?:t[áa]xis?|corridas?)\s*(?:de\s+hoje|hoje|amanh[ãa])?\b/i,
+      type: 'transporte', subtype: 'corrida_list', category: 'transporte',
+      confidence: 0.95, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:custo|custos?|gasto|gastos?)\s+(?:de\s+)?(?:t[áa]xi|corrida|transporte|mobilidade)\b/i,
+      type: 'transporte', subtype: 'transporte_custo', category: 'transporte',
+      confidence: 0.94, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:cria|adicion[ae]|cadastra)\s+(?:um?\s+)?(?:carro|ve[íi]culo|autom[óo]vel)\b/i,
+      type: 'transporte', subtype: 'carro_add', category: 'transporte',
+      confidence: 0.95, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:mostra|lista|quais?)\s+(?:os?\s+)?(?:carros?|ve[íi]culos?)\s*(?:dispon[íi]veis?|ativos?)?\b/i,
+      type: 'transporte', subtype: 'carro_query', category: 'transporte',
+      confidence: 0.94, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:cria|adicion[ae]|cadastra)\s+(?:um?\s+)?(?:supercarro|super\s*carro|lamborghini|ferrari|mclaren|porsche|rolls)/i,
+      type: 'transporte', subtype: 'supercarro_add', category: 'transporte',
+      confidence: 0.96, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:mostra|lista|quais?)\s+(?:os?\s+)?(?:supercarros?|super\s*carros?)\b/i,
+      type: 'transporte', subtype: 'supercarro_query', category: 'transporte',
+      confidence: 0.94, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:compara|comprar[ae]|comparar)\s+(?:os?\s+)?(?:supercarros?|locadoras?|carros?)\b/i,
+      type: 'transporte', subtype: 'transporte_comparar', category: 'transporte',
+      confidence: 0.93, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:corridas?|t[áa]xis?)\s+(?:sem\s+)?comprovante|comprovante\s+pendente\b/i,
+      type: 'transporte', subtype: 'corrida_comprovante', category: 'transporte',
+      confidence: 0.93, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:calcula|calcular|quanto\s+custa)\s+(?:a\s+)?gasolina\b/i,
+      type: 'transporte', subtype: 'gasolina_calc', category: 'transporte',
+      confidence: 0.93, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:fora\s+(?:da\s+)?regra|regra\s+fly|cliente\s+fora\s+(?:do\s+)?roteiro)\b/i,
+      type: 'transporte', subtype: 'corrida_fora_regra', category: 'transporte',
+      confidence: 0.92, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:rota|rotas?|trajeto|deslocamento)\s+(?:de\s+|do\s+|para\s+)?(?:hotel|aeroporto|passeio|cliente)\b/i,
+      type: 'transporte', subtype: 'rota_query', category: 'transporte',
+      confidence: 0.91, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:fornecedor|locadora|motorista|transfer)\s+(?:de\s+)?(?:transporte|carro|t[áa]xi)\b/i,
+      type: 'transporte', subtype: 'fornecedor_transporte', category: 'transporte',
+      confidence: 0.91, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:transporte|mobilidade)\s+(?:do\s+|por\s+)?(?:pacote|dubai|explorer|family|love|gta|billionaire)\b/i,
+      type: 'transporte', subtype: 'transporte_pacote', category: 'transporte',
+      confidence: 0.93, requiresConfirmation: false,
+    },
+
     /* === PACOTES · ALTA PRIORIDADE (vem antes de tudo pra não cair em CRM/vendas genéricos) ===
        Estes padrões só disparam quando há contexto claro de pacote/produto/passeio/passageiro
        ou quando o nome de um pacote (ex: "dubai", "explorer") aparece no comando. */

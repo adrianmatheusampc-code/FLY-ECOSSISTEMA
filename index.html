@@ -12047,6 +12047,19 @@
           if (!Array.isArray(alimItem.midias)) alimItem.midias = [];
           saveData();
         }
+        // Auto-seed TRANSPORTE
+        const transpItem = t.items.find(it => it.name === 'TRANSPORTE');
+        if (transpItem && transpItem.format !== 'transporte') {
+          transpItem.format = 'transporte';
+          transpItem.descricao = 'Central de Transporte Fly — Táxis, Carros, Supercarros, Rotas, Fornecedores.';
+          if (!Array.isArray(transpItem.corridas)) transpItem.corridas = [];
+          if (!Array.isArray(transpItem.carros)) transpItem.carros = [];
+          if (!Array.isArray(transpItem.supercarros)) transpItem.supercarros = [];
+          if (!Array.isArray(transpItem.rotas)) transpItem.rotas = [];
+          if (!Array.isArray(transpItem.fornecedoresTransp)) transpItem.fornecedoresTransp = [];
+          if (!Array.isArray(transpItem.transportePacote)) transpItem.transportePacote = [];
+          saveData();
+        }
       }
       return t;
     }
@@ -21225,6 +21238,886 @@
       window.__flyAlimentacao = {pedidos:allPedidos,pratos:allPratos,restaurantes:allRestaurantes,summary,findPedido,findPrato,findRestaurante,createPedido,createPrato,createRestaurante,findAlimentacaoItems};
     })();
 
+    /* ============================================================
+       CENTRAL DE TRANSPORTE FLY
+       Táxis · Carros · Supercarros · Rotas · Fornecedores · Custos
+       format='transporte'
+       data: item.corridas[], item.carros[], item.supercarros[],
+             item.rotas[], item.fornecedoresTransp[], item.transportePacote[]
+       ============================================================ */
+    function _transportInjectStyles() {
+      if (document.getElementById('transp-fly-styles')) return;
+      const s = document.createElement('style'); s.id = 'transp-fly-styles';
+      s.textContent = `
+      .transp-wrap{font-family:'Inter',sans-serif;color:#e8e0d0;padding:0 8px 32px;}
+      .transp-hero{background:linear-gradient(135deg,#1a1612 60%,#2a1f14);border:1px solid #3a2f1f;border-radius:16px;padding:28px 24px 18px;margin-bottom:18px;}
+      .transp-eyebrow{font-size:10px;letter-spacing:3px;color:#c9a84c;margin-bottom:4px;}
+      .transp-title{font-size:28px;font-weight:800;background:linear-gradient(135deg,#e8c547,#c9a84c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:0 0 6px;}
+      .transp-subtitle{font-size:12px;color:#a09080;margin-bottom:16px;}
+      .transp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;}
+      .transp-actions button{font-size:12px;padding:8px 16px;border-radius:8px;border:1px solid #c9a84c33;background:#1a1612;color:#e8c547;cursor:pointer;font-weight:600;transition:.2s;}
+      .transp-actions button:hover{background:#2a1f14;border-color:#c9a84c;}
+      .transp-actions button.primary{background:linear-gradient(135deg,#c9a84c,#b8963a);color:#1a1612;border-color:#c9a84c;}
+      .transp-kpi-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:18px;}
+      .transp-kpi{background:#1a1612;border:1px solid #2a2218;border-radius:10px;padding:14px 12px;text-align:center;}
+      .transp-kpi .lbl{font-size:10px;letter-spacing:1px;color:#a09080;margin-bottom:4px;text-transform:uppercase;}
+      .transp-kpi strong{font-size:18px;color:#e8c547;display:block;}
+      .transp-kpi .sub{font-size:10px;color:#706050;margin-top:2px;}
+      .transp-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid #2a2218;}
+      .transp-tab{font-size:11px;padding:7px 14px;border-radius:8px;border:1px solid transparent;background:transparent;color:#a09080;cursor:pointer;font-weight:600;transition:.2s;}
+      .transp-tab:hover{color:#e8c547;}
+      .transp-tab.active{background:#c9a84c22;color:#e8c547;border-color:#c9a84c44;}
+      .transp-subtabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px;}
+      .transp-subtab{font-size:11px;padding:5px 12px;border-radius:6px;background:transparent;border:1px solid #2a2218;color:#a09080;cursor:pointer;transition:.2s;}
+      .transp-subtab:hover{color:#e8c547;}
+      .transp-subtab.active{background:#c9a84c18;color:#e8c547;border-color:#c9a84c44;}
+      .transp-table{width:100%;border-collapse:collapse;font-size:12px;}
+      .transp-table th{text-align:left;padding:8px 6px;font-size:10px;letter-spacing:1px;color:#a09080;border-bottom:1px solid #2a2218;text-transform:uppercase;white-space:nowrap;}
+      .transp-table td{padding:8px 6px;border-bottom:1px solid #1a1612;vertical-align:top;}
+      .transp-table tr:hover td{background:#1a161288;}
+      .transp-table .pos{color:#4ecdc4;} .transp-table .neg{color:#e74c3c;} .transp-table .warn{color:#e8c547;}
+      .transp-chip{display:inline-block;font-size:10px;padding:2px 8px;border-radius:4px;font-weight:600;margin:1px;}
+      .transp-chip.green{background:#4ecdc422;color:#4ecdc4;} .transp-chip.red{background:#e74c3c22;color:#e74c3c;}
+      .transp-chip.gold{background:#c9a84c22;color:#c9a84c;} .transp-chip.muted{background:#2a221844;color:#a09080;}
+      .transp-chip.blue{background:#3498db22;color:#3498db;} .transp-chip.purple{background:#9b59b622;color:#9b59b6;}
+      .transp-empty{text-align:center;padding:48px 24px;color:#706050;}
+      .transp-empty-ico{font-size:40px;margin-bottom:12px;}
+      .transp-empty h3{color:#a09080;font-size:16px;margin:0 0 6px;}
+      .transp-empty p{font-size:12px;}
+      .transp-section{margin-bottom:18px;}
+      .transp-section h4{font-size:12px;letter-spacing:1px;color:#c9a84c;margin:0 0 10px;text-transform:uppercase;}
+      .transp-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;}
+      .transp-vcard{background:#1a1612;border:1px solid #2a2218;border-radius:12px;overflow:hidden;transition:.2s;}
+      .transp-vcard:hover{border-color:#c9a84c44;}
+      .transp-vcard-img{height:140px;background:#0d0b09 center/cover no-repeat;position:relative;}
+      .transp-vcard-img .badge{position:absolute;top:8px;right:8px;font-size:9px;padding:3px 8px;border-radius:4px;font-weight:700;}
+      .transp-vcard-body{padding:12px;}
+      .transp-vcard-body h5{font-size:14px;color:#e8c547;margin:0 0 4px;}
+      .transp-vcard-body .meta{font-size:11px;color:#a09080;margin-bottom:6px;}
+      .transp-vcard-body .stats{display:flex;gap:12px;font-size:11px;color:#706050;}
+      .transp-vcard-body .stats strong{color:#e8c547;}
+      .transp-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:10001;display:flex;align-items:center;justify-content:center;padding:16px;}
+      .transp-modal{background:#1a1612;border:1px solid #2a2218;border-radius:14px;width:100%;max-width:680px;max-height:90vh;overflow-y:auto;padding:0;}
+      .transp-modal-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #2a2218;}
+      .transp-modal-head h3{margin:0;font-size:16px;color:#e8c547;}
+      .transp-modal-close{background:none;border:none;color:#a09080;font-size:18px;cursor:pointer;}
+      .transp-modal-body{padding:20px;}
+      .transp-modal-actions{display:flex;justify-content:flex-end;gap:8px;padding:16px 20px;border-top:1px solid #2a2218;}
+      .transp-form-section{margin-bottom:16px;}
+      .transp-form-section h4{font-size:11px;letter-spacing:1px;color:#c9a84c;margin:0 0 10px;text-transform:uppercase;font-weight:700;}
+      .transp-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+      .transp-form-grid label{display:flex;flex-direction:column;font-size:10px;letter-spacing:.5px;color:#a09080;text-transform:uppercase;font-weight:600;gap:4px;}
+      .transp-form-grid label.full{grid-column:1/-1;}
+      .transp-form-grid input,.transp-form-grid select,.transp-form-grid textarea{background:#0d0b09;border:1px solid #2a2218;border-radius:6px;padding:8px 10px;color:#e8e0d0;font-size:13px;font-family:inherit;}
+      .transp-form-grid input:focus,.transp-form-grid select:focus,.transp-form-grid textarea:focus{border-color:#c9a84c;outline:none;}
+      .transp-form-checks{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;}
+      .transp-form-checks label{flex-direction:row;align-items:center;gap:4px;text-transform:none;font-size:12px;cursor:pointer;}
+      .transp-alert-block{background:#1a1612;border:1px solid #2a2218;border-radius:10px;padding:14px;margin-bottom:12px;}
+      .transp-alert-block h5{font-size:11px;color:#c9a84c;margin:0 0 8px;letter-spacing:1px;text-transform:uppercase;}
+      .transp-alert-item{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12px;color:#a09080;border-bottom:1px solid #1a161244;}
+      .transp-alert-item .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+      .transp-alert-item .dot.red{background:#e74c3c;} .transp-alert-item .dot.gold{background:#c9a84c;} .transp-alert-item .dot.green{background:#4ecdc4;} .transp-alert-item .dot.blue{background:#3498db;}
+      @media(max-width:640px){.transp-form-grid{grid-template-columns:1fr;}.transp-kpi-row{grid-template-columns:repeat(2,1fr);}.transp-card-grid{grid-template-columns:1fr;}.transp-hero{padding:18px 14px;}.transp-title{font-size:22px;}}
+      `;
+      document.head.appendChild(s);
+    }
+
+    function renderTransporteFlyItemView(item, topicData, idx) {
+      _transportInjectStyles();
+      if (!Array.isArray(item.corridas)) item.corridas = [];
+      if (!Array.isArray(item.carros)) item.carros = [];
+      if (!Array.isArray(item.supercarros)) item.supercarros = [];
+      if (!Array.isArray(item.rotas)) item.rotas = [];
+      if (!Array.isArray(item.fornecedoresTransp)) item.fornecedoresTransp = [];
+      if (!Array.isArray(item.transportePacote)) item.transportePacote = [];
+
+      itemView.innerHTML = '';
+      const wrap = document.createElement('div'); wrap.className = 'transp-wrap';
+      itemView.appendChild(wrap);
+
+      const PACOTES = ['Dubai Explorer','Dubai Family','Dubai In Love','Dubai GTA','Dubai Billionaire','Fly Network','Pacote Customizado'];
+      const fmtBRL = v => 'R$ ' + Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0});
+      const esc = s => typeof s === 'string' ? s.replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') : '';
+      const newId = () => 't_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+
+      const hoje = new Date().toISOString().slice(0,10);
+      const corridasHoje = item.corridas.filter(c => c.data === hoje);
+      const carrosAtivos = item.carros.filter(c => ['reservado','confirmado','em-uso'].includes(c.status));
+      const superAtivos = item.supercarros.filter(c => ['reservado','confirmado','em-uso'].includes(c.status));
+      const custoMes = (()=>{let t=0;const m=hoje.slice(0,7);item.corridas.forEach(c=>{if((c.data||'').startsWith(m))t+=Number(c.valorReal||c.valorEstimado||0);});item.carros.forEach(c=>t+=Number(c.custoTotal||0));item.supercarros.forEach(c=>t+=Number(c.custoTotal||0));return t;})();
+      const compPend = item.corridas.filter(c=>c.status==='comprovante-pendente'||(!c.comprovante&&c.status==='concluido')).length;
+
+      const STATUS_CORRIDA = {'solicitado':'Solicitado','confirmado':'Confirmado','motorista-a-caminho':'Motorista a Caminho','cliente-embarcado':'Cliente Embarcado','em-andamento':'Em Andamento','concluido':'Concluído','pago':'Pago','comprovante-pendente':'Comprov. Pendente','reembolso-pendente':'Reembolso Pend.','cancelado':'Cancelado','atrasado':'Atrasado','fora-da-regra':'Fora da Regra Fly','pago-pelo-cliente':'Pago pelo Cliente','problema':'Problema Operacional'};
+      const STATUS_CARRO = {'disponivel':'Disponível','reservado':'Reservado','confirmado':'Confirmado','em-uso':'Em Uso','devolvido':'Devolvido','pago':'Pago','caucao-pendente':'Caução Pend.','contrato-pendente':'Contrato Pend.','seguro-pendente':'Seguro Pend.','manutencao':'Manutenção','indisponivel':'Indisponível','cancelado':'Cancelado','problema':'Problema Op.','arquivado':'Arquivado'};
+      const STATUS_SUPER = {'disponivel':'Disponível','reservado':'Reservado','confirmado':'Confirmado','em-uso':'Em Uso','devolvido':'Devolvido','pago':'Pago','caucao-pendente':'Caução Pend.','contrato-pendente':'Contrato Pend.','seguro-pendente':'Seguro Pend.','termo-pendente':'Termo Pend.','indisponivel':'Indisponível','cancelado':'Cancelado','problema':'Problema Op.','arquivado':'Arquivado'};
+      const TIPOS_TRAJETO = ['Hotel → Passeio','Passeio → Hotel','Hotel → Aeroporto','Aeroporto → Hotel','Hotel → Restaurante','Passeio → Outro Local','Cliente Fora do Roteiro','Base Fly → Cliente','Cliente → Base Fly'];
+      const REGRAS_CUSTEIO = ['Incluso: hotel → passeio','Incluso: passeio → hotel','Incluso: aeroporto → hotel','Não incluso: destino próprio','Upsell: corrida extra cobrada','Cortesia especial','Reembolso pendente','Pago pelo cliente'];
+      const CAT_CARRO = ['economico','sedan','suv','van','luxo','supercarro'];
+
+      function statusBadge(st) {
+        const label = STATUS_CORRIDA[st] || STATUS_CARRO[st] || STATUS_SUPER[st] || st;
+        let cls = 'muted';
+        if (['concluido','pago','devolvido','disponivel'].includes(st)) cls = 'green';
+        else if (['confirmado','em-uso','em-andamento','reservado'].includes(st)) cls = 'gold';
+        else if (['cancelado','problema','fora-da-regra','atrasado'].includes(st)) cls = 'red';
+        else if (['solicitado','motorista-a-caminho','cliente-embarcado'].includes(st)) cls = 'blue';
+        else if (['caucao-pendente','contrato-pendente','seguro-pendente','termo-pendente','comprovante-pendente','reembolso-pendente'].includes(st)) cls = 'purple';
+        return `<span class="transp-chip ${cls}">${label}</span>`;
+      }
+
+      const TABS = [
+        {id:'taxis', label:'🚕 Táxis'},
+        {id:'carros', label:'🚗 Carros'},
+        {id:'supercarros', label:'🏎️ Supercarros'},
+        {id:'transporte-pacote', label:'📦 Transporte por Pacote'},
+        {id:'rotas', label:'🗺️ Rotas'},
+        {id:'fornecedores', label:'🤝 Fornecedores'},
+        {id:'custos', label:'💰 Custos e Performance'},
+        {id:'alertas', label:'🤖 Alertas James'}
+      ];
+      let activeTab = 'taxis';
+
+      // ── HERO ──
+      const hero = document.createElement('div');
+      hero.innerHTML = `
+        <div class="transp-hero">
+          <div class="transp-eyebrow">CENTRAL · TRANSPORTE FLY</div>
+          <div class="transp-title">Central de Transporte Fly</div>
+          <div class="transp-subtitle">Táxis · Carros · Supercarros · Rotas · Fornecedores · Custos de mobilidade da operação Fly.</div>
+          <div class="transp-actions">
+            <button class="primary" id="transp-add-corrida">+ Adicionar Corrida</button>
+            <button class="primary" id="transp-add-carro">+ Adicionar Carro</button>
+            <button class="primary" id="transp-add-super">+ Adicionar Supercarro</button>
+            <button id="transp-add-fornecedor">+ Adicionar Fornecedor</button>
+            <button id="transp-add-rota">+ Criar Rota</button>
+            <button id="transp-gerar-relatorio">📊 Gerar Relatório</button>
+          </div>
+        </div>
+        <div class="transp-kpi-row">
+          <div class="transp-kpi"><div class="lbl">Custo Transporte Mês</div><strong>${fmtBRL(custoMes)}</strong></div>
+          <div class="transp-kpi"><div class="lbl">Táxis Pagos Hoje</div><strong>${corridasHoje.length}</strong><div class="sub">${hoje}</div></div>
+          <div class="transp-kpi"><div class="lbl">Carros Ativos</div><strong>${carrosAtivos.length}</strong></div>
+          <div class="transp-kpi"><div class="lbl">Supercarros Ativos</div><strong>${superAtivos.length}</strong></div>
+          <div class="transp-kpi"><div class="lbl">Custo Médio/Cliente</div><strong>${fmtBRL(item.corridas.length?custoMes/Math.max(1,[...new Set(item.corridas.map(c=>c.cliente))].length):0)}</strong></div>
+          <div class="transp-kpi"><div class="lbl">Pacote + Caro Transp.</div><strong>${(()=>{const m={};item.corridas.forEach(c=>{if(c.pacote){m[c.pacote]=(m[c.pacote]||0)+Number(c.valorReal||c.valorEstimado||0);}});const e=Object.entries(m).sort((a,b)=>b[1]-a[1]);return e[0]?e[0][0]:'—';})()}</strong></div>
+          <div class="transp-kpi"><div class="lbl">Comprovantes Pendentes</div><strong>${compPend}</strong></div>
+          <div class="transp-kpi"><div class="lbl">Alertas Críticos</div><strong>${item.corridas.filter(c=>['problema','fora-da-regra','atrasado'].includes(c.status)).length + item.carros.filter(c=>['problema','caucao-pendente'].includes(c.status)).length}</strong></div>
+        </div>`;
+      wrap.appendChild(hero);
+
+      // ── TABS ──
+      const tabBar = document.createElement('div'); tabBar.className = 'transp-tabs';
+      TABS.forEach(t => {
+        const btn = document.createElement('button');
+        btn.className = 'transp-tab' + (activeTab === t.id ? ' active' : '');
+        btn.textContent = t.label;
+        btn.addEventListener('click', () => { activeTab = t.id; refreshTabs(); renderTabContent(); });
+        tabBar.appendChild(btn);
+      });
+      wrap.appendChild(tabBar);
+      const contentEl = document.createElement('div');
+      wrap.appendChild(contentEl);
+
+      function refreshTabs() {
+        tabBar.querySelectorAll('.transp-tab').forEach((b,i) => b.classList.toggle('active', TABS[i].id === activeTab));
+      }
+
+      // ── SUB-TABS & CONTENT ──
+      let activeTaxiSub = 'todos';
+      let activeCarroSub = 'todos';
+      let activeSuperSub = 'todos';
+
+      function renderTabContent() {
+        if (activeTab === 'taxis') renderTaxisTab();
+        else if (activeTab === 'carros') renderCarrosTab();
+        else if (activeTab === 'supercarros') renderSupercarrosTab();
+        else if (activeTab === 'transporte-pacote') renderTransportePacoteTab();
+        else if (activeTab === 'rotas') renderRotasTab();
+        else if (activeTab === 'fornecedores') renderFornecedoresTab();
+        else if (activeTab === 'custos') renderCustosTab();
+        else if (activeTab === 'alertas') renderAlertasTab();
+        window.dispatchEvent(new CustomEvent('fly:screen-change', {detail:{module:'transporte',tab:activeTab}}));
+      }
+
+      // ━━━━ TAB TÁXIS ━━━━
+      function renderTaxisTab() {
+        const TAXI_SUBS = [{id:'todos',label:'Todos os Táxis'},{id:'hoje',label:'Hoje'},{id:'amanha',label:'Amanhã'},{id:'semana',label:'Semana'},{id:'pacote',label:'Por Pacote'},{id:'cliente',label:'Por Cliente'},{id:'comprov',label:'Comprov. Pendentes'},{id:'fora',label:'Fora da Regra'}];
+        const sHtml = TAXI_SUBS.map(s=>`<button class="transp-subtab${activeTaxiSub===s.id?' active':''}" data-tsub="${s.id}">${s.label}</button>`).join('');
+        let filtered = [...item.corridas];
+        const amanha = new Date(Date.now()+86400000).toISOString().slice(0,10);
+        const semEnd = new Date(Date.now()+7*86400000).toISOString().slice(0,10);
+        if (activeTaxiSub==='hoje') filtered = filtered.filter(c=>c.data===hoje);
+        else if (activeTaxiSub==='amanha') filtered = filtered.filter(c=>c.data===amanha);
+        else if (activeTaxiSub==='semana') filtered = filtered.filter(c=>c.data>=hoje&&c.data<=semEnd);
+        else if (activeTaxiSub==='comprov') filtered = filtered.filter(c=>!c.comprovante&&['concluido','pago','comprovante-pendente'].includes(c.status));
+        else if (activeTaxiSub==='fora') filtered = filtered.filter(c=>c.status==='fora-da-regra'||c.custeadoFly===false);
+        contentEl.innerHTML = `<div class="transp-subtabs" id="transp-taxi-subs">${sHtml}</div>
+          ${filtered.length===0?'<div class="transp-empty"><div class="transp-empty-ico">🚕</div><h3>Nenhuma corrida</h3><p>Adicione corridas usando o botão acima.</p></div>'
+          :`<div style="overflow-x:auto"><table class="transp-table"><thead><tr><th>Cliente</th><th>Pacote</th><th>Hotel</th><th>Origem</th><th>Destino</th><th>Tipo</th><th>Data</th><th>Horário</th><th>Custeado Fly</th><th>Regra</th><th>V. Estimado</th><th>V. Real</th><th>Fornecedor</th><th>Comprov.</th><th>Status</th><th>Ações</th></tr></thead>
+          <tbody>${filtered.map(c=>`<tr>
+            <td><strong>${esc(c.cliente||'—')}</strong></td><td>${esc(c.pacote||'—')}</td><td>${esc(c.hotel||'—')}</td>
+            <td>${esc(c.origem||'—')}</td><td>${esc(c.destino||'—')}</td><td><span class="transp-chip muted">${esc(c.tipoTrajeto||'—')}</span></td>
+            <td>${esc(c.data||'—')}</td><td>${esc(c.horario||'—')}</td>
+            <td>${c.custeadoFly!==false?'<span class="transp-chip green">Sim</span>':'<span class="transp-chip red">Não</span>'}</td>
+            <td>${esc(c.regraAplicada||'—')}</td>
+            <td>${fmtBRL(c.valorEstimado)}</td><td class="${Number(c.valorReal||0)>Number(c.valorEstimado||0)?'neg':'pos'}">${fmtBRL(c.valorReal)}</td>
+            <td>${esc(c.fornecedor||'—')}</td><td>${c.comprovante?'<span class="transp-chip green">✓</span>':'<span class="transp-chip red">✗</span>'}</td>
+            <td>${statusBadge(c.status||'solicitado')}</td>
+            <td><button class="apple-btn ghost sm" data-act="edit-corrida" data-id="${c.id}">✏️</button></td>
+          </tr>`).join('')}</tbody></table></div>`}`;
+        contentEl.querySelectorAll('[data-tsub]').forEach(b=>b.addEventListener('click',()=>{activeTaxiSub=b.dataset.tsub;renderTaxisTab();}));
+      }
+
+      // ━━━━ TAB CARROS ━━━━
+      function renderCarrosTab() {
+        const CARRO_SUBS = [{id:'todos',label:'Todos'},{id:'modelos',label:'Modelos'},{id:'locadoras',label:'Locadoras'},{id:'pacote',label:'Por Pacote'},{id:'gasolina',label:'Gasolina e Custos'},{id:'contratos',label:'Contratos'}];
+        const sHtml = CARRO_SUBS.map(s=>`<button class="transp-subtab${activeCarroSub===s.id?' active':''}" data-csub="${s.id}">${s.label}</button>`).join('');
+        let list = [...item.carros];
+        if (activeCarroSub==='contratos') list = list.filter(c=>c.contrato||['contrato-pendente'].includes(c.status));
+        contentEl.innerHTML = `<div class="transp-subtabs">${sHtml}</div>
+          ${list.length===0?'<div class="transp-empty"><div class="transp-empty-ico">🚗</div><h3>Nenhum carro cadastrado</h3><p>Adicione carros usando o botão acima.</p></div>'
+          :activeCarroSub==='gasolina'?renderGasolinaView(list)
+          :`<div class="transp-card-grid">${list.map(c=>`
+            <div class="transp-vcard" data-act="edit-carro" data-id="${c.id}" style="cursor:pointer;">
+              <div class="transp-vcard-img" style="background-image:url('${esc(c.foto||'')}')"><div class="badge ${['em-uso','confirmado'].includes(c.status)?'transp-chip gold':'transp-chip muted'}">${STATUS_CARRO[c.status]||c.status||'—'}</div></div>
+              <div class="transp-vcard-body">
+                <h5>${esc(c.modelo||'Carro')} ${esc(c.marca||'')}</h5>
+                <div class="meta">${esc(c.locadora||'—')} · ${esc(c.categoria||'—')} · ${esc(c.pacote||'—')}</div>
+                <div class="stats"><span>Diária: <strong>${fmtBRL(c.diaria)}</strong></span><span>Total: <strong>${fmtBRL(c.custoTotal)}</strong></span><span>Caução: <strong>${fmtBRL(c.caucao)}</strong></span></div>
+              </div>
+            </div>`).join('')}</div>`}`;
+        contentEl.querySelectorAll('[data-csub]').forEach(b=>b.addEventListener('click',()=>{activeCarroSub=b.dataset.csub;renderCarrosTab();}));
+      }
+      function renderGasolinaView(list) {
+        return `<div style="overflow-x:auto"><table class="transp-table"><thead><tr><th>Modelo</th><th>Locadora</th><th>Pacote</th><th>Consumo Médio</th><th>Combustível</th><th>Gas. Prevista</th><th>Custo Gas. Prev.</th><th>Custo Gas. Real</th><th>Diferença</th></tr></thead>
+        <tbody>${list.map(c=>{const diff=Number(c.custoGasolinaReal||0)-Number(c.custoGasolinaPrevisto||0);return`<tr><td><strong>${esc(c.modelo||'—')}</strong></td><td>${esc(c.locadora||'—')}</td><td>${esc(c.pacote||'—')}</td><td>${esc(c.consumoMedio||'—')}</td><td>${esc(c.tipoCombustivel||'—')}</td><td>${esc(c.gasolinaPrevista||'—')}</td><td>${fmtBRL(c.custoGasolinaPrevisto)}</td><td>${fmtBRL(c.custoGasolinaReal)}</td><td class="${diff>0?'neg':'pos'}">${fmtBRL(diff)}</td></tr>`;}).join('')}</tbody></table></div>`;
+      }
+
+      // ━━━━ TAB SUPERCARROS ━━━━
+      function renderSupercarrosTab() {
+        const SUPER_SUBS = [{id:'todos',label:'Todos'},{id:'disponiveis',label:'Disponíveis'},{id:'reservados',label:'Reservados'},{id:'pacote',label:'Por Pacote'},{id:'parceiros',label:'Parceiros'},{id:'midia',label:'Conteúdo/Mídia'},{id:'contratos',label:'Contratos'}];
+        const sHtml = SUPER_SUBS.map(s=>`<button class="transp-subtab${activeSuperSub===s.id?' active':''}" data-ssub="${s.id}">${s.label}</button>`).join('');
+        let list = [...item.supercarros];
+        if (activeSuperSub==='disponiveis') list = list.filter(c=>c.status==='disponivel');
+        else if (activeSuperSub==='reservados') list = list.filter(c=>['reservado','confirmado','em-uso'].includes(c.status));
+        else if (activeSuperSub==='midia') list = list.filter(c=>c.conteudoGerado||c.video);
+        else if (activeSuperSub==='contratos') list = list.filter(c=>c.contrato||['contrato-pendente','termo-pendente'].includes(c.status));
+        contentEl.innerHTML = `<div class="transp-subtabs">${sHtml}</div>
+          ${list.length===0?'<div class="transp-empty"><div class="transp-empty-ico">🏎️</div><h3>Nenhum supercarro</h3><p>Adicione supercarros usando o botão acima.</p></div>'
+          :`<div class="transp-card-grid">${list.map(c=>`
+            <div class="transp-vcard" data-act="edit-super" data-id="${c.id}" style="cursor:pointer;">
+              <div class="transp-vcard-img" style="background-image:url('${esc(c.foto||'')}')"><div class="badge ${['em-uso','confirmado'].includes(c.status)?'transp-chip gold':'transp-chip muted'}">${STATUS_SUPER[c.status]||c.status||'—'}</div></div>
+              <div class="transp-vcard-body">
+                <h5>${esc(c.marca||'')} ${esc(c.modelo||'Supercarro')}</h5>
+                <div class="meta">${esc(c.locadora||'—')} · ${esc(c.experiencia||'—')} · ${esc(c.pacote||'—')}</div>
+                <div class="stats"><span>Diária: <strong>${fmtBRL(c.diaria)}</strong></span><span>Total: <strong>${fmtBRL(c.custoTotal)}</strong></span><span>Caução: <strong>${fmtBRL(c.caucao)}</strong></span></div>
+              </div>
+            </div>`).join('')}</div>`}`;
+        contentEl.querySelectorAll('[data-ssub]').forEach(b=>b.addEventListener('click',()=>{activeSuperSub=b.dataset.ssub;renderSupercarrosTab();}));
+      }
+
+      // ━━━━ TAB TRANSPORTE POR PACOTE ━━━━
+      function renderTransportePacoteTab() {
+        contentEl.innerHTML = `<div class="transp-section"><h4>Transporte por Pacote</h4>
+          <div style="overflow-x:auto"><table class="transp-table"><thead><tr><th>Pacote</th><th>Táxis Previstos</th><th>Táxis Pagos</th><th>Carro Incluso</th><th>Supercarro</th><th>Custo Previsto</th><th>Custo Real</th><th>Diferença</th><th>Custo/Cliente</th><th>Status</th></tr></thead>
+          <tbody>${PACOTES.map(pk=>{
+            const taxis=item.corridas.filter(c=>c.pacote===pk);
+            const crs=item.carros.filter(c=>c.pacote===pk);
+            const scs=item.supercarros.filter(c=>c.pacote===pk);
+            const tp=item.transportePacote.find(t=>t.pacote===pk)||{};
+            const custoReal=taxis.reduce((s,c)=>s+Number(c.valorReal||c.valorEstimado||0),0)+crs.reduce((s,c)=>s+Number(c.custoTotal||0),0)+scs.reduce((s,c)=>s+Number(c.custoTotal||0),0);
+            const custoPrev=Number(tp.custoPrevisto||0);
+            const diff=custoReal-custoPrev;
+            const clientes=[...new Set(taxis.map(c=>c.cliente).filter(Boolean))].length||1;
+            return`<tr><td><strong>${esc(pk)}</strong></td><td>${tp.taxisPrevistos||taxis.length}</td><td>${taxis.length}</td>
+            <td>${crs.length?crs.map(c=>esc(c.modelo||'—')).join(', '):'—'}</td>
+            <td>${scs.length?scs.map(c=>esc(c.modelo||'—')).join(', '):'—'}</td>
+            <td>${fmtBRL(custoPrev)}</td><td>${fmtBRL(custoReal)}</td>
+            <td class="${diff>0?'neg':'pos'}">${fmtBRL(diff)}</td>
+            <td>${fmtBRL(custoReal/clientes)}</td>
+            <td>${statusBadge(tp.status||'operacional')}</td></tr>`;
+          }).join('')}</tbody></table></div></div>`;
+      }
+
+      // ━━━━ TAB ROTAS ━━━━
+      function renderRotasTab() {
+        contentEl.innerHTML = `<div class="transp-section"><h4>Rotas e Deslocamentos</h4>
+          <div style="margin-bottom:12px"><button class="apple-btn ghost sm" data-act="add-rota-inline">+ Nova Rota</button></div>
+          ${item.rotas.length===0?'<div class="transp-empty"><div class="transp-empty-ico">🗺️</div><h3>Nenhuma rota cadastrada</h3><p>Crie rotas para controlar deslocamentos.</p></div>'
+          :`<div style="overflow-x:auto"><table class="transp-table"><thead><tr><th>Nome</th><th>Origem</th><th>Destino</th><th>Distância</th><th>Tempo</th><th>Custo Táxi Est.</th><th>Custo Real Médio</th><th>Pacotes</th><th>Status</th><th>Ações</th></tr></thead>
+          <tbody>${item.rotas.map(r=>`<tr>
+            <td><strong>${esc(r.nome||'—')}</strong></td><td>${esc(r.origem||'—')}</td><td>${esc(r.destino||'—')}</td>
+            <td>${esc(r.distancia||'—')}</td><td>${esc(r.tempoEstimado||'—')}</td>
+            <td>${fmtBRL(r.custoEstimadoTaxi)}</td><td>${fmtBRL(r.custoRealMedio)}</td>
+            <td>${(r.pacotes||[]).map(p=>`<span class="transp-chip muted">${esc(p)}</span>`).join(' ')}</td>
+            <td>${statusBadge(r.status||'ativa')}</td>
+            <td><button class="apple-btn ghost sm" data-act="edit-rota" data-id="${r.id}">✏️</button></td>
+          </tr>`).join('')}</tbody></table></div>`}</div>`;
+        const addBtn = contentEl.querySelector('[data-act="add-rota-inline"]');
+        if (addBtn) addBtn.addEventListener('click', ()=>openRotaForm(null));
+      }
+
+      // ━━━━ TAB FORNECEDORES ━━━━
+      function renderFornecedoresTab() {
+        contentEl.innerHTML = `<div class="transp-section"><h4>Fornecedores de Transporte</h4>
+          ${item.fornecedoresTransp.length===0?'<div class="transp-empty"><div class="transp-empty-ico">🤝</div><h3>Nenhum fornecedor</h3><p>Adicione fornecedores usando o botão acima.</p></div>'
+          :`<div style="overflow-x:auto"><table class="transp-table"><thead><tr><th>Nome</th><th>Tipo</th><th>Contato</th><th>WhatsApp</th><th>Desconto Fly</th><th>Comissão</th><th>Nota Op.</th><th>Tempo Resp.</th><th>Último Contato</th><th>Status</th><th>Ações</th></tr></thead>
+          <tbody>${item.fornecedoresTransp.map(f=>`<tr>
+            <td><strong>${esc(f.nome||'—')}</strong></td><td><span class="transp-chip muted">${esc(f.tipo||'—')}</span></td>
+            <td>${esc(f.contato||'—')}</td><td>${esc(f.whatsapp||'—')}</td>
+            <td>${esc(f.descontoFly||'—')}</td><td>${esc(f.comissao||'—')}</td>
+            <td>${esc(f.notaOperacional||'—')}</td><td>${esc(f.tempoResposta||'—')}</td>
+            <td>${esc(f.ultimoContato||'—')}</td><td>${statusBadge(f.status||'ativo')}</td>
+            <td><button class="apple-btn ghost sm" data-act="edit-fornecedor-t" data-id="${f.id}">✏️</button></td>
+          </tr>`).join('')}</tbody></table></div>`}</div>`;
+      }
+
+      // ━━━━ TAB CUSTOS E PERFORMANCE ━━━━
+      function renderCustosTab() {
+        const custoPorPacote = {};
+        PACOTES.forEach(pk => { custoPorPacote[pk] = {taxis:0,carros:0,super:0}; });
+        item.corridas.forEach(c => { if (c.pacote && custoPorPacote[c.pacote]) custoPorPacote[c.pacote].taxis += Number(c.valorReal||c.valorEstimado||0); });
+        item.carros.forEach(c => { if (c.pacote && custoPorPacote[c.pacote]) custoPorPacote[c.pacote].carros += Number(c.custoTotal||0); });
+        item.supercarros.forEach(c => { if (c.pacote && custoPorPacote[c.pacote]) custoPorPacote[c.pacote].super += Number(c.custoTotal||0); });
+
+        const gasTotal = item.carros.reduce((s,c)=>s+Number(c.custoGasolinaReal||c.custoGasolinaPrevisto||0),0) + item.supercarros.reduce((s,c)=>s+Number(c.gasolinaReal||c.gasolinaPrevista||0),0);
+        const corridasFora = item.corridas.filter(c=>c.status==='fora-da-regra'||c.custeadoFly===false);
+
+        contentEl.innerHTML = `
+          <div class="transp-kpi-row">
+            <div class="transp-kpi"><div class="lbl">Total Táxis</div><strong>${fmtBRL(item.corridas.reduce((s,c)=>s+Number(c.valorReal||c.valorEstimado||0),0))}</strong></div>
+            <div class="transp-kpi"><div class="lbl">Total Carros</div><strong>${fmtBRL(item.carros.reduce((s,c)=>s+Number(c.custoTotal||0),0))}</strong></div>
+            <div class="transp-kpi"><div class="lbl">Total Supercarros</div><strong>${fmtBRL(item.supercarros.reduce((s,c)=>s+Number(c.custoTotal||0),0))}</strong></div>
+            <div class="transp-kpi"><div class="lbl">Gasolina Total</div><strong>${fmtBRL(gasTotal)}</strong></div>
+            <div class="transp-kpi"><div class="lbl">Corridas Fora Regra</div><strong class="${corridasFora.length?'':'pos'}">${corridasFora.length}</strong></div>
+          </div>
+          <div class="transp-section"><h4>Custo por Pacote</h4>
+          <div style="overflow-x:auto"><table class="transp-table"><thead><tr><th>Pacote</th><th>Táxis</th><th>Carros</th><th>Supercarros</th><th>Total</th></tr></thead>
+          <tbody>${PACOTES.map(pk=>{const d=custoPorPacote[pk];const t=d.taxis+d.carros+d.super;return`<tr><td><strong>${esc(pk)}</strong></td><td>${fmtBRL(d.taxis)}</td><td>${fmtBRL(d.carros)}</td><td>${fmtBRL(d.super)}</td><td class="warn"><strong>${fmtBRL(t)}</strong></td></tr>`;}).join('')}</tbody></table></div></div>
+          <div class="transp-section"><h4>Fornecedores Mais Usados</h4>
+          <div style="overflow-x:auto"><table class="transp-table"><thead><tr><th>Fornecedor</th><th>Corridas</th><th>Carros</th><th>Custo Total</th></tr></thead>
+          <tbody>${(()=>{const m={};item.corridas.forEach(c=>{if(c.fornecedor){if(!m[c.fornecedor])m[c.fornecedor]={corridas:0,carros:0,custo:0};m[c.fornecedor].corridas++;m[c.fornecedor].custo+=Number(c.valorReal||c.valorEstimado||0);}});item.carros.forEach(c=>{if(c.locadora){if(!m[c.locadora])m[c.locadora]={corridas:0,carros:0,custo:0};m[c.locadora].carros++;m[c.locadora].custo+=Number(c.custoTotal||0);}});return Object.entries(m).sort((a,b)=>b[1].custo-a[1].custo).map(([n,d])=>`<tr><td><strong>${esc(n)}</strong></td><td>${d.corridas}</td><td>${d.carros}</td><td class="warn">${fmtBRL(d.custo)}</td></tr>`).join('')||'<tr><td colspan="4" style="color:#706050;">Nenhum dado</td></tr>';})()}</tbody></table></div></div>`;
+      }
+
+      // ━━━━ TAB ALERTAS JAMES ━━━━
+      function renderAlertasTab() {
+        const alertas = [];
+        // Alertas de corridas
+        item.corridas.forEach(c => {
+          if (!c.hotel && c.status === 'solicitado') alertas.push({tipo:'red',msg:`Táxi solicitado sem hotel: ${c.cliente||'—'}`});
+          if (c.status === 'fora-da-regra') alertas.push({tipo:'red',msg:`Corrida fora da regra Fly: ${c.cliente||'—'} → ${c.destino||'—'}`});
+          if (!c.comprovante && ['concluido','pago'].includes(c.status)) alertas.push({tipo:'gold',msg:`Corrida sem comprovante: ${c.cliente||'—'} (${c.data||'—'})`});
+          if (Number(c.valorReal||0) > Number(c.valorEstimado||0)*1.3) alertas.push({tipo:'gold',msg:`Custo real 30%+ acima do previsto: ${c.cliente||'—'} (${fmtBRL(c.valorReal)} vs ${fmtBRL(c.valorEstimado)})`});
+          if (c.status === 'atrasado') alertas.push({tipo:'red',msg:`Corrida atrasada: ${c.cliente||'—'} (${c.data||'—'} ${c.horario||'—'})`});
+          if (c.custeadoFly===false && c.regraAplicada && c.regraAplicada.includes('destino próprio')) alertas.push({tipo:'blue',msg:`Cliente fora do roteiro: ${c.cliente||'—'} → ${c.destino||'—'}`});
+        });
+        // Alertas de carros
+        item.carros.forEach(c => {
+          if (c.status==='contrato-pendente'||(!c.contrato&&['reservado','confirmado'].includes(c.status))) alertas.push({tipo:'red',msg:`Carro sem contrato: ${c.modelo||'—'} (${c.locadora||'—'})`});
+          if (c.status==='caucao-pendente'||(!c.caucao&&['reservado','confirmado'].includes(c.status))) alertas.push({tipo:'gold',msg:`Carro sem caução definida: ${c.modelo||'—'}`});
+          if (Number(c.custoGasolinaReal||0)>Number(c.custoGasolinaPrevisto||0)*1.3) alertas.push({tipo:'gold',msg:`Gasolina acima do previsto: ${c.modelo||'—'} (${fmtBRL(c.custoGasolinaReal)} vs ${fmtBRL(c.custoGasolinaPrevisto)})`});
+          if (c.dataDevolucao && c.dataDevolucao < hoje && c.status==='em-uso') alertas.push({tipo:'red',msg:`Devolução atrasada: ${c.modelo||'—'} (era ${c.dataDevolucao})`});
+        });
+        // Alertas de supercarros
+        item.supercarros.forEach(c => {
+          if (!c.seguro && ['reservado','confirmado'].includes(c.status)) alertas.push({tipo:'red',msg:`Supercarro sem seguro: ${c.marca||''} ${c.modelo||'—'}`});
+          if (!c.termoResponsabilidade && ['reservado','confirmado','em-uso'].includes(c.status)) alertas.push({tipo:'red',msg:`Supercarro sem termo de responsabilidade: ${c.marca||''} ${c.modelo||'—'}`});
+          if (c.status==='contrato-pendente') alertas.push({tipo:'gold',msg:`Supercarro sem contrato: ${c.marca||''} ${c.modelo||'—'}`});
+        });
+        // Alertas de fornecedores
+        item.fornecedoresTransp.forEach(f => {
+          if (f.status==='resposta-atrasada') alertas.push({tipo:'gold',msg:`Fornecedor com resposta atrasada: ${f.nome||'—'}`});
+        });
+        // Alertas de pacote
+        PACOTES.forEach(pk => {
+          const tp = item.transportePacote.find(t=>t.pacote===pk);
+          if (tp && tp.custoPrevisto) {
+            const real = item.corridas.filter(c=>c.pacote===pk).reduce((s,c)=>s+Number(c.valorReal||c.valorEstimado||0),0) + item.carros.filter(c=>c.pacote===pk).reduce((s,c)=>s+Number(c.custoTotal||0),0);
+            if (real > Number(tp.custoPrevisto)*1.2) alertas.push({tipo:'red',msg:`${pk}: custo transporte 20%+ acima do limite (${fmtBRL(real)} vs ${fmtBRL(tp.custoPrevisto)})`});
+          }
+        });
+
+        contentEl.innerHTML = `
+          <div class="transp-alert-block"><h5>🚨 Alertas Críticos de Transporte</h5>
+          ${alertas.filter(a=>a.tipo==='red').length===0?'<div class="transp-alert-item"><span class="dot green"></span> Tudo OK — nenhum alerta crítico.</div>'
+          :alertas.filter(a=>a.tipo==='red').map(a=>`<div class="transp-alert-item"><span class="dot ${a.tipo}"></span> ${a.msg}</div>`).join('')}
+          </div>
+          <div class="transp-alert-block"><h5>⚠️ Avisos e Pendências</h5>
+          ${alertas.filter(a=>a.tipo==='gold').length===0?'<div class="transp-alert-item"><span class="dot green"></span> Nenhuma pendência.</div>'
+          :alertas.filter(a=>a.tipo==='gold').map(a=>`<div class="transp-alert-item"><span class="dot ${a.tipo}"></span> ${a.msg}</div>`).join('')}
+          </div>
+          <div class="transp-alert-block"><h5>ℹ️ Informações</h5>
+          ${alertas.filter(a=>a.tipo==='blue').length===0?'<div class="transp-alert-item"><span class="dot green"></span> Sem informações adicionais.</div>'
+          :alertas.filter(a=>a.tipo==='blue').map(a=>`<div class="transp-alert-item"><span class="dot ${a.tipo}"></span> ${a.msg}</div>`).join('')}
+          </div>`;
+      }
+
+      // ── MODAL HELPER ──
+      function openModal(html) {
+        const ov = document.createElement('div');
+        ov.className = 'transp-modal-overlay';
+        ov.innerHTML = `<div class="transp-modal">${html}</div>`;
+        document.body.appendChild(ov);
+        ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+        return ov;
+      }
+
+      // ── FORM: CORRIDA ──
+      function openCorridaForm(existing) {
+        const c = existing || {};
+        const isEdit = !!existing;
+        const ov = openModal(`
+          <div class="transp-modal-head"><h3>${isEdit?'Editar Corrida':'Nova Corrida'}</h3><button class="transp-modal-close">✕</button></div>
+          <div class="transp-modal-body">
+            <div class="transp-form-section"><h4>Informações da Corrida</h4>
+              <div class="transp-form-grid">
+                <label>Cliente<input id="tc-cliente" value="${esc(c.cliente||'')}"></label>
+                <label>Grupo/Família<input id="tc-grupo" value="${esc(c.grupo||'')}"></label>
+                <label>Pacote<select id="tc-pacote"><option value="">—</option>${PACOTES.map(p=>`<option value="${esc(p)}"${c.pacote===p?' selected':''}>${esc(p)}</option>`).join('')}</select></label>
+                <label>Hotel<input id="tc-hotel" value="${esc(c.hotel||'')}"></label>
+                <label>Origem<input id="tc-origem" value="${esc(c.origem||'')}"></label>
+                <label>Destino<input id="tc-destino" value="${esc(c.destino||'')}"></label>
+                <label>Tipo de Trajeto<select id="tc-tipo">${TIPOS_TRAJETO.map(t=>`<option value="${esc(t)}"${c.tipoTrajeto===t?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
+                <label>Data<input type="date" id="tc-data" value="${esc(c.data||hoje)}"></label>
+                <label>Horário<input id="tc-horario" placeholder="Ex: 10:00" value="${esc(c.horario||'')}"></label>
+                <label>Qtd Pessoas<input type="number" id="tc-qtd" value="${c.qtdPessoas||1}" min="1"></label>
+                <label class="full">Motivo do Deslocamento<input id="tc-motivo" value="${esc(c.motivo||'')}"></label>
+              </div>
+            </div>
+            <div class="transp-form-section"><h4>Custeio e Valores</h4>
+              <div class="transp-form-grid">
+                <label><input type="checkbox" id="tc-fly" ${c.custeadoFly!==false?' checked':''}> Custeado pela Fly</label>
+                <label>Regra Aplicada<select id="tc-regra"><option value="">—</option>${REGRAS_CUSTEIO.map(r=>`<option value="${esc(r)}"${c.regraAplicada===r?' selected':''}>${esc(r)}</option>`).join('')}</select></label>
+                <label>Valor Estimado (R$)<input type="number" id="tc-vest" value="${c.valorEstimado||0}"></label>
+                <label>Valor Real (R$)<input type="number" id="tc-vreal" value="${c.valorReal||0}"></label>
+                <label>Moeda<select id="tc-moeda"><option value="BRL"${c.moeda==='BRL'?' selected':''}>BRL</option><option value="AED"${c.moeda==='AED'?' selected':''}>AED</option><option value="USD"${c.moeda==='USD'?' selected':''}>USD</option></select></label>
+                <label>Fornecedor/App<input id="tc-forn" value="${esc(c.fornecedor||'')}"></label>
+                <label>Motorista<input id="tc-motor" value="${esc(c.motorista||'')}"></label>
+                <label>Comprovante URL<input id="tc-comprov" placeholder="https://…" value="${esc(c.comprovante||'')}"></label>
+                <label>Status<select id="tc-status">${Object.entries(STATUS_CORRIDA).map(([k,v])=>`<option value="${k}"${c.status===k?' selected':''}>${v}</option>`).join('')}</select></label>
+                <label>Responsável Interno<input id="tc-resp" value="${esc(c.responsavel||'')}"></label>
+                <label class="full">Observações<textarea id="tc-obs" rows="2">${esc(c.observacoes||'')}</textarea></label>
+              </div>
+            </div>
+            ${window.__flyHospedagem?`<div style="margin-bottom:12px"><button class="apple-btn ghost sm" id="tc-buscar-hosp">🔍 Buscar do Hospedagem</button></div>`:''}
+          </div>
+          <div class="transp-modal-actions">
+            <button class="apple-btn ghost" data-act="cancel-modal">Cancelar</button>
+            <button class="apple-btn" data-act="save-corrida">Salvar Corrida</button>
+          </div>`);
+        ov.querySelector('.transp-modal-close').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="cancel-modal"]').addEventListener('click',()=>ov.remove());
+        const hospBtn = ov.querySelector('#tc-buscar-hosp');
+        if (hospBtn) hospBtn.addEventListener('click', () => {
+          const api = window.__flyHospedagem;
+          if (!api) return;
+          const cli = ov.querySelector('#tc-cliente').value.trim();
+          if (!cli) { alert('Preencha o nome do cliente primeiro.'); return; }
+          const h = typeof api.findByCliente==='function' ? api.findByCliente(cli) : null;
+          if (h) { ov.querySelector('#tc-hotel').value = h.hotel || h.nome || ''; }
+          else { alert('Cliente não encontrado no módulo de hospedagem.'); }
+        });
+        ov.querySelector('[data-act="save-corrida"]').addEventListener('click', () => {
+          const obj = {
+            id: c.id || newId(), cliente: ov.querySelector('#tc-cliente').value.trim(),
+            grupo: ov.querySelector('#tc-grupo').value.trim(), pacote: ov.querySelector('#tc-pacote').value,
+            hotel: ov.querySelector('#tc-hotel').value.trim(), origem: ov.querySelector('#tc-origem').value.trim(),
+            destino: ov.querySelector('#tc-destino').value.trim(), tipoTrajeto: ov.querySelector('#tc-tipo').value,
+            data: ov.querySelector('#tc-data').value, horario: ov.querySelector('#tc-horario').value.trim(),
+            qtdPessoas: Number(ov.querySelector('#tc-qtd').value)||1,
+            motivo: ov.querySelector('#tc-motivo').value.trim(),
+            custeadoFly: ov.querySelector('#tc-fly').checked,
+            regraAplicada: ov.querySelector('#tc-regra').value,
+            valorEstimado: Number(ov.querySelector('#tc-vest').value)||0,
+            valorReal: Number(ov.querySelector('#tc-vreal').value)||0,
+            moeda: ov.querySelector('#tc-moeda').value,
+            fornecedor: ov.querySelector('#tc-forn').value.trim(),
+            motorista: ov.querySelector('#tc-motor').value.trim(),
+            comprovante: ov.querySelector('#tc-comprov').value.trim(),
+            status: ov.querySelector('#tc-status').value,
+            responsavel: ov.querySelector('#tc-resp').value.trim(),
+            observacoes: ov.querySelector('#tc-obs').value.trim(),
+            criadoEm: c.criadoEm || Date.now()
+          };
+          if (isEdit) { const i=item.corridas.findIndex(x=>x.id===c.id); if(i>=0) item.corridas[i]=obj; else item.corridas.push(obj); }
+          else item.corridas.push(obj);
+          saveData(); ov.remove(); renderTabContent();
+          window.dispatchEvent(new CustomEvent('fly:data-update',{detail:{entity:'transporte',action:'corrida-saved'}}));
+        });
+      }
+
+      // ── FORM: CARRO ──
+      function openCarroForm(existing) {
+        const c = existing || {};
+        const isEdit = !!existing;
+        const ov = openModal(`
+          <div class="transp-modal-head"><h3>${isEdit?'Editar Carro':'Novo Carro'}</h3><button class="transp-modal-close">✕</button></div>
+          <div class="transp-modal-body">
+            <div class="transp-form-section"><h4>Dados do Veículo</h4>
+              <div class="transp-form-grid">
+                <label>Modelo<input id="tv-modelo" value="${esc(c.modelo||'')}"></label>
+                <label>Marca<input id="tv-marca" value="${esc(c.marca||'')}"></label>
+                <label>Ano<input id="tv-ano" value="${esc(c.ano||'')}"></label>
+                <label>Categoria<select id="tv-cat">${CAT_CARRO.map(ct=>`<option value="${ct}"${c.categoria===ct?' selected':''}>${ct}</option>`).join('')}</select></label>
+                <label>Foto URL<input id="tv-foto" placeholder="https://…" value="${esc(c.foto||'')}"></label>
+                <label>Vídeo URL<input id="tv-video" placeholder="https://…" value="${esc(c.video||'')}"></label>
+                <label>Placa<input id="tv-placa" value="${esc(c.placa||'')}"></label>
+                <label>Tipo Combustível<input id="tv-comb" value="${esc(c.tipoCombustivel||'Gasolina')}"></label>
+              </div>
+            </div>
+            <div class="transp-form-section"><h4>Locadora e Contrato</h4>
+              <div class="transp-form-grid">
+                <label>Locadora<input id="tv-loc" value="${esc(c.locadora||'')}"></label>
+                <label>Contato Locadora<input id="tv-contloc" value="${esc(c.contatoLocadora||'')}"></label>
+                <label>WhatsApp<input id="tv-wa" value="${esc(c.whatsapp||'')}"></label>
+                <label>Contrato/Anexo URL<input id="tv-contrato" placeholder="https://…" value="${esc(c.contrato||'')}"></label>
+              </div>
+            </div>
+            <div class="transp-form-section"><h4>Vinculação e Datas</h4>
+              <div class="transp-form-grid">
+                <label>Pacote<select id="tv-pacote"><option value="">—</option>${PACOTES.map(p=>`<option value="${esc(p)}"${c.pacote===p?' selected':''}>${esc(p)}</option>`).join('')}</select></label>
+                <label>Cliente/Grupo<input id="tv-cliente" value="${esc(c.cliente||'')}"></label>
+                <label>Data Retirada<input type="date" id="tv-ret" value="${esc(c.dataRetirada||'')}"></label>
+                <label>Data Devolução<input type="date" id="tv-dev" value="${esc(c.dataDevolucao||'')}"></label>
+                <label>Local Retirada<input id="tv-locret" value="${esc(c.localRetirada||'')}"></label>
+                <label>Local Devolução<input id="tv-locdev" value="${esc(c.localDevolucao||'')}"></label>
+              </div>
+            </div>
+            <div class="transp-form-section"><h4>Custos</h4>
+              <div class="transp-form-grid">
+                <label>Diária (R$)<input type="number" id="tv-diaria" value="${c.diaria||0}"></label>
+                <label>Custo Total (R$)<input type="number" id="tv-total" value="${c.custoTotal||0}"></label>
+                <label>Seguro Incluso?<select id="tv-seguro"><option value="sim"${c.seguroIncluso==='sim'?' selected':''}>Sim</option><option value="nao"${c.seguroIncluso==='nao'?' selected':''}>Não</option></select></label>
+                <label>Caução (R$)<input type="number" id="tv-caucao" value="${c.caucao||0}"></label>
+                <label>Limite de km<input id="tv-limkm" value="${esc(c.limiteKm||'')}"></label>
+                <label>Consumo Médio<input id="tv-consumo" placeholder="Ex: 12 km/l" value="${esc(c.consumoMedio||'')}"></label>
+                <label>Gasolina Prevista<input id="tv-gasprev" value="${esc(c.gasolinaPrevista||'')}"></label>
+                <label>Custo Gas. Previsto (R$)<input type="number" id="tv-cgprev" value="${c.custoGasolinaPrevisto||0}"></label>
+                <label>Custo Gas. Real (R$)<input type="number" id="tv-cgreal" value="${c.custoGasolinaReal||0}"></label>
+                <label>Motorista Incluso?<select id="tv-motorista"><option value="nao"${c.motoristaIncluso==='nao'||!c.motoristaIncluso?' selected':''}>Não</option><option value="sim"${c.motoristaIncluso==='sim'?' selected':''}>Sim</option></select></label>
+                <label>Status<select id="tv-status">${Object.entries(STATUS_CARRO).map(([k,v])=>`<option value="${k}"${c.status===k?' selected':''}>${v}</option>`).join('')}</select></label>
+                <label class="full">Observações<textarea id="tv-obs" rows="2">${esc(c.observacoes||'')}</textarea></label>
+              </div>
+            </div>
+          </div>
+          <div class="transp-modal-actions">
+            <button class="apple-btn ghost" data-act="cancel-modal">Cancelar</button>
+            <button class="apple-btn" data-act="save-carro">Salvar Carro</button>
+          </div>`);
+        ov.querySelector('.transp-modal-close').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="cancel-modal"]').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="save-carro"]').addEventListener('click', () => {
+          const obj = {
+            id: c.id || newId(), modelo: ov.querySelector('#tv-modelo').value.trim(),
+            marca: ov.querySelector('#tv-marca').value.trim(), ano: ov.querySelector('#tv-ano').value.trim(),
+            categoria: ov.querySelector('#tv-cat').value, foto: ov.querySelector('#tv-foto').value.trim(),
+            video: ov.querySelector('#tv-video').value.trim(), placa: ov.querySelector('#tv-placa').value.trim(),
+            tipoCombustivel: ov.querySelector('#tv-comb').value.trim(),
+            locadora: ov.querySelector('#tv-loc').value.trim(), contatoLocadora: ov.querySelector('#tv-contloc').value.trim(),
+            whatsapp: ov.querySelector('#tv-wa').value.trim(), contrato: ov.querySelector('#tv-contrato').value.trim(),
+            pacote: ov.querySelector('#tv-pacote').value, cliente: ov.querySelector('#tv-cliente').value.trim(),
+            dataRetirada: ov.querySelector('#tv-ret').value, dataDevolucao: ov.querySelector('#tv-dev').value,
+            localRetirada: ov.querySelector('#tv-locret').value.trim(), localDevolucao: ov.querySelector('#tv-locdev').value.trim(),
+            diaria: Number(ov.querySelector('#tv-diaria').value)||0,
+            custoTotal: Number(ov.querySelector('#tv-total').value)||0,
+            seguroIncluso: ov.querySelector('#tv-seguro').value,
+            caucao: Number(ov.querySelector('#tv-caucao').value)||0,
+            limiteKm: ov.querySelector('#tv-limkm').value.trim(),
+            consumoMedio: ov.querySelector('#tv-consumo').value.trim(),
+            gasolinaPrevista: ov.querySelector('#tv-gasprev').value.trim(),
+            custoGasolinaPrevisto: Number(ov.querySelector('#tv-cgprev').value)||0,
+            custoGasolinaReal: Number(ov.querySelector('#tv-cgreal').value)||0,
+            motoristaIncluso: ov.querySelector('#tv-motorista').value,
+            status: ov.querySelector('#tv-status').value,
+            observacoes: ov.querySelector('#tv-obs').value.trim(),
+            criadoEm: c.criadoEm || Date.now()
+          };
+          if (isEdit) { const i=item.carros.findIndex(x=>x.id===c.id); if(i>=0) item.carros[i]=obj; else item.carros.push(obj); }
+          else item.carros.push(obj);
+          saveData(); ov.remove(); renderTabContent();
+          window.dispatchEvent(new CustomEvent('fly:data-update',{detail:{entity:'transporte',action:'carro-saved'}}));
+        });
+      }
+
+      // ── FORM: SUPERCARRO ──
+      function openSupercarroForm(existing) {
+        const c = existing || {};
+        const isEdit = !!existing;
+        const ov = openModal(`
+          <div class="transp-modal-head"><h3>${isEdit?'Editar Supercarro':'Novo Supercarro'}</h3><button class="transp-modal-close">✕</button></div>
+          <div class="transp-modal-body">
+            <div class="transp-form-section"><h4>Dados do Supercarro</h4>
+              <div class="transp-form-grid">
+                <label>Modelo<input id="ts-modelo" value="${esc(c.modelo||'')}"></label>
+                <label>Marca<input id="ts-marca" placeholder="Lamborghini, Ferrari…" value="${esc(c.marca||'')}"></label>
+                <label>Ano<input id="ts-ano" value="${esc(c.ano||'')}"></label>
+                <label>Foto URL<input id="ts-foto" placeholder="https://…" value="${esc(c.foto||'')}"></label>
+                <label>Vídeo URL<input id="ts-video" placeholder="https://…" value="${esc(c.video||'')}"></label>
+              </div>
+            </div>
+            <div class="transp-form-section"><h4>Locadora e Contrato</h4>
+              <div class="transp-form-grid">
+                <label>Locadora<input id="ts-loc" value="${esc(c.locadora||'')}"></label>
+                <label>Contato<input id="ts-contato" value="${esc(c.contato||'')}"></label>
+                <label>WhatsApp<input id="ts-wa" value="${esc(c.whatsapp||'')}"></label>
+                <label>Contrato URL<input id="ts-contrato" placeholder="https://…" value="${esc(c.contrato||'')}"></label>
+                <label>Termo de Responsabilidade<input id="ts-termo" placeholder="https://…" value="${esc(c.termoResponsabilidade||'')}"></label>
+              </div>
+            </div>
+            <div class="transp-form-section"><h4>Vinculação e Experiência</h4>
+              <div class="transp-form-grid">
+                <label>Pacote<select id="ts-pacote"><option value="">—</option>${PACOTES.map(p=>`<option value="${esc(p)}"${c.pacote===p?' selected':''}>${esc(p)}</option>`).join('')}</select></label>
+                <label>Cliente<input id="ts-cliente" value="${esc(c.cliente||'')}"></label>
+                <label>Experiência<select id="ts-exp"><option value="diaria"${c.experiencia==='diaria'?' selected':''}>Diária</option><option value="hora"${c.experiencia==='hora'?' selected':''}>Por Hora</option><option value="passeio"${c.experiencia==='passeio'?' selected':''}>Passeio</option><option value="conteudo"${c.experiencia==='conteudo'?' selected':''}>Conteúdo</option><option value="evento"${c.experiencia==='evento'?' selected':''}>Evento</option><option value="upsell"${c.experiencia==='upsell'?' selected':''}>Upsell</option></select></label>
+                <label>Data Retirada<input type="date" id="ts-ret" value="${esc(c.dataRetirada||'')}"></label>
+                <label>Data Devolução<input type="date" id="ts-dev" value="${esc(c.dataDevolucao||'')}"></label>
+              </div>
+            </div>
+            <div class="transp-form-section"><h4>Custos e Seguro</h4>
+              <div class="transp-form-grid">
+                <label>Diária (R$)<input type="number" id="ts-diaria" value="${c.diaria||0}"></label>
+                <label>Custo por Hora (R$)<input type="number" id="ts-hora" value="${c.custoPorHora||0}"></label>
+                <label>Custo Total (R$)<input type="number" id="ts-total" value="${c.custoTotal||0}"></label>
+                <label>Caução (R$)<input type="number" id="ts-caucao" value="${c.caucao||0}"></label>
+                <label>Seguro (R$)<input type="number" id="ts-seguro" value="${c.seguro||0}"></label>
+                <label>Franquia<input id="ts-franquia" value="${esc(c.franquia||'')}"></label>
+                <label>Limite de km<input id="ts-limkm" value="${esc(c.limiteKm||'')}"></label>
+                <label>Custo km Excedente<input id="ts-kmexc" value="${esc(c.custoKmExcedente||'')}"></label>
+                <label>Combustível<input id="ts-comb" value="${esc(c.combustivel||'')}"></label>
+                <label>Gasolina Prevista<input id="ts-gasprev" value="${esc(c.gasolinaPrevista||'')}"></label>
+                <label>Gasolina Real<input id="ts-gasreal" value="${esc(c.gasolinaReal||'')}"></label>
+                <label>Motorista Incluso?<select id="ts-motorista"><option value="sim"${c.motoristaIncluso==='sim'?' selected':''}>Sim</option><option value="nao"${c.motoristaIncluso!=='sim'?' selected':''}>Não</option></select></label>
+                <label>Permite Cliente Dirigir?<select id="ts-dirigir"><option value="nao"${c.clienteDirige!=='sim'?' selected':''}>Não</option><option value="sim"${c.clienteDirige==='sim'?' selected':''}>Sim</option></select></label>
+                <label>Status<select id="ts-status">${Object.entries(STATUS_SUPER).map(([k,v])=>`<option value="${k}"${c.status===k?' selected':''}>${v}</option>`).join('')}</select></label>
+                <label class="full">Conteúdo Gerado<textarea id="ts-conteudo" rows="2" placeholder="Links de fotos/vídeos gerados">${esc(c.conteudoGerado||'')}</textarea></label>
+                <label class="full">Observações<textarea id="ts-obs" rows="2">${esc(c.observacoes||'')}</textarea></label>
+              </div>
+            </div>
+          </div>
+          <div class="transp-modal-actions">
+            <button class="apple-btn ghost" data-act="cancel-modal">Cancelar</button>
+            <button class="apple-btn" data-act="save-super">Salvar Supercarro</button>
+          </div>`);
+        ov.querySelector('.transp-modal-close').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="cancel-modal"]').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="save-super"]').addEventListener('click', () => {
+          const obj = {
+            id: c.id || newId(), modelo: ov.querySelector('#ts-modelo').value.trim(),
+            marca: ov.querySelector('#ts-marca').value.trim(), ano: ov.querySelector('#ts-ano').value.trim(),
+            foto: ov.querySelector('#ts-foto').value.trim(), video: ov.querySelector('#ts-video').value.trim(),
+            locadora: ov.querySelector('#ts-loc').value.trim(), contato: ov.querySelector('#ts-contato').value.trim(),
+            whatsapp: ov.querySelector('#ts-wa').value.trim(), contrato: ov.querySelector('#ts-contrato').value.trim(),
+            termoResponsabilidade: ov.querySelector('#ts-termo').value.trim(),
+            pacote: ov.querySelector('#ts-pacote').value, cliente: ov.querySelector('#ts-cliente').value.trim(),
+            experiencia: ov.querySelector('#ts-exp').value,
+            dataRetirada: ov.querySelector('#ts-ret').value, dataDevolucao: ov.querySelector('#ts-dev').value,
+            diaria: Number(ov.querySelector('#ts-diaria').value)||0,
+            custoPorHora: Number(ov.querySelector('#ts-hora').value)||0,
+            custoTotal: Number(ov.querySelector('#ts-total').value)||0,
+            caucao: Number(ov.querySelector('#ts-caucao').value)||0,
+            seguro: Number(ov.querySelector('#ts-seguro').value)||0,
+            franquia: ov.querySelector('#ts-franquia').value.trim(),
+            limiteKm: ov.querySelector('#ts-limkm').value.trim(),
+            custoKmExcedente: ov.querySelector('#ts-kmexc').value.trim(),
+            combustivel: ov.querySelector('#ts-comb').value.trim(),
+            gasolinaPrevista: ov.querySelector('#ts-gasprev').value.trim(),
+            gasolinaReal: ov.querySelector('#ts-gasreal').value.trim(),
+            motoristaIncluso: ov.querySelector('#ts-motorista').value,
+            clienteDirige: ov.querySelector('#ts-dirigir').value,
+            status: ov.querySelector('#ts-status').value,
+            conteudoGerado: ov.querySelector('#ts-conteudo').value.trim(),
+            observacoes: ov.querySelector('#ts-obs').value.trim(),
+            criadoEm: c.criadoEm || Date.now()
+          };
+          if (isEdit) { const i=item.supercarros.findIndex(x=>x.id===c.id); if(i>=0) item.supercarros[i]=obj; else item.supercarros.push(obj); }
+          else item.supercarros.push(obj);
+          saveData(); ov.remove(); renderTabContent();
+          window.dispatchEvent(new CustomEvent('fly:data-update',{detail:{entity:'transporte',action:'supercarro-saved'}}));
+        });
+      }
+
+      // ── FORM: FORNECEDOR ──
+      function openFornecedorTranspForm(existing) {
+        const f = existing || {};
+        const isEdit = !!existing;
+        const TIPOS_FORN = ['táxi','transfer','locadora','supercarro','motorista','van','premium'];
+        const ov = openModal(`
+          <div class="transp-modal-head"><h3>${isEdit?'Editar Fornecedor':'Novo Fornecedor'}</h3><button class="transp-modal-close">✕</button></div>
+          <div class="transp-modal-body">
+            <div class="transp-form-grid">
+              <label>Nome<input id="tf-nome" value="${esc(f.nome||'')}"></label>
+              <label>Tipo<select id="tf-tipo">${TIPOS_FORN.map(t=>`<option value="${t}"${f.tipo===t?' selected':''}>${t}</option>`).join('')}</select></label>
+              <label>Contato<input id="tf-contato" value="${esc(f.contato||'')}"></label>
+              <label>WhatsApp<input id="tf-wa" value="${esc(f.whatsapp||'')}"></label>
+              <label>E-mail<input id="tf-email" value="${esc(f.email||'')}"></label>
+              <label>Instagram/Site<input id="tf-site" value="${esc(f.site||'')}"></label>
+              <label>Desconto Fly<input id="tf-desc" value="${esc(f.descontoFly||'')}"></label>
+              <label>Comissão<input id="tf-com" value="${esc(f.comissao||'')}"></label>
+              <label>Condição Comercial<input id="tf-cond" value="${esc(f.condicaoComercial||'')}"></label>
+              <label>Caução Padrão<input id="tf-caucao" value="${esc(f.caucaoPadrao||'')}"></label>
+              <label>Contrato URL<input id="tf-contrato" placeholder="https://…" value="${esc(f.contrato||'')}"></label>
+              <label>Validade Contrato<input type="date" id="tf-val" value="${esc(f.validadeContrato||'')}"></label>
+              <label>Nota Operacional<input id="tf-nota" value="${esc(f.notaOperacional||'')}"></label>
+              <label>Tempo de Resposta<input id="tf-tempo" value="${esc(f.tempoResposta||'')}"></label>
+              <label>Último Contato<input type="date" id="tf-ult" value="${esc(f.ultimoContato||'')}"></label>
+              <label>Próxima Ação<input id="tf-prox" value="${esc(f.proximaAcao||'')}"></label>
+              <label>Responsável Interno<input id="tf-resp" value="${esc(f.responsavel||'')}"></label>
+              <label>Status<select id="tf-status"><option value="ativo"${f.status==='ativo'?' selected':''}>Ativo</option><option value="parceiro"${f.status==='parceiro'?' selected':''}>Parceiro</option><option value="em-negociacao"${f.status==='em-negociacao'?' selected':''}>Em Negociação</option><option value="resposta-atrasada"${f.status==='resposta-atrasada'?' selected':''}>Resposta Atrasada</option><option value="inativo"${f.status==='inativo'?' selected':''}>Inativo</option><option value="arquivado"${f.status==='arquivado'?' selected':''}>Arquivado</option></select></label>
+            </div>
+          </div>
+          <div class="transp-modal-actions">
+            <button class="apple-btn ghost" data-act="cancel-modal">Cancelar</button>
+            <button class="apple-btn" data-act="save-forn">Salvar Fornecedor</button>
+          </div>`);
+        ov.querySelector('.transp-modal-close').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="cancel-modal"]').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="save-forn"]').addEventListener('click', () => {
+          const obj = {
+            id: f.id || newId(), nome: ov.querySelector('#tf-nome').value.trim(),
+            tipo: ov.querySelector('#tf-tipo').value, contato: ov.querySelector('#tf-contato').value.trim(),
+            whatsapp: ov.querySelector('#tf-wa').value.trim(), email: ov.querySelector('#tf-email').value.trim(),
+            site: ov.querySelector('#tf-site').value.trim(), descontoFly: ov.querySelector('#tf-desc').value.trim(),
+            comissao: ov.querySelector('#tf-com').value.trim(), condicaoComercial: ov.querySelector('#tf-cond').value.trim(),
+            caucaoPadrao: ov.querySelector('#tf-caucao').value.trim(), contrato: ov.querySelector('#tf-contrato').value.trim(),
+            validadeContrato: ov.querySelector('#tf-val').value, notaOperacional: ov.querySelector('#tf-nota').value.trim(),
+            tempoResposta: ov.querySelector('#tf-tempo').value.trim(), ultimoContato: ov.querySelector('#tf-ult').value,
+            proximaAcao: ov.querySelector('#tf-prox').value.trim(), responsavel: ov.querySelector('#tf-resp').value.trim(),
+            status: ov.querySelector('#tf-status').value, criadoEm: f.criadoEm || Date.now()
+          };
+          if (isEdit) { const i=item.fornecedoresTransp.findIndex(x=>x.id===f.id); if(i>=0) item.fornecedoresTransp[i]=obj; else item.fornecedoresTransp.push(obj); }
+          else item.fornecedoresTransp.push(obj);
+          saveData(); ov.remove(); renderTabContent();
+          window.dispatchEvent(new CustomEvent('fly:data-update',{detail:{entity:'transporte',action:'fornecedor-saved'}}));
+        });
+      }
+
+      // ── FORM: ROTA ──
+      function openRotaForm(existing) {
+        const r = existing || {};
+        const isEdit = !!existing;
+        const ov = openModal(`
+          <div class="transp-modal-head"><h3>${isEdit?'Editar Rota':'Nova Rota'}</h3><button class="transp-modal-close">✕</button></div>
+          <div class="transp-modal-body">
+            <div class="transp-form-grid">
+              <label>Nome da Rota<input id="tr-nome" value="${esc(r.nome||'')}"></label>
+              <label>Origem<input id="tr-orig" value="${esc(r.origem||'')}"></label>
+              <label>Destino<input id="tr-dest" value="${esc(r.destino||'')}"></label>
+              <label>Distância Estimada<input id="tr-dist" placeholder="Ex: 15 km" value="${esc(r.distancia||'')}"></label>
+              <label>Tempo Estimado<input id="tr-tempo" placeholder="Ex: 25 min" value="${esc(r.tempoEstimado||'')}"></label>
+              <label>Custo Estimado Táxi (R$)<input type="number" id="tr-custo" value="${r.custoEstimadoTaxi||0}"></label>
+              <label>Custo Real Médio (R$)<input type="number" id="tr-real" value="${r.custoRealMedio||0}"></label>
+              <label>Status<select id="tr-status"><option value="ativa"${r.status==='ativa'||!r.status?' selected':''}>Ativa</option><option value="inativa"${r.status==='inativa'?' selected':''}>Inativa</option></select></label>
+              <label class="full">Pacotes que usam esta rota
+                <div class="transp-form-checks">
+                  ${PACOTES.map(pk=>`<label><input type="checkbox" class="tr-pkg" value="${esc(pk)}"${(r.pacotes||[]).includes(pk)?' checked':''}> ${esc(pk)}</label>`).join('')}
+                </div>
+              </label>
+              <label class="full">Observações<textarea id="tr-obs" rows="2">${esc(r.observacoes||'')}</textarea></label>
+            </div>
+          </div>
+          <div class="transp-modal-actions">
+            <button class="apple-btn ghost" data-act="cancel-modal">Cancelar</button>
+            <button class="apple-btn" data-act="save-rota">Salvar Rota</button>
+          </div>`);
+        ov.querySelector('.transp-modal-close').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="cancel-modal"]').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="save-rota"]').addEventListener('click', () => {
+          const obj = {
+            id: r.id || newId(), nome: ov.querySelector('#tr-nome').value.trim(),
+            origem: ov.querySelector('#tr-orig').value.trim(), destino: ov.querySelector('#tr-dest').value.trim(),
+            distancia: ov.querySelector('#tr-dist').value.trim(), tempoEstimado: ov.querySelector('#tr-tempo').value.trim(),
+            custoEstimadoTaxi: Number(ov.querySelector('#tr-custo').value)||0,
+            custoRealMedio: Number(ov.querySelector('#tr-real').value)||0,
+            pacotes: [...ov.querySelectorAll('.tr-pkg:checked')].map(c=>c.value),
+            status: ov.querySelector('#tr-status').value,
+            observacoes: ov.querySelector('#tr-obs').value.trim(),
+            criadoEm: r.criadoEm || Date.now()
+          };
+          if (isEdit) { const i=item.rotas.findIndex(x=>x.id===r.id); if(i>=0) item.rotas[i]=obj; else item.rotas.push(obj); }
+          else item.rotas.push(obj);
+          saveData(); ov.remove(); renderTabContent();
+          window.dispatchEvent(new CustomEvent('fly:data-update',{detail:{entity:'transporte',action:'rota-saved'}}));
+        });
+      }
+
+      // ── EVENT DELEGATION ──
+      wrap.addEventListener('click', e => {
+        const btn = e.target.closest('[data-act]');
+        if (!btn) return;
+        const act = btn.dataset.act;
+        if (act === 'edit-corrida') { const c = item.corridas.find(x=>x.id===btn.dataset.id); if (c) openCorridaForm(c); }
+        else if (act === 'edit-carro') { const c = item.carros.find(x=>x.id===btn.dataset.id); if (c) openCarroForm(c); }
+        else if (act === 'edit-super') { const c = item.supercarros.find(x=>x.id===btn.dataset.id); if (c) openSupercarroForm(c); }
+        else if (act === 'edit-fornecedor-t') { const f = item.fornecedoresTransp.find(x=>x.id===btn.dataset.id); if (f) openFornecedorTranspForm(f); }
+        else if (act === 'edit-rota') { const r = item.rotas.find(x=>x.id===btn.dataset.id); if (r) openRotaForm(r); }
+      });
+
+      // ── HERO BUTTONS ──
+      hero.querySelector('#transp-add-corrida').addEventListener('click', () => openCorridaForm(null));
+      hero.querySelector('#transp-add-carro').addEventListener('click', () => openCarroForm(null));
+      hero.querySelector('#transp-add-super').addEventListener('click', () => openSupercarroForm(null));
+      hero.querySelector('#transp-add-fornecedor').addEventListener('click', () => openFornecedorTranspForm(null));
+      hero.querySelector('#transp-add-rota').addEventListener('click', () => openRotaForm(null));
+      hero.querySelector('#transp-gerar-relatorio').addEventListener('click', () => {
+        const total = custoMes;
+        const taxis = item.corridas.reduce((s,c)=>s+Number(c.valorReal||c.valorEstimado||0),0);
+        const carros = item.carros.reduce((s,c)=>s+Number(c.custoTotal||0),0);
+        const supers = item.supercarros.reduce((s,c)=>s+Number(c.custoTotal||0),0);
+        alert(`📊 Relatório de Transporte\n\nTotal: ${fmtBRL(total)}\nTáxis: ${fmtBRL(taxis)}\nCarros: ${fmtBRL(carros)}\nSupercarros: ${fmtBRL(supers)}\nCorridas: ${item.corridas.length}\nCarros ativos: ${carrosAtivos.length}\nSupercarros ativos: ${superAtivos.length}`);
+      });
+
+      // ── BACK BUTTON ──
+      const backBar = document.createElement('div');
+      backBar.style.cssText = 'margin-bottom:12px;';
+      backBar.innerHTML = `<button class="apple-btn" id="transp-back"><span class="apple-icon">←</span><span>Voltar para ${escapeHtml((currentTopic && currentTopic.name) || 'tópico')}</span></button>`;
+      wrap.insertBefore(backBar, wrap.firstChild);
+      backBar.querySelector('#transp-back').addEventListener('click', () => { if (currentTopic) showTopic(currentTopic.key); });
+
+      renderTabContent();
+    }
+
+    /* Transporte Fly · API global window.__flyTransporte */
+    (function() {
+      if (typeof getTopic !== 'function') return;
+      function findTransporteItems() {
+        const out = [];
+        const yearKeys = ['ECOSSISTEMA FLY','2020','2021','2022','2023','2024','2025','2026'];
+        yearKeys.forEach(y => {
+          try {
+            const t = getTopic(y, 'PRODUTOS');
+            if (t && t.items) t.items.forEach((it, idx) => {
+              if (it && it.format === 'transporte') out.push({topic:y,item:it,idx});
+            });
+          } catch(e) {}
+        });
+        return out;
+      }
+      function allCorridas() { return findTransporteItems().flatMap(x=>x.item.corridas||[]); }
+      function allCarros() { return findTransporteItems().flatMap(x=>x.item.carros||[]); }
+      function allSupercarros() { return findTransporteItems().flatMap(x=>x.item.supercarros||[]); }
+      function summary() {
+        const corridas = allCorridas(), carros = allCarros(), supers = allSupercarros();
+        return {corridas:corridas.length,carros:carros.length,supercarros:supers.length,
+          custoTotalCorridas:corridas.reduce((s,c)=>s+Number(c.valorReal||c.valorEstimado||0),0),
+          custoTotalCarros:carros.reduce((s,c)=>s+Number(c.custoTotal||0),0),
+          custoTotalSupercarros:supers.reduce((s,c)=>s+Number(c.custoTotal||0),0)};
+      }
+      function findCorrida(q) { return allCorridas().find(c=>(c.cliente||'').toLowerCase().includes((q||'').toLowerCase())); }
+      function findCarro(q) { return allCarros().find(c=>(c.modelo||'').toLowerCase().includes((q||'').toLowerCase())); }
+      function findSupercarro(q) { return allSupercarros().find(c=>(c.modelo||'').toLowerCase().includes((q||'').toLowerCase())||(c.marca||'').toLowerCase().includes((q||'').toLowerCase())); }
+      function createCorrida(data_in) {
+        const items = findTransporteItems();
+        if (!items.length) return {ok:false,msg:'Nenhum item de transporte encontrado.'};
+        const item = items[0].item;
+        const id = 't_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+        const c = {id,cliente:data_in.cliente||'',pacote:data_in.pacote||'',hotel:data_in.hotel||'',origem:data_in.origem||'',destino:data_in.destino||'',tipoTrajeto:data_in.tipoTrajeto||'',data:data_in.data||'',horario:data_in.horario||'',custeadoFly:data_in.custeadoFly!==false,valorEstimado:Number(data_in.valorEstimado)||0,status:'solicitado',criadoEm:Date.now()};
+        item.corridas.push(c);
+        try{if(typeof saveData==='function')saveData();}catch(e){}
+        return {ok:true,msg:`Corrida criada para ${c.cliente}.`,data:c};
+      }
+      window.__flyTransporte = {corridas:allCorridas,carros:allCarros,supercarros:allSupercarros,summary,findCorrida,findCarro,findSupercarro,createCorrida,findTransporteItems};
+    })();
+
     function renderMetasItemView(item, topicData, idx) {
       itemView.innerHTML = '';
       const topicName = (currentTopic && currentTopic.name) || 'tópico';
@@ -22595,7 +23488,7 @@
       it.id = it.id || base.id;
       it.categoria = it.categoria || '';
       it.folder = it.folder || '';
-      it.format = ['pacotes', 'presskit', 'hierarchy', 'bases', 'sellers', 'influencers', 'metas', 'operacoes', 'atracoes', 'hospedagem', 'comunidade', 'alimentacao', 'default'].includes(it.format) ? it.format : 'default';
+      it.format = ['pacotes', 'presskit', 'hierarchy', 'bases', 'sellers', 'influencers', 'metas', 'operacoes', 'atracoes', 'hospedagem', 'comunidade', 'alimentacao', 'transporte', 'default'].includes(it.format) ? it.format : 'default';
       it.descricao = it.descricao || '';
       it.inclui = Array.isArray(it.inclui) ? it.inclui : [];
       it.publico = it.publico || '';
@@ -27935,6 +28828,9 @@
         const isAlimentacao    = (currentTopic && currentTopic.key === 'PRODUTOS' && upper === 'ALIMENTAÇÃO');
         if (isAlimentacao      && it.format !== 'alimentacao') { it.format = 'alimentacao'; try { saveData(); } catch (e) {} }
 
+        const isTransporte     = (currentTopic && currentTopic.key === 'PRODUTOS' && upper === 'TRANSPORTE');
+        if (isTransporte       && it.format !== 'transporte') { it.format = 'transporte'; try { saveData(); } catch (e) {} }
+
         // Despacho por format
         if (it.format === 'hierarchy' || isLegacyHierarchy) {
           renderHierarchyItemView(it, topicData, idx);
@@ -27993,6 +28889,11 @@
         }
         if (it.format === 'alimentacao') {
           renderAlimentacaoFlyItemView(it, topicData, idx);
+          switchTo('item');
+          return;
+        }
+        if (it.format === 'transporte') {
+          renderTransporteFlyItemView(it, topicData, idx);
           switchTo('item');
           return;
         }
@@ -28872,6 +29773,14 @@
                 <div class="format-ico">🍽️</div>
                 <div class="format-name">Alimentação <span class="format-badge">CENTRAL</span></div>
                 <div class="format-desc">Brazilian Meal · restaurantes Dubai · pedidos · cardápio · logística · parceiros · custos · James</div>
+              </div>
+            </label>
+            <label class="format-opt ${it.format === 'transporte' ? 'active' : ''}">
+              <input type="radio" name="m_format" value="transporte" ${it.format === 'transporte' ? 'checked' : ''}>
+              <div class="format-card transporte">
+                <div class="format-ico">🚗</div>
+                <div class="format-name">Transporte <span class="format-badge">MOBILITY</span></div>
+                <div class="format-desc">Táxis · carros · supercarros · rotas · fornecedores · custos · gasolina · regras Fly · James</div>
               </div>
             </label>
           </div>

@@ -601,6 +601,38 @@
       if (valM) entities.alim_valor = parseFloat(valM[1].replace(/\./g,'').replace(',','.'));
     }
 
+    // ── TRANSPORTE entities ──
+    if (cat === 'transporte' || norm.includes('taxi') || norm.includes('corrida') || norm.includes('carro') || norm.includes('supercarro') || norm.includes('transporte')) {
+      // Cliente
+      const tcliM = txt.match(/(?:cliente|para|do|da)\s+["""]?([A-ZÀ-Ú][a-zà-ú]+(?:\s+[A-ZÀ-Ú][a-zà-ú]+)*)["""]?/);
+      if (tcliM) entities.transp_cliente = tcliM[1].trim();
+      // Hotel
+      const thotelM = txt.match(/(?:no|hotel|em)\s+(?:hotel\s+)?["""]?([A-ZÀ-Ú][^,"""\n]{2,40}?)["""]?\s*(?:,|$|\bàs\b|\bas\b)/i);
+      if (thotelM) entities.transp_hotel = thotelM[1].replace(/\s+/g,' ').trim();
+      // Origem / Destino
+      const origM = txt.match(/(?:de|do|da|sair?\s+(?:do|da))\s+(?:hotel\s+)?["""]?(.+?)["""]?\s+(?:para|ate|até|→|->)/i);
+      if (origM) entities.transp_origem = origM[1].trim();
+      const destM = txt.match(/(?:para|até|ate|→|->)\s+(?:o\s+)?["""]?(.+?)["""]?\s*(?:,|$|\bamanha\b|\bhoje\b|\bàs\b|\bas\b)/i);
+      if (destM) entities.transp_destino = destM[1].trim();
+      // Pacote
+      const tpkgs = ['dubai explorer','dubai family','dubai in love','dubai gta','dubai billionaire','fly network'];
+      for (const pk of tpkgs) { if (norm.includes(pk)) { entities.transp_pacote = pk.split(' ').map(w=>w[0].toUpperCase()+w.slice(1)).join(' '); break; } }
+      // Horário / Data
+      const thoraM = txt.match(/(?:às|as|horario|hora)\s*(\d{1,2}[h:]?\d{0,2})/i);
+      if (thoraM) entities.transp_horario = thoraM[1];
+      if (norm.includes('hoje')) entities.transp_data = new Date().toISOString().slice(0,10);
+      if (norm.includes('amanha') || norm.includes('amanhã')) { const d = new Date(); d.setDate(d.getDate()+1); entities.transp_data = d.toISOString().slice(0,10); }
+      entities.transp_periodo = norm.includes('hoje')?'hoje':norm.includes('amanha')?'amanha':norm.includes('semana')?'semana':norm.includes('mes')?'mes':'';
+      // Modelo / Marca
+      const modM = txt.match(/(?:carro|modelo|veiculo|supercarro)\s+["""]?([A-ZÀ-Ú][a-zà-ú]+(?:\s+[A-ZÀ-Ú0-9][a-zà-ú0-9]*)*)["""]?/i);
+      if (modM) entities.transp_modelo = modM[1].trim();
+      const marcas = ['lamborghini','ferrari','mclaren','porsche','rolls-royce','rolls royce','g-wagon','mercedes','bmw','toyota','nissan','land rover'];
+      for (const m of marcas) { if (norm.includes(m)) { entities.transp_marca = m.split(/[\s-]/).map(w=>w[0].toUpperCase()+w.slice(1)).join(' '); break; } }
+      // Dias
+      const diasM = txt.match(/(\d+)\s*dias?/i);
+      if (diasM) entities.transp_dias = parseInt(diasM[1]);
+    }
+
     entities.raw = text;
     return entities;
   }
@@ -1410,6 +1442,120 @@
         }];
       },
     },
+    /* ── TRANSPORTE action plans ── */
+    corrida_add: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'add', label:'Criando corrida/táxi', action:'transporte_corrida_add',
+          getParams:(e)=>({cliente:e.transp_cliente,pacote:e.transp_pacote,hotel:e.transp_hotel,origem:e.transp_origem,destino:e.transp_destino,data:e.transp_data,horario:e.transp_horario}),
+        }];
+      },
+    },
+    corrida_list: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'list', label:'Listando corridas', action:'transporte_corrida_list',
+          getParams:(e)=>({periodo:e.transp_periodo,pacote:e.transp_pacote}),
+        }];
+      },
+    },
+    transporte_custo: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'custo', label:'Calculando custos de transporte', action:'transporte_custo',
+          getParams:(e)=>({pacote:e.transp_pacote}),
+        }];
+      },
+    },
+    carro_add: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'add', label:'Adicionando carro', action:'transporte_carro_add',
+          getParams:(e)=>({modelo:e.transp_modelo,marca:e.transp_marca,pacote:e.transp_pacote}),
+        }];
+      },
+    },
+    carro_query: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'query', label:'Consultando carros', action:'transporte_carro_query',
+          getParams:(e)=>({pacote:e.transp_pacote,status:e.transp_status}),
+        }];
+      },
+    },
+    supercarro_add: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'add', label:'Adicionando supercarro', action:'transporte_supercarro_add',
+          getParams:(e)=>({modelo:e.transp_modelo,marca:e.transp_marca,pacote:e.transp_pacote}),
+        }];
+      },
+    },
+    supercarro_query: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'query', label:'Consultando supercarros', action:'transporte_supercarro_query',
+          getParams:(e)=>({pacote:e.transp_pacote}),
+        }];
+      },
+    },
+    transporte_comparar: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'compare', label:'Comparando veículos/locadoras', action:'transporte_comparar',
+          getParams:(e)=>({}),
+        }];
+      },
+    },
+    corrida_comprovante: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'comprov', label:'Buscando corridas sem comprovante', action:'transporte_comprovante',
+          getParams:(e)=>({}),
+        }];
+      },
+    },
+    gasolina_calc: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'gas', label:'Calculando gasolina', action:'transporte_gasolina',
+          getParams:(e)=>({modelo:e.transp_modelo,dias:e.transp_dias}),
+        }];
+      },
+    },
+    corrida_fora_regra: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'fora', label:'Buscando corridas fora da regra', action:'transporte_fora_regra',
+          getParams:(e)=>({}),
+        }];
+      },
+    },
+    rota_query: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'rota', label:'Consultando rotas', action:'transporte_rota_query',
+          getParams:(e)=>({}),
+        }];
+      },
+    },
+    fornecedor_transporte: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'forn', label:'Consultando fornecedores de transporte', action:'transporte_fornecedor',
+          getParams:(e)=>({}),
+        }];
+      },
+    },
+    transporte_pacote: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'pacote', label:'Analisando transporte por pacote', action:'transporte_por_pacote',
+          getParams:(e)=>({pacote:e.transp_pacote}),
+        }];
+      },
+    },
+
     comunidade_find: {
       requiresConfirmation: false, riskLevel: 'safe',
       getSteps(e) {
@@ -1641,6 +1787,13 @@
     if (subtype === 'logistica_query' || subtype === 'producao_query') {
       s.push('Hotéis com entrega hoje');
       s.push('Pedidos pendentes');
+    }
+    // Transporte suggestions
+    if (cat === 'transporte' || subtype?.startsWith('corrida') || subtype?.startsWith('carro') || subtype?.startsWith('supercarro') || subtype?.startsWith('transporte')) {
+      s.push('Mostra os táxis de hoje');
+      s.push('Custo de transporte do Dubai Explorer');
+      s.push('Corridas sem comprovante');
+      s.push('Supercarros disponíveis para o Billionaire');
     }
     return s;
   }
@@ -2293,6 +2446,78 @@
         list.forEach(p=>{ if(p.prato) pratos[p.prato]=(pratos[p.prato]||0)+(Number(p.quantidade)||1); });
         result = {ok:true,msg:`Chefe, lista de produção para ${data}:\n${Object.entries(pratos).map(([k,v])=>`• ${k}: ${v} unidade(s)`).join('\n')||'Nenhum pedido pendente.'}\nTotal: ${list.length} pedido(s).`};
       } else result = {ok:false,msg:'Módulo de alimentação não disponível.'};
+
+    /* ── TRANSPORTE execution handlers ── */
+    } else if (action === 'transporte_corrida_add') {
+      const api = window.__flyTransporte;
+      if (api) {
+        const r = api.createCorrida(params);
+        result = r;
+      } else result = {ok:false,msg:'Módulo de transporte não disponível.'};
+    } else if (action === 'transporte_corrida_list') {
+      const api = window.__flyTransporte;
+      if (api) {
+        let list = api.corridas();
+        if (params.periodo === 'hoje') { const h=new Date().toISOString().slice(0,10); list=list.filter(c=>c.data===h); }
+        else if (params.periodo === 'amanha') { const d=new Date();d.setDate(d.getDate()+1);const a=d.toISOString().slice(0,10);list=list.filter(c=>c.data===a);}
+        if (params.pacote) list=list.filter(c=>c.pacote===params.pacote);
+        result = {ok:true,msg:`Chefe, ${list.length} corrida(s) encontrada(s).\n${list.slice(0,5).map(c=>`• ${c.cliente||'—'} → ${c.destino||'—'} (${c.data||'—'} ${c.horario||''}) — ${c.custeadoFly!==false?'Fly paga':'Cliente paga'}`).join('\n')}`};
+      } else result = {ok:false,msg:'Módulo de transporte não disponível.'};
+    } else if (action === 'transporte_custo') {
+      const api = window.__flyTransporte;
+      if (api) {
+        const s = api.summary();
+        let msg = `Chefe, resumo de custos de transporte:\n• Táxis: R$ ${s.custoTotalCorridas}\n• Carros: R$ ${s.custoTotalCarros}\n• Supercarros: R$ ${s.custoTotalSupercarros}\n• Total: R$ ${s.custoTotalCorridas+s.custoTotalCarros+s.custoTotalSupercarros}`;
+        if (params.pacote) msg += `\n\nFiltro por pacote "${params.pacote}" — acesse a aba Custos e Performance pra ver detalhamento.`;
+        result = {ok:true,msg};
+      } else result = {ok:false,msg:'Módulo de transporte não disponível.'};
+    } else if (action === 'transporte_carro_add') {
+      result = {ok:true,msg:`Chefe, para adicionar o carro ${params.modelo||''} ${params.marca||''}, use o botão "+ Adicionar Carro" na Central de Transporte. Vou te levar lá.`};
+    } else if (action === 'transporte_carro_query') {
+      const api = window.__flyTransporte;
+      if (api) {
+        let list = api.carros();
+        if (params.pacote) list=list.filter(c=>c.pacote===params.pacote);
+        if (params.status) list=list.filter(c=>c.status===params.status);
+        result = {ok:true,msg:`Chefe, ${list.length} carro(s):\n${list.slice(0,5).map(c=>`• ${c.marca||''} ${c.modelo||'—'} — ${c.locadora||'—'} — ${c.pacote||'—'} — R$ ${c.custoTotal||0}/total`).join('\n')||'Nenhum carro cadastrado.'}`};
+      } else result = {ok:false,msg:'Módulo de transporte não disponível.'};
+    } else if (action === 'transporte_supercarro_add') {
+      result = {ok:true,msg:`Chefe, para adicionar o supercarro ${params.marca||''} ${params.modelo||''}, use o botão "+ Adicionar Supercarro" na Central de Transporte.`};
+    } else if (action === 'transporte_supercarro_query') {
+      const api = window.__flyTransporte;
+      if (api) {
+        let list = api.supercarros();
+        if (params.pacote) list=list.filter(c=>c.pacote===params.pacote);
+        result = {ok:true,msg:`Chefe, ${list.length} supercarro(s):\n${list.slice(0,5).map(c=>`• ${c.marca||''} ${c.modelo||'—'} — ${c.locadora||'—'} — R$ ${c.diaria||0}/dia — ${c.status||'—'}`).join('\n')||'Nenhum supercarro cadastrado.'}`};
+      } else result = {ok:false,msg:'Módulo de transporte não disponível.'};
+    } else if (action === 'transporte_comparar') {
+      const api = window.__flyTransporte;
+      if (api) {
+        const supers = api.supercarros();
+        if (supers.length >= 2) {
+          result = {ok:true,msg:`Chefe, comparação de supercarros:\n${supers.map(c=>`• ${c.marca||''} ${c.modelo||'—'}: diária R$ ${c.diaria||0}, caução R$ ${c.caucao||0}, total R$ ${c.custoTotal||0}`).join('\n')}`};
+        } else result = {ok:true,msg:'Chefe, preciso de pelo menos 2 supercarros cadastrados para comparar.'};
+      } else result = {ok:false,msg:'Módulo de transporte não disponível.'};
+    } else if (action === 'transporte_comprovante') {
+      const api = window.__flyTransporte;
+      if (api) {
+        const sem = api.corridas().filter(c=>!c.comprovante&&['concluido','pago','comprovante-pendente'].includes(c.status));
+        result = {ok:true,msg:`Chefe, ${sem.length} corrida(s) sem comprovante:\n${sem.slice(0,5).map(c=>`• ${c.cliente||'—'} — ${c.data||'—'} — ${c.destino||'—'}`).join('\n')||'Todas as corridas têm comprovante!'}`};
+      } else result = {ok:false,msg:'Módulo de transporte não disponível.'};
+    } else if (action === 'transporte_gasolina') {
+      result = {ok:true,msg:`Chefe, para calcular gasolina de ${params.modelo||'um carro'} por ${params.dias||7} dias, acesse o carro na aba Carros > Gasolina e Custos.`};
+    } else if (action === 'transporte_fora_regra') {
+      const api = window.__flyTransporte;
+      if (api) {
+        const fora = api.corridas().filter(c=>c.status==='fora-da-regra'||c.custeadoFly===false);
+        result = {ok:true,msg:`Chefe, ${fora.length} corrida(s) fora da regra Fly:\n${fora.slice(0,5).map(c=>`• ${c.cliente||'—'} → ${c.destino||'—'} (${c.regraAplicada||'sem regra definida'})`).join('\n')||'Nenhuma corrida fora da regra!'}`};
+      } else result = {ok:false,msg:'Módulo de transporte não disponível.'};
+    } else if (action === 'transporte_rota_query') {
+      result = {ok:true,msg:'Chefe, acesse a aba Rotas na Central de Transporte pra ver todas as rotas cadastradas.'};
+    } else if (action === 'transporte_fornecedor') {
+      result = {ok:true,msg:'Chefe, acesse a aba Fornecedores na Central de Transporte pra ver locadoras, motoristas e parceiros.'};
+    } else if (action === 'transporte_por_pacote') {
+      result = {ok:true,msg:`Chefe, acesse a aba "Transporte por Pacote" na Central de Transporte pra ver custos e veículos de ${params.pacote||'cada pacote'}.`};
 
     } else if (window.__jamesActions?.execute) {
       result = window.__jamesActions.execute(action, params);
