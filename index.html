@@ -12095,6 +12095,21 @@
           if (!Array.isArray(transpItem.transportePacote)) transpItem.transportePacote = [];
           saveData();
         }
+        // Auto-seed WELCOME EVENT
+        const weItem = t.items.find(it => it.name === 'WELCOME EVENT');
+        if (weItem && weItem.format !== 'welcome_event') {
+          weItem.format = 'welcome_event';
+          weItem.descricao = 'Welcome Event Fly — Evento pré-viagem: apresentação, clientes, montagem, custos, fornecedores, equipe, upsells.';
+          if (!Array.isArray(weItem.eventos)) weItem.eventos = [];
+          if (!Array.isArray(weItem.clientesEvento)) weItem.clientesEvento = [];
+          if (!Array.isArray(weItem.cronogramaEvento)) weItem.cronogramaEvento = [];
+          if (!Array.isArray(weItem.lojaFlyUpsells)) weItem.lojaFlyUpsells = [];
+          if (!Array.isArray(weItem.custosEvento)) weItem.custosEvento = [];
+          if (!Array.isArray(weItem.fornecedoresEvento)) weItem.fornecedoresEvento = [];
+          if (!Array.isArray(weItem.equipeEvento)) weItem.equipeEvento = [];
+          if (!Array.isArray(weItem.checklistMontagem)) weItem.checklistMontagem = [];
+          saveData();
+        }
       }
       return t;
     }
@@ -21274,6 +21289,935 @@
     })();
 
     /* ============================================================
+       WELCOME EVENT FLY
+       Evento pré-viagem · Apresentação · Clientes · Cronograma
+       Loja Fly · Custos · Fornecedores · Equipe · Montagem
+       format='welcome_event'
+       data: item.eventos[], item.clientesEvento[], item.cronogramaEvento[],
+             item.lojaFlyUpsells[], item.custosEvento[], item.fornecedoresEvento[],
+             item.equipeEvento[], item.checklistMontagem[]
+       ============================================================ */
+    function _welcomeEventInjectStyles() {
+      if (document.getElementById('we-fly-styles')) return;
+      const s = document.createElement('style'); s.id = 'we-fly-styles';
+      s.textContent = `
+      .we-wrap{font-family:'Inter',sans-serif;color:#e8e0d0;padding:0 8px 32px;}
+      .we-hero{background:linear-gradient(135deg,#1a1612 60%,#2a1f14);border:1px solid #3a2f1f;border-radius:16px;padding:28px 24px 18px;margin-bottom:18px;}
+      .we-eyebrow{font-size:10px;letter-spacing:3px;color:#c9a84c;margin-bottom:4px;}
+      .we-title{font-size:28px;font-weight:800;background:linear-gradient(135deg,#e8c547,#c9a84c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin:0 0 6px;}
+      .we-subtitle{font-size:12px;color:#a09080;margin-bottom:16px;}
+      .we-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;}
+      .we-actions button{font-size:12px;padding:8px 16px;border-radius:8px;border:1px solid #c9a84c33;background:#1a1612;color:#e8c547;cursor:pointer;font-weight:600;transition:.2s;}
+      .we-actions button:hover{background:#2a1f14;border-color:#c9a84c;}
+      .we-actions button.primary{background:linear-gradient(135deg,#c9a84c,#b8963a);color:#1a1612;border-color:#c9a84c;}
+      .we-kpi-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:18px;}
+      .we-kpi{background:#1a1612;border:1px solid #2a2218;border-radius:10px;padding:14px 12px;text-align:center;}
+      .we-kpi .lbl{font-size:10px;letter-spacing:1px;color:#a09080;margin-bottom:4px;text-transform:uppercase;}
+      .we-kpi strong{font-size:18px;color:#e8c547;display:block;}
+      .we-kpi .sub{font-size:10px;color:#706050;margin-top:2px;}
+      .we-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid #2a2218;}
+      .we-tab{font-size:11px;padding:7px 14px;border-radius:8px;border:1px solid transparent;background:transparent;color:#a09080;cursor:pointer;font-weight:600;transition:.2s;}
+      .we-tab:hover{color:#e8c547;}
+      .we-tab.active{background:#c9a84c22;color:#e8c547;border-color:#c9a84c44;}
+      .we-subtabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px;}
+      .we-subtab{font-size:11px;padding:5px 12px;border-radius:6px;background:transparent;border:1px solid #2a2218;color:#a09080;cursor:pointer;transition:.2s;}
+      .we-subtab:hover{color:#e8c547;}
+      .we-subtab.active{background:#c9a84c18;color:#e8c547;border-color:#c9a84c44;}
+      .we-table{width:100%;border-collapse:collapse;font-size:12px;}
+      .we-table th{text-align:left;padding:8px 6px;font-size:10px;letter-spacing:1px;color:#a09080;border-bottom:1px solid #2a2218;text-transform:uppercase;white-space:nowrap;}
+      .we-table td{padding:8px 6px;border-bottom:1px solid #1a1612;vertical-align:top;}
+      .we-table tr:hover td{background:#1a161288;}
+      .we-table .pos{color:#4ecdc4;} .we-table .neg{color:#e74c3c;} .we-table .warn{color:#e8c547;}
+      .we-chip{display:inline-block;font-size:10px;padding:2px 8px;border-radius:4px;font-weight:600;margin:1px;}
+      .we-chip.green{background:#4ecdc422;color:#4ecdc4;} .we-chip.red{background:#e74c3c22;color:#e74c3c;}
+      .we-chip.gold{background:#c9a84c22;color:#c9a84c;} .we-chip.muted{background:#2a221844;color:#a09080;}
+      .we-chip.blue{background:#3498db22;color:#3498db;} .we-chip.purple{background:#9b59b622;color:#9b59b6;}
+      .we-empty{text-align:center;padding:48px 24px;color:#706050;}
+      .we-empty-ico{font-size:40px;margin-bottom:12px;}
+      .we-empty h3{color:#a09080;font-size:16px;margin:0 0 6px;}
+      .we-empty p{font-size:12px;}
+      .we-section{margin-bottom:18px;}
+      .we-section h4{font-size:12px;letter-spacing:1px;color:#c9a84c;margin:0 0 10px;text-transform:uppercase;}
+      .we-card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;}
+      .we-vcard{background:#1a1612;border:1px solid #2a2218;border-radius:12px;padding:16px;text-align:center;transition:.2s;}
+      .we-vcard:hover{border-color:#c9a84c44;}
+      .we-vcard .ico{font-size:28px;margin-bottom:8px;}
+      .we-vcard h5{font-size:13px;color:#e8c547;margin:0 0 4px;}
+      .we-vcard p{font-size:11px;color:#a09080;margin:0;}
+      .we-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:10001;display:flex;align-items:center;justify-content:center;padding:16px;}
+      .we-modal{background:#1a1612;border:1px solid #2a2218;border-radius:14px;width:100%;max-width:680px;max-height:90vh;overflow-y:auto;padding:0;}
+      .we-modal-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #2a2218;}
+      .we-modal-head h3{margin:0;font-size:16px;color:#e8c547;}
+      .we-modal-close{background:none;border:none;color:#a09080;font-size:18px;cursor:pointer;}
+      .we-modal-body{padding:20px;}
+      .we-modal-actions{display:flex;justify-content:flex-end;gap:8px;padding:16px 20px;border-top:1px solid #2a2218;}
+      .we-form-section{margin-bottom:16px;}
+      .we-form-section h4{font-size:11px;letter-spacing:1px;color:#c9a84c;margin:0 0 10px;text-transform:uppercase;font-weight:700;}
+      .we-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+      .we-form-grid label{display:flex;flex-direction:column;font-size:10px;letter-spacing:.5px;color:#a09080;text-transform:uppercase;font-weight:600;gap:4px;}
+      .we-form-grid label.full{grid-column:1/-1;}
+      .we-form-grid input,.we-form-grid select,.we-form-grid textarea{background:#0d0b09;border:1px solid #2a2218;border-radius:6px;padding:8px 10px;color:#e8e0d0;font-size:13px;font-family:inherit;}
+      .we-form-grid input:focus,.we-form-grid select:focus,.we-form-grid textarea:focus{border-color:#c9a84c;outline:none;}
+      .we-alert-block{background:#1a1612;border:1px solid #2a2218;border-radius:10px;padding:14px;margin-bottom:12px;}
+      .we-alert-block h5{font-size:11px;color:#c9a84c;margin:0 0 8px;letter-spacing:1px;text-transform:uppercase;}
+      .we-alert-item{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12px;color:#a09080;border-bottom:1px solid #1a161244;}
+      .we-alert-item .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+      .we-alert-item .dot.red{background:#e74c3c;} .we-alert-item .dot.gold{background:#c9a84c;} .we-alert-item .dot.green{background:#4ecdc4;} .we-alert-item .dot.blue{background:#3498db;}
+      .we-timeline{padding:0 0 0 20px;border-left:2px solid #2a2218;margin-top:12px;}
+      .we-timeline-item{position:relative;padding:12px 0 12px 20px;border-bottom:1px solid #1a161244;}
+      .we-timeline-item::before{content:'';position:absolute;left:-25px;top:16px;width:10px;height:10px;border-radius:50%;background:#c9a84c;border:2px solid #1a1612;}
+      .we-timeline-item .tl-hora{font-size:11px;color:#c9a84c;font-weight:700;}
+      .we-timeline-item .tl-titulo{font-size:13px;color:#e8e0d0;font-weight:600;margin:2px 0;}
+      .we-timeline-item .tl-desc{font-size:11px;color:#a09080;}
+      .we-timeline-item .tl-resp{font-size:10px;color:#706050;margin-top:2px;}
+      .we-checklist{margin-top:12px;}
+      .we-check-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #1a161244;font-size:12px;}
+      .we-check-item input[type=checkbox]{accent-color:#c9a84c;width:16px;height:16px;cursor:pointer;}
+      .we-check-item .ck-tarefa{flex:1;color:#e8e0d0;}
+      .we-check-item .ck-resp{color:#a09080;font-size:11px;min-width:80px;}
+      .we-check-item .ck-prazo{color:#706050;font-size:11px;min-width:80px;}
+      .we-check-item.done .ck-tarefa{text-decoration:line-through;color:#706050;}
+      .we-hero-visual{background:linear-gradient(135deg,#0d0b09,#1a1612);border:1px solid #2a2218;border-radius:14px;padding:24px;margin-bottom:18px;}
+      .we-hero-visual h3{font-size:20px;color:#e8c547;margin:0 0 12px;font-weight:800;}
+      .we-hero-visual p{font-size:12px;color:#a09080;margin:4px 0;line-height:1.6;}
+      .we-etapa-header{font-size:11px;letter-spacing:2px;color:#c9a84c;margin:18px 0 8px;padding:8px 0;border-bottom:1px solid #2a2218;text-transform:uppercase;font-weight:700;}
+      @media(max-width:640px){.we-form-grid{grid-template-columns:1fr;}.we-kpi-row{grid-template-columns:repeat(2,1fr);}.we-card-grid{grid-template-columns:1fr;}.we-hero{padding:18px 14px;}.we-title{font-size:22px;}}
+      `;
+      document.head.appendChild(s);
+    }
+
+    function renderWelcomeEventFlyItemView(item, topicData, idx) {
+      _welcomeEventInjectStyles();
+      if (!Array.isArray(item.eventos)) item.eventos = [];
+      if (!Array.isArray(item.clientesEvento)) item.clientesEvento = [];
+      if (!Array.isArray(item.cronogramaEvento)) item.cronogramaEvento = [];
+      if (!Array.isArray(item.lojaFlyUpsells)) item.lojaFlyUpsells = [];
+      if (!Array.isArray(item.custosEvento)) item.custosEvento = [];
+      if (!Array.isArray(item.fornecedoresEvento)) item.fornecedoresEvento = [];
+      if (!Array.isArray(item.equipeEvento)) item.equipeEvento = [];
+      if (!Array.isArray(item.checklistMontagem)) item.checklistMontagem = [];
+
+      itemView.innerHTML = '';
+      const wrap = document.createElement('div'); wrap.className = 'we-wrap';
+      itemView.appendChild(wrap);
+
+      const PACOTES = ['Dubai Explorer','Dubai Family','Dubai In Love','Dubai GTA','Dubai Billionaire','Fly Network','Pacote Customizado'];
+      const fmtBRL = v => 'R$ ' + Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0});
+      const esc = s => typeof s === 'string' ? s.replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') : '';
+      const newId = () => 'we_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+
+      const STATUS_EVENTO = {'planejando':'Planejando','local-pendente':'Local Pendente','fornecedor-pendente':'Fornecedor Pendente','equipe-pendente':'Equipe Pendente','clientes-confirmando':'Clientes Confirmando','confirmado':'Confirmado','em-montagem':'Em Montagem','em-andamento':'Em Andamento','concluido':'Concluído','pos-evento':'Pós-Evento','cancelado':'Cancelado'};
+      const STATUS_CLIENTE_EV = {'convidado':'Convidado','confirmado':'Confirmado','pendente':'Pendente','compareceu':'Compareceu','nao-compareceu':'Não Compareceu','kit-entregue':'Kit Entregue','doc-pendente':'Documentação Pendente','duvida-aberta':'Dúvida Aberta','comprou-upsell':'Comprou Upsell','followup':'Follow-up Pendente'};
+      const STATUS_COMERCIAL = {'nao-apresentada':'Oferta Não Apresentada','apresentada':'Oferta Apresentada','interessado':'Interessado','negociando':'Negociando','comprou':'Comprou','pgto-pendente':'Pagamento Pendente','pago':'Pago','perdido':'Perdido','followup':'Follow-up'};
+      const STATUS_FORNECEDOR_EV = {'cotacao':'Cotação Pendente','negociando':'Negociando','confirmado':'Confirmado','contrato-pendente':'Contrato Pendente','pgto-pendente':'Pagamento Pendente','pago':'Pago','atrasado':'Atrasado','cancelado':'Cancelado','substituir':'Substituir Fornecedor'};
+      const CAT_CUSTO_EV = ['Local','Buffet','Bebidas','Coffee Break','Coquetel','Decoração','Telão','Som','Iluminação','DJ','Dançarinas','Recepcionistas','Fotógrafo','Filmmaker','Kit Fly','Brindes','Crachás VIP','Materiais Impressos','Segurança','Transporte','Equipe','Imprevistos'];
+      const CAT_FORNECEDOR_EV = ['Local','Buffet','Bebidas','Decoração','Audiovisual','DJ','Dança','Fotografia','Vídeo','Kits','Brindes','Recepcionistas','Segurança','Transporte','Produção'];
+      const FUNCOES_EQUIPE = ['Responsável Geral','Recepção','Entrega de Kits','Comercial/Upsell','App Fly','Documentação','Conteúdo','Fotografia','Filmagem','Telão','Produção','Fornecedores','Segurança','Anfitrião','Apresentador'];
+      const PRODUTOS_LOJA = ['Mala Premium','Koondora','Lenço Fly','Souvenir','Fotos/Vídeos','Aluguel de Carro','Supercarro','Seguro','Passeio Adicional','DubaiPass','Novo Pacote','Atração Extra','Upsell Billionaire'];
+      const PRIORIDADES = {'alta':'Alta','media':'Média','baixa':'Baixa'};
+      const ETAPAS_MONTAGEM = ['Pré-Evento','Montagem','Durante o Evento','Pós-Evento'];
+
+      const hoje = new Date().toISOString().slice(0,10);
+
+      // KPI calculations
+      const proximoEvento = (()=>{ const futuros = item.eventos.filter(e=>(e.data||'')>=hoje).sort((a,b)=>(a.data||'').localeCompare(b.data||'')); return futuros[0] ? (futuros[0].data + ' · ' + (futuros[0].cidade||'')) : '—'; })();
+      const clientesConfirmados = item.clientesEvento.filter(c=>c.status==='confirmado'||c.status==='compareceu').length;
+      const kitsNecessarios = item.clientesEvento.filter(c=>c.status!=='nao-compareceu'&&c.status!=='cancelado'&&c.kitEntregue!==true).length;
+      const custoPrevisto = item.custosEvento.reduce((s,c)=>s+Number(c.valorPrevisto||0),0);
+      const custoReal = item.custosEvento.reduce((s,c)=>s+Number(c.valorReal||0),0);
+      const fornecedoresConfirmados = item.fornecedoresEvento.filter(f=>f.status==='confirmado'||f.status==='pago').length;
+      const pendenciasCriticas = item.fornecedoresEvento.filter(f=>['cotacao','atrasado','substituir'].includes(f.status)).length + item.equipeEvento.filter(e=>!e.nome).length + item.checklistMontagem.filter(t=>t.prioridade==='alta'&&!t.concluido).length;
+      const upsellVendido = item.lojaFlyUpsells.filter(u=>u.statusPgto==='comprou'||u.statusPgto==='pago').reduce((s,u)=>s+Number(u.valor||0),0);
+      const receitaComercial = item.lojaFlyUpsells.filter(u=>u.statusPgto==='pago').reduce((s,u)=>s+Number(u.valor||0),0);
+      const alertasCriticos = (()=>{let c=0; if(item.eventos.length===0)c++; if(item.clientesEvento.filter(cl=>cl.status==='doc-pendente').length>0)c++; if(item.fornecedoresEvento.filter(f=>f.status==='atrasado'||f.status==='substituir').length>0)c++; if(item.equipeEvento.length<3)c++; if(item.checklistMontagem.filter(t=>t.prioridade==='alta'&&!t.concluido).length>0)c++; return c;})();
+
+      function statusBadge(st) {
+        const label = STATUS_EVENTO[st] || STATUS_CLIENTE_EV[st] || STATUS_COMERCIAL[st] || STATUS_FORNECEDOR_EV[st] || st || '—';
+        let cls = 'muted';
+        if (['concluido','pago','compareceu','kit-entregue','comprou','comprou-upsell'].includes(st)) cls = 'green';
+        else if (['confirmado','em-andamento','em-montagem','interessado','negociando'].includes(st)) cls = 'gold';
+        else if (['cancelado','nao-compareceu','perdido','atrasado','substituir'].includes(st)) cls = 'red';
+        else if (['convidado','planejando','cotacao','nao-apresentada','apresentada'].includes(st)) cls = 'blue';
+        else if (['pendente','doc-pendente','duvida-aberta','followup','pgto-pendente','contrato-pendente','local-pendente','fornecedor-pendente','equipe-pendente','clientes-confirmando'].includes(st)) cls = 'purple';
+        return '<span class="we-chip ' + cls + '">' + label + '</span>';
+      }
+
+      const TABS = [
+        {id:'apresentacao', label:'🎪 Apresentação'},
+        {id:'eventos', label:'📅 Eventos e Datas'},
+        {id:'clientes', label:'👥 Clientes'},
+        {id:'cronograma', label:'⏱️ Cronograma'},
+        {id:'loja', label:'🛍️ Loja Fly e Upsells'},
+        {id:'custos', label:'💰 Custos'},
+        {id:'fornecedores', label:'🤝 Fornecedores'},
+        {id:'equipe', label:'👔 Equipe'},
+        {id:'montagem', label:'📋 Montagem'},
+        {id:'vendas', label:'📊 Vendas e Performance'},
+        {id:'alertas', label:'🤖 Alertas James'}
+      ];
+      let activeTab = 'apresentacao';
+
+      // ── HERO ──
+      const hero = document.createElement('div');
+      hero.innerHTML = `
+        <div class="we-hero">
+          <div class="we-eyebrow">WELCOME EVENT · FLY ECOSSISTEMA</div>
+          <div class="we-title">Welcome Event Fly</div>
+          <div class="we-subtitle">Evento pré-viagem · Apresentação · Clientes · Cronograma · Loja Fly · Custos · Fornecedores · Equipe · Montagem</div>
+          <div class="we-actions">
+            <button class="primary" id="we-add-evento">+ Novo Evento</button>
+            <button class="primary" id="we-add-cliente">+ Adicionar Cliente</button>
+            <button id="we-add-fornecedor">+ Adicionar Fornecedor</button>
+            <button id="we-add-custo">+ Adicionar Custo</button>
+            <button id="we-add-venda">+ Adicionar Upsell</button>
+            <button id="we-gerar-relatorio">📊 Gerar Relatório</button>
+          </div>
+        </div>
+        <div class="we-kpi-row">
+          <div class="we-kpi"><div class="lbl">Próximo Evento</div><strong style="font-size:13px">${esc(proximoEvento)}</strong></div>
+          <div class="we-kpi"><div class="lbl">Clientes Confirmados</div><strong>${clientesConfirmados}</strong><div class="sub">de ${item.clientesEvento.length}</div></div>
+          <div class="we-kpi"><div class="lbl">Kits Necessários</div><strong>${kitsNecessarios}</strong></div>
+          <div class="we-kpi"><div class="lbl">Custo Previsto</div><strong>${fmtBRL(custoPrevisto)}</strong></div>
+          <div class="we-kpi"><div class="lbl">Custo Real</div><strong>${fmtBRL(custoReal)}</strong></div>
+          <div class="we-kpi"><div class="lbl">Fornec. Confirmados</div><strong>${fornecedoresConfirmados}</strong><div class="sub">de ${item.fornecedoresEvento.length}</div></div>
+          <div class="we-kpi"><div class="lbl">Pendências Críticas</div><strong>${pendenciasCriticas}</strong></div>
+          <div class="we-kpi"><div class="lbl">Upsell Vendido</div><strong>${fmtBRL(upsellVendido)}</strong></div>
+          <div class="we-kpi"><div class="lbl">Receita Comercial</div><strong>${fmtBRL(receitaComercial)}</strong></div>
+          <div class="we-kpi"><div class="lbl">Alertas Críticos</div><strong>${alertasCriticos}</strong></div>
+        </div>`;
+      wrap.appendChild(hero);
+
+      // ── TABS ──
+      const tabBar = document.createElement('div'); tabBar.className = 'we-tabs';
+      TABS.forEach(t => {
+        const btn = document.createElement('button');
+        btn.className = 'we-tab' + (activeTab === t.id ? ' active' : '');
+        btn.textContent = t.label;
+        btn.addEventListener('click', () => { activeTab = t.id; refreshTabs(); renderTabContent(); });
+        tabBar.appendChild(btn);
+      });
+      wrap.appendChild(tabBar);
+      const contentEl = document.createElement('div');
+      wrap.appendChild(contentEl);
+
+      function refreshTabs() {
+        tabBar.querySelectorAll('.we-tab').forEach((b,i) => b.classList.toggle('active', TABS[i].id === activeTab));
+      }
+
+      function renderTabContent() {
+        if (activeTab === 'apresentacao') renderApresentacaoTab();
+        else if (activeTab === 'eventos') renderEventosTab();
+        else if (activeTab === 'clientes') renderClientesTab();
+        else if (activeTab === 'cronograma') renderCronogramaTab();
+        else if (activeTab === 'loja') renderLojaTab();
+        else if (activeTab === 'custos') renderCustosTab();
+        else if (activeTab === 'fornecedores') renderFornecedoresTab();
+        else if (activeTab === 'equipe') renderEquipeTab();
+        else if (activeTab === 'montagem') renderMontagemTab();
+        else if (activeTab === 'vendas') renderVendasTab();
+        else if (activeTab === 'alertas') renderAlertasTab();
+        window.dispatchEvent(new CustomEvent('fly:screen-change', {detail:{module:'welcome_event',tab:activeTab}}));
+      }
+
+      // ━━━━ TAB 1: APRESENTAÇÃO ━━━━
+      function renderApresentacaoTab() {
+        const areas = [
+          {ico:'🚪',nome:'Recepção',desc:'Receber clientes, check-in, crachá VIP'},
+          {ico:'🎁',nome:'Kit Fly',desc:'Entrega de kit exclusivo com brindes da viagem'},
+          {ico:'🍽️',nome:'Buffet',desc:'Buffet completo para os convidados'},
+          {ico:'☕',nome:'Coffee Break',desc:'Coffee break com snacks e bebidas'},
+          {ico:'🥂',nome:'Coquetel',desc:'Coquetel de boas-vindas premium'},
+          {ico:'🎵',nome:'DJ',desc:'DJ ao vivo com set especial Fly'},
+          {ico:'💃',nome:'Dançarinas',desc:'Show de dançarinas temático'},
+          {ico:'📸',nome:'Fotos',desc:'Fotógrafo e filmmaker profissional'},
+          {ico:'💰',nome:'Investimentos',desc:'Apresentação de investimentos Fly'},
+          {ico:'🛍️',nome:'Loja Fly',desc:'Espaço de upsells e produtos exclusivos'},
+          {ico:'🎤',nome:'Apresentação',desc:'Apresentação da viagem e roteiro completo'},
+          {ico:'📚',nome:'Workshop',desc:'Workshop de preparação para a viagem'},
+          {ico:'📺',nome:'Telão',desc:'Telão com vídeos e conteúdo imersivo'},
+          {ico:'⭐',nome:'Área VIP',desc:'Área VIP para clientes Billionaire'}
+        ];
+        contentEl.innerHTML = `
+          <div class="we-hero-visual">
+            <h3>Welcome Event Fly — A Experiência Começa Aqui</h3>
+            <p>O Welcome Event é o primeiro contato presencial do cliente com a experiência Fly. Um evento premium de pré-viagem onde cada detalhe é pensado para encantar, informar e vender.</p>
+          </div>
+          <div class="we-section"><h4>Áreas do Evento</h4>
+            <div class="we-card-grid">${areas.map(a=>'<div class="we-vcard"><div class="ico">'+a.ico+'</div><h5>'+esc(a.nome)+'</h5><p>'+esc(a.desc)+'</p></div>').join('')}</div>
+          </div>
+          <div class="we-section"><h4>O que o Cliente Recebe</h4>
+            <div class="we-card-grid">
+              <div class="we-vcard"><div class="ico">🎁</div><h5>Kit Fly</h5><p>Mala, crachá VIP, brindes, materiais da viagem</p></div>
+              <div class="we-vcard"><div class="ico">📋</div><h5>Briefing Completo</h5><p>Roteiro, horários, documentação, dicas</p></div>
+              <div class="we-vcard"><div class="ico">📱</div><h5>App Fly</h5><p>Acesso ao app com todo o roteiro digital</p></div>
+              <div class="we-vcard"><div class="ico">🤝</div><h5>Networking</h5><p>Conhecer outros viajantes e a equipe Fly</p></div>
+            </div>
+          </div>
+          <div class="we-section"><h4>O que a Fly Apresenta</h4>
+            <div class="we-card-grid">
+              <div class="we-vcard"><div class="ico">🗺️</div><h5>Roteiro Detalhado</h5><p>Dia a dia da viagem com todos os passeios</p></div>
+              <div class="we-vcard"><div class="ico">🏨</div><h5>Hospedagem</h5><p>Hotéis, check-in, regras e dicas locais</p></div>
+              <div class="we-vcard"><div class="ico">🚗</div><h5>Transporte</h5><p>Como funciona o transporte durante a viagem</p></div>
+              <div class="we-vcard"><div class="ico">📞</div><h5>Suporte 24h</h5><p>Contatos de emergência e suporte Fly</p></div>
+            </div>
+          </div>
+          <div class="we-section"><h4>O que a Fly Vende (Upsells)</h4>
+            <div class="we-card-grid">
+              <div class="we-vcard"><div class="ico">🏎️</div><h5>Supercarro</h5><p>Experiência com supercarros em Dubai</p></div>
+              <div class="we-vcard"><div class="ico">💎</div><h5>Billionaire</h5><p>Upgrade para experiência Billionaire</p></div>
+              <div class="we-vcard"><div class="ico">🧳</div><h5>Mala Premium</h5><p>Mala de viagem exclusiva Fly</p></div>
+              <div class="we-vcard"><div class="ico">📸</div><h5>Fotos/Vídeos</h5><p>Pacote de conteúdo profissional</p></div>
+            </div>
+          </div>`;
+      }
+
+      // ━━━━ TAB 2: EVENTOS E DATAS ━━━━
+      function renderEventosTab() {
+        contentEl.innerHTML = item.eventos.length === 0
+          ? '<div class="we-empty"><div class="we-empty-ico">📅</div><h3>Nenhum evento cadastrado</h3><p>Adicione eventos usando o botão "+ Novo Evento" acima.</p></div>'
+          : '<div style="overflow-x:auto"><table class="we-table"><thead><tr><th>Nome</th><th>Data</th><th>Cidade</th><th>Local</th><th>Pacote</th><th>Clientes</th><th>Status</th><th>Custo Prev.</th><th>Receita Upsell</th><th>Responsável</th><th>Ações</th></tr></thead><tbody>'
+            + item.eventos.map(e => {
+              const cliCount = item.clientesEvento.filter(c=>c.evento===e.id).length;
+              const custoEv = item.custosEvento.filter(c=>c.evento===e.id).reduce((s,c)=>s+Number(c.valorPrevisto||0),0);
+              const recEv = item.lojaFlyUpsells.filter(u=>u.evento===e.id&&(u.statusPgto==='comprou'||u.statusPgto==='pago')).reduce((s,u)=>s+Number(u.valor||0),0);
+              return '<tr><td><strong>'+esc(e.nome||'—')+'</strong></td><td>'+esc(e.data||'—')+'</td><td>'+esc(e.cidade||'—')+'</td><td>'+esc(e.local||'—')+'</td><td>'+esc(e.pacote||'—')+'</td><td>'+cliCount+'</td><td>'+statusBadge(e.status||'planejando')+'</td><td>'+fmtBRL(custoEv)+'</td><td>'+fmtBRL(recEv)+'</td><td>'+esc(e.responsavel||'—')+'</td><td><button class="apple-btn ghost sm" data-act="edit-evento" data-id="'+e.id+'">✏️</button></td></tr>';
+            }).join('') + '</tbody></table></div>';
+        contentEl.querySelectorAll('[data-act="edit-evento"]').forEach(b => b.addEventListener('click', () => {
+          const ev = item.eventos.find(e=>e.id===b.dataset.id);
+          if (ev) openEventoForm(ev);
+        }));
+      }
+
+      // ━━━━ TAB 3: CLIENTES ━━━━
+      function renderClientesTab() {
+        contentEl.innerHTML = item.clientesEvento.length === 0
+          ? '<div class="we-empty"><div class="we-empty-ico">👥</div><h3>Nenhum cliente cadastrado</h3><p>Adicione clientes usando o botão "+ Adicionar Cliente" acima.</p></div>'
+          : '<div style="overflow-x:auto"><table class="we-table"><thead><tr><th>Cliente</th><th>Pacote</th><th>Acompanhantes</th><th>Presença</th><th>Doc Pend.</th><th>Kit Entregue</th><th>Upsells Ofertados</th><th>Upsells Comprados</th><th>Status</th><th>Responsável</th><th>Ações</th></tr></thead><tbody>'
+            + item.clientesEvento.map(c => {
+              const upsOfertados = item.lojaFlyUpsells.filter(u=>u.cliente===c.nome).length;
+              const upsComprados = item.lojaFlyUpsells.filter(u=>u.cliente===c.nome&&(u.statusPgto==='comprou'||u.statusPgto==='pago')).length;
+              return '<tr><td><strong>'+esc(c.nome||'—')+'</strong></td><td>'+esc(c.pacote||'—')+'</td><td>'+esc(String(c.acompanhantes||0))+'</td><td>'+(c.status==='compareceu'?'<span class="we-chip green">Sim</span>':c.status==='nao-compareceu'?'<span class="we-chip red">Não</span>':'<span class="we-chip muted">—</span>')+'</td><td>'+(c.docPendente?'<span class="we-chip red">Sim</span>':'<span class="we-chip green">Não</span>')+'</td><td>'+(c.kitEntregue?'<span class="we-chip green">Sim</span>':'<span class="we-chip red">Não</span>')+'</td><td>'+upsOfertados+'</td><td>'+upsComprados+'</td><td>'+statusBadge(c.status||'convidado')+'</td><td>'+esc(c.responsavel||'—')+'</td><td><button class="apple-btn ghost sm" data-act="edit-cliente" data-id="'+c.id+'">✏️</button></td></tr>';
+            }).join('') + '</tbody></table></div>';
+        contentEl.querySelectorAll('[data-act="edit-cliente"]').forEach(b => b.addEventListener('click', () => {
+          const cl = item.clientesEvento.find(c=>c.id===b.dataset.id);
+          if (cl) openClienteEventoForm(cl);
+        }));
+      }
+
+      // ━━━━ TAB 4: CRONOGRAMA ━━━━
+      function renderCronogramaTab() {
+        // Pre-seed default cronograma if empty
+        if (item.cronogramaEvento.length === 0) {
+          const defaultCrono = [
+            {horario:'14:00',titulo:'Recepção e Check-in',descricao:'Receber convidados, crachás VIP, foto de entrada',responsavel:'Recepção',status:'pendente'},
+            {horario:'14:15',titulo:'Entrega do Kit Fly',descricao:'Kit com mala, brindes e materiais da viagem',responsavel:'Kits',status:'pendente'},
+            {horario:'14:30',titulo:'Coffee Break',descricao:'Café, sucos, snacks de boas-vindas',responsavel:'Buffet',status:'pendente'},
+            {horario:'15:00',titulo:'Abertura Oficial',descricao:'Boas-vindas, agradecimento, visão geral do evento',responsavel:'Apresentador',status:'pendente'},
+            {horario:'15:10',titulo:'Discurso do Fundador',descricao:'Apresentação da Fly, missão, números, cases',responsavel:'CEO',status:'pendente'},
+            {horario:'15:30',titulo:'Painel de Destino',descricao:'Vídeo imersivo de Dubai, roteiro detalhado',responsavel:'Conteúdo',status:'pendente'},
+            {horario:'15:50',titulo:'Guia de Viagem',descricao:'Documentação, câmbio, bagagem, dicas práticas',responsavel:'Operação',status:'pendente'},
+            {horario:'16:10',titulo:'Workshop Preparação',descricao:'O que levar, apps úteis, regras do hotel',responsavel:'Guia',status:'pendente'},
+            {horario:'16:30',titulo:'Demonstração App Fly',descricao:'Tour pelo app, roteiro digital, chat suporte',responsavel:'App',status:'pendente'},
+            {horario:'16:45',titulo:'Documentação e Vistos',descricao:'Check de documentos, passaporte, seguros',responsavel:'Documentação',status:'pendente'},
+            {horario:'17:00',titulo:'Embarque e Logística',descricao:'Horários de voo, transfer, pontos de encontro',responsavel:'Logística',status:'pendente'},
+            {horario:'17:15',titulo:'Câmbio e Dinheiro',descricao:'Onde trocar, quanto levar, cartão internacional',responsavel:'Financeiro',status:'pendente'},
+            {horario:'17:30',titulo:'Bases Fly em Dubai',descricao:'Escritórios, contatos, suporte local 24h',responsavel:'Operação',status:'pendente'},
+            {horario:'17:45',titulo:'Transporte em Dubai',descricao:'Como funciona táxi, carro, supercarro',responsavel:'Transporte',status:'pendente'},
+            {horario:'18:00',titulo:'Alimentação e Restaurantes',descricao:'Brazilian Meal, restaurantes parceiros, pedidos',responsavel:'Alimentação',status:'pendente'},
+            {horario:'18:15',titulo:'Dúvidas Abertas',descricao:'Sessão de perguntas e respostas com a equipe',responsavel:'Equipe',status:'pendente'},
+            {horario:'18:30',titulo:'Loja Fly e Upsells',descricao:'Apresentação de upsells: supercarro, mala, fotos',responsavel:'Comercial',status:'pendente'},
+            {horario:'19:00',titulo:'Sessão de Fotos',descricao:'Fotos oficiais individuais e em grupo',responsavel:'Fotógrafo',status:'pendente'},
+            {horario:'19:30',titulo:'Coquetel de Encerramento',descricao:'Drinks, finger food, networking final',responsavel:'Buffet',status:'pendente'},
+            {horario:'20:00',titulo:'Encerramento',descricao:'Agradecimento final, próximos passos, até Dubai!',responsavel:'Apresentador',status:'pendente'}
+          ];
+          defaultCrono.forEach(c => { c.id = newId(); item.cronogramaEvento.push(c); });
+          try { saveData(); } catch(e) {}
+        }
+        const sorted = [...item.cronogramaEvento].sort((a,b)=>(a.horario||'').localeCompare(b.horario||''));
+        contentEl.innerHTML = '<div class="we-section"><h4>Cronograma do Evento</h4><button class="apple-btn ghost sm" id="we-add-crono" style="margin-bottom:12px">+ Adicionar Item</button>'
+          + '<div class="we-timeline">'
+          + sorted.map(c => '<div class="we-timeline-item"><div class="tl-hora">'+esc(c.horario||'—')+'</div><div class="tl-titulo">'+esc(c.titulo||'—')+' '+statusBadge(c.status||'pendente')+'</div><div class="tl-desc">'+esc(c.descricao||'')+'</div><div class="tl-resp">Resp: '+esc(c.responsavel||'—')+' <button class="apple-btn ghost sm" data-act="edit-crono" data-id="'+c.id+'" style="margin-left:8px">✏️</button></div></div>').join('')
+          + '</div></div>';
+        const addBtn = contentEl.querySelector('#we-add-crono');
+        if (addBtn) addBtn.addEventListener('click', () => openCronogramaItemForm(null));
+        contentEl.querySelectorAll('[data-act="edit-crono"]').forEach(b => b.addEventListener('click', () => {
+          const cr = item.cronogramaEvento.find(c=>c.id===b.dataset.id);
+          if (cr) openCronogramaItemForm(cr);
+        }));
+      }
+
+      // ━━━━ TAB 5: LOJA FLY E UPSELLS ━━━━
+      function renderLojaTab() {
+        contentEl.innerHTML = '<div class="we-section"><h4>Loja Fly e Upsells</h4>'
+          + '<div style="background:#1a1612;border:1px solid #2a2218;border-radius:8px;padding:12px;margin-bottom:14px;font-size:12px;color:#a09080;"><strong style="color:#e8c547">Regra Billionaire:</strong> 1o Billionaire = R$15.000 consumação, demais = R$5.000 cada.</div>'
+          + (item.lojaFlyUpsells.length === 0
+            ? '<div class="we-empty"><div class="we-empty-ico">🛍️</div><h3>Nenhum upsell cadastrado</h3><p>Adicione vendas usando o botão "+ Adicionar Upsell" acima.</p></div>'
+            : '<div style="overflow-x:auto"><table class="we-table"><thead><tr><th>Produto</th><th>Cliente</th><th>Valor</th><th>Custo</th><th>Margem</th><th>Status Pgto</th><th>Forma Pgto</th><th>Responsável</th><th>Obs</th><th>Ações</th></tr></thead><tbody>'
+              + item.lojaFlyUpsells.map(u => {
+                const margem = Number(u.valor||0) - Number(u.custo||0);
+                return '<tr><td><strong>'+esc(u.produto||'—')+'</strong></td><td>'+esc(u.cliente||'—')+'</td><td>'+fmtBRL(u.valor)+'</td><td>'+fmtBRL(u.custo)+'</td><td class="'+(margem>=0?'pos':'neg')+'">'+fmtBRL(margem)+'</td><td>'+statusBadge(u.statusPgto||'nao-apresentada')+'</td><td>'+esc(u.formaPgto||'—')+'</td><td>'+esc(u.responsavel||'—')+'</td><td>'+esc(u.obs||'—')+'</td><td><button class="apple-btn ghost sm" data-act="edit-upsell" data-id="'+u.id+'">✏️</button></td></tr>';
+              }).join('') + '</tbody></table></div>')
+          + '</div>';
+        contentEl.querySelectorAll('[data-act="edit-upsell"]').forEach(b => b.addEventListener('click', () => {
+          const u = item.lojaFlyUpsells.find(x=>x.id===b.dataset.id);
+          if (u) openLojaItemForm(u);
+        }));
+      }
+
+      // ━━━━ TAB 6: CUSTOS ━━━━
+      function renderCustosTab() {
+        const totalPrev = item.custosEvento.reduce((s,c)=>s+Number(c.valorPrevisto||0),0);
+        const totalReal = item.custosEvento.reduce((s,c)=>s+Number(c.valorReal||0),0);
+        const diff = totalReal - totalPrev;
+        const catMap = {};
+        item.custosEvento.forEach(c=>{ const cat = c.categoria||'Outros'; catMap[cat]=(catMap[cat]||0)+Number(c.valorReal||c.valorPrevisto||0); });
+        const maiorCat = Object.entries(catMap).sort((a,b)=>b[1]-a[1])[0];
+        contentEl.innerHTML = '<div class="we-kpi-row" style="margin-bottom:14px">'
+          + '<div class="we-kpi"><div class="lbl">Total Previsto</div><strong>'+fmtBRL(totalPrev)+'</strong></div>'
+          + '<div class="we-kpi"><div class="lbl">Total Real</div><strong>'+fmtBRL(totalReal)+'</strong></div>'
+          + '<div class="we-kpi"><div class="lbl">Diferença</div><strong class="'+(diff>0?'neg':'pos')+'">'+fmtBRL(diff)+'</strong></div>'
+          + '<div class="we-kpi"><div class="lbl">Maior Categoria</div><strong style="font-size:13px">'+(maiorCat?esc(maiorCat[0]):'—')+'</strong></div>'
+          + '</div>'
+          + '<div class="we-section"><h4>Custos do Evento</h4><button class="apple-btn ghost sm" id="we-add-custo-tab" style="margin-bottom:12px">+ Adicionar Custo</button>'
+          + (item.custosEvento.length === 0
+            ? '<div class="we-empty"><div class="we-empty-ico">💰</div><h3>Nenhum custo cadastrado</h3><p>Adicione custos usando o botão acima.</p></div>'
+            : '<div style="overflow-x:auto"><table class="we-table"><thead><tr><th>Categoria</th><th>Fornecedor</th><th>Descrição</th><th>V. Previsto</th><th>V. Real</th><th>Pago?</th><th>Data Pgto</th><th>Comprovante</th><th>Responsável</th><th>Status</th><th>Ações</th></tr></thead><tbody>'
+              + item.custosEvento.map(c => '<tr><td>'+esc(c.categoria||'—')+'</td><td>'+esc(c.fornecedor||'—')+'</td><td>'+esc(c.descricao||'—')+'</td><td>'+fmtBRL(c.valorPrevisto)+'</td><td class="'+(Number(c.valorReal||0)>Number(c.valorPrevisto||0)?'neg':'pos')+'">'+fmtBRL(c.valorReal)+'</td><td>'+(c.pago?'<span class="we-chip green">Sim</span>':'<span class="we-chip red">Não</span>')+'</td><td>'+esc(c.dataPgto||'—')+'</td><td>'+(c.comprovante?'<span class="we-chip green">✓</span>':'<span class="we-chip red">✗</span>')+'</td><td>'+esc(c.responsavel||'—')+'</td><td>'+statusBadge(c.status||'pendente')+'</td><td><button class="apple-btn ghost sm" data-act="edit-custo" data-id="'+c.id+'">✏️</button></td></tr>').join('')
+              + '</tbody></table></div>')
+          + '</div>';
+        const addCustoBtn = contentEl.querySelector('#we-add-custo-tab');
+        if (addCustoBtn) addCustoBtn.addEventListener('click', () => openCustoEventoForm(null));
+        contentEl.querySelectorAll('[data-act="edit-custo"]').forEach(b => b.addEventListener('click', () => {
+          const c = item.custosEvento.find(x=>x.id===b.dataset.id);
+          if (c) openCustoEventoForm(c);
+        }));
+      }
+
+      // ━━━━ TAB 7: FORNECEDORES ━━━━
+      function renderFornecedoresTab() {
+        contentEl.innerHTML = '<div class="we-section"><h4>Fornecedores do Evento</h4><button class="apple-btn ghost sm" id="we-add-forn-tab" style="margin-bottom:12px">+ Adicionar Fornecedor</button>'
+          + (item.fornecedoresEvento.length === 0
+            ? '<div class="we-empty"><div class="we-empty-ico">🤝</div><h3>Nenhum fornecedor cadastrado</h3><p>Adicione fornecedores usando o botão acima.</p></div>'
+            : '<div style="overflow-x:auto"><table class="we-table"><thead><tr><th>Nome</th><th>Categoria</th><th>Contato</th><th>WhatsApp</th><th>Valor</th><th>Contrato</th><th>Pgto</th><th>Status</th><th>Último Contato</th><th>Próxima Ação</th><th>Responsável</th><th>Ações</th></tr></thead><tbody>'
+              + item.fornecedoresEvento.map(f => '<tr><td><strong>'+esc(f.nome||'—')+'</strong></td><td>'+esc(f.categoria||'—')+'</td><td>'+esc(f.contato||'—')+'</td><td>'+esc(f.whatsapp||'—')+'</td><td>'+fmtBRL(f.valor)+'</td><td>'+(f.contrato?'<span class="we-chip green">Sim</span>':'<span class="we-chip red">Não</span>')+'</td><td>'+(f.pago?'<span class="we-chip green">Sim</span>':'<span class="we-chip red">Não</span>')+'</td><td>'+statusBadge(f.status||'cotacao')+'</td><td>'+esc(f.ultimoContato||'—')+'</td><td>'+esc(f.proximaAcao||'—')+'</td><td>'+esc(f.responsavel||'—')+'</td><td><button class="apple-btn ghost sm" data-act="edit-forn" data-id="'+f.id+'">✏️</button></td></tr>').join('')
+              + '</tbody></table></div>')
+          + '</div>';
+        const addFornBtn = contentEl.querySelector('#we-add-forn-tab');
+        if (addFornBtn) addFornBtn.addEventListener('click', () => openFornecedorEventoForm(null));
+        contentEl.querySelectorAll('[data-act="edit-forn"]').forEach(b => b.addEventListener('click', () => {
+          const f = item.fornecedoresEvento.find(x=>x.id===b.dataset.id);
+          if (f) openFornecedorEventoForm(f);
+        }));
+      }
+
+      // ━━━━ TAB 8: EQUIPE ━━━━
+      function renderEquipeTab() {
+        contentEl.innerHTML = '<div class="we-section"><h4>Equipe do Evento</h4><button class="apple-btn ghost sm" id="we-add-equipe-tab" style="margin-bottom:12px">+ Adicionar Membro</button>'
+          + (item.equipeEvento.length === 0
+            ? '<div class="we-empty"><div class="we-empty-ico">👔</div><h3>Nenhum membro cadastrado</h3><p>Adicione membros da equipe usando o botão acima.</p></div>'
+            : '<div style="overflow-x:auto"><table class="we-table"><thead><tr><th>Nome</th><th>Função</th><th>Horário Chegada</th><th>Responsabilidade</th><th>Status</th><th>Obs</th><th>Ações</th></tr></thead><tbody>'
+              + item.equipeEvento.map(e => '<tr><td><strong>'+esc(e.nome||'—')+'</strong></td><td>'+esc(e.funcao||'—')+'</td><td>'+esc(e.horarioChegada||'—')+'</td><td>'+esc(e.responsabilidade||'—')+'</td><td>'+statusBadge(e.status||'pendente')+'</td><td>'+esc(e.obs||'—')+'</td><td><button class="apple-btn ghost sm" data-act="edit-equipe" data-id="'+e.id+'">✏️</button></td></tr>').join('')
+              + '</tbody></table></div>')
+          + '</div>';
+        const addEquipeBtn = contentEl.querySelector('#we-add-equipe-tab');
+        if (addEquipeBtn) addEquipeBtn.addEventListener('click', () => openEquipeForm(null));
+        contentEl.querySelectorAll('[data-act="edit-equipe"]').forEach(b => b.addEventListener('click', () => {
+          const e = item.equipeEvento.find(x=>x.id===b.dataset.id);
+          if (e) openEquipeForm(e);
+        }));
+      }
+
+      // ━━━━ TAB 9: MONTAGEM ━━━━
+      function renderMontagemTab() {
+        const grouped = {};
+        ETAPAS_MONTAGEM.forEach(et => { grouped[et] = item.checklistMontagem.filter(t=>t.etapa===et); });
+        contentEl.innerHTML = '<div class="we-section"><h4>Checklist de Montagem</h4><button class="apple-btn ghost sm" id="we-add-tarefa-tab" style="margin-bottom:12px">+ Adicionar Tarefa</button>'
+          + ETAPAS_MONTAGEM.map(et => {
+            const tarefas = grouped[et] || [];
+            return '<div class="we-etapa-header">'+esc(et)+' ('+tarefas.length+')</div>'
+              + '<div class="we-checklist">'
+              + (tarefas.length === 0 ? '<div style="padding:8px;color:#706050;font-size:12px;">Nenhuma tarefa nesta etapa.</div>' : tarefas.map(t => '<div class="we-check-item'+(t.concluido?' done':'')+'"><input type="checkbox" '+(t.concluido?'checked':'')+' data-act="toggle-tarefa" data-id="'+t.id+'"><span class="ck-tarefa">'+esc(t.tarefa||'—')+'</span><span class="ck-resp">'+esc(t.responsavel||'—')+'</span><span class="ck-prazo">'+esc(t.prazo||'—')+'</span>'+statusBadge(t.prioridade==='alta'?'atrasado':t.prioridade==='media'?'pendente':'confirmado')+' <button class="apple-btn ghost sm" data-act="edit-tarefa" data-id="'+t.id+'" style="margin-left:4px">✏️</button></div>').join(''))
+              + '</div>';
+          }).join('')
+          + '</div>';
+        const addTarBtn = contentEl.querySelector('#we-add-tarefa-tab');
+        if (addTarBtn) addTarBtn.addEventListener('click', () => openTarefaMontagemForm(null));
+        contentEl.querySelectorAll('[data-act="toggle-tarefa"]').forEach(cb => cb.addEventListener('change', () => {
+          const t = item.checklistMontagem.find(x=>x.id===cb.dataset.id);
+          if (t) { t.concluido = cb.checked; saveData(); renderMontagemTab(); }
+        }));
+        contentEl.querySelectorAll('[data-act="edit-tarefa"]').forEach(b => b.addEventListener('click', () => {
+          const t = item.checklistMontagem.find(x=>x.id===b.dataset.id);
+          if (t) openTarefaMontagemForm(t);
+        }));
+      }
+
+      // ━━━━ TAB 10: VENDAS E PERFORMANCE ━━━━
+      function renderVendasTab() {
+        const convidados = item.clientesEvento.length;
+        const confirmados = item.clientesEvento.filter(c=>c.status==='confirmado'||c.status==='compareceu'||c.status==='kit-entregue'||c.status==='comprou-upsell').length;
+        const presentes = item.clientesEvento.filter(c=>c.status==='compareceu'||c.status==='kit-entregue'||c.status==='comprou-upsell').length;
+        const taxaPresenca = convidados ? Math.round(presentes/convidados*100) : 0;
+        const kitsEntregues = item.clientesEvento.filter(c=>c.kitEntregue).length;
+        const duvidasResolvidas = item.clientesEvento.filter(c=>c.status!=='duvida-aberta').length;
+        const upsellsVendidos = item.lojaFlyUpsells.filter(u=>u.statusPgto==='comprou'||u.statusPgto==='pago').length;
+        const receita = item.lojaFlyUpsells.filter(u=>u.statusPgto==='pago').reduce((s,u)=>s+Number(u.valor||0),0);
+        const custoTotal = item.custosEvento.reduce((s,c)=>s+Number(c.valorReal||c.valorPrevisto||0),0);
+        const roi = custoTotal ? Math.round((receita-custoTotal)/custoTotal*100) : 0;
+        const prodMap = {};
+        item.lojaFlyUpsells.filter(u=>u.statusPgto==='comprou'||u.statusPgto==='pago').forEach(u=>{prodMap[u.produto||'Outros']=(prodMap[u.produto||'Outros']||0)+1;});
+        const topProd = Object.entries(prodMap).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>k+' ('+v+')').join(', ') || '—';
+        const followups = item.clientesEvento.filter(c=>c.status==='followup').length;
+
+        contentEl.innerHTML = '<div class="we-section"><h4>Vendas e Performance</h4>'
+          + '<div class="we-kpi-row">'
+          + '<div class="we-kpi"><div class="lbl">Convidados</div><strong>'+convidados+'</strong></div>'
+          + '<div class="we-kpi"><div class="lbl">Confirmados</div><strong>'+confirmados+'</strong></div>'
+          + '<div class="we-kpi"><div class="lbl">Presentes</div><strong>'+presentes+'</strong></div>'
+          + '<div class="we-kpi"><div class="lbl">Taxa Presença</div><strong>'+taxaPresenca+'%</strong></div>'
+          + '<div class="we-kpi"><div class="lbl">Kits Entregues</div><strong>'+kitsEntregues+'</strong></div>'
+          + '<div class="we-kpi"><div class="lbl">Dúvidas Resolvidas</div><strong>'+duvidasResolvidas+'</strong></div>'
+          + '<div class="we-kpi"><div class="lbl">Upsells Vendidos</div><strong>'+upsellsVendidos+'</strong></div>'
+          + '<div class="we-kpi"><div class="lbl">Receita</div><strong>'+fmtBRL(receita)+'</strong></div>'
+          + '<div class="we-kpi"><div class="lbl">Custo Total</div><strong>'+fmtBRL(custoTotal)+'</strong></div>'
+          + '<div class="we-kpi"><div class="lbl">ROI</div><strong class="'+(roi>=0?'pos':'neg')+'">'+roi+'%</strong></div>'
+          + '<div class="we-kpi"><div class="lbl">Mais Vendidos</div><strong style="font-size:11px">'+esc(topProd)+'</strong></div>'
+          + '<div class="we-kpi"><div class="lbl">Follow-ups Pend.</div><strong>'+followups+'</strong></div>'
+          + '</div></div>';
+      }
+
+      // ━━━━ TAB 11: ALERTAS JAMES ━━━━
+      function renderAlertasTab() {
+        const alertas = [];
+        // Critical alerts
+        if (item.eventos.length === 0) alertas.push({tipo:'red',msg:'Nenhum evento cadastrado. Crie o primeiro evento.'});
+        if (item.clientesEvento.length === 0) alertas.push({tipo:'red',msg:'Nenhum cliente adicionado ao evento.'});
+        if (item.equipeEvento.length < 3) alertas.push({tipo:'red',msg:'Equipe incompleta — mínimo 3 membros recomendados.'});
+        item.fornecedoresEvento.filter(f=>f.status==='atrasado').forEach(f=>alertas.push({tipo:'red',msg:'Fornecedor atrasado: '+(f.nome||'—')+' ('+f.categoria+')'}));
+        item.fornecedoresEvento.filter(f=>f.status==='substituir').forEach(f=>alertas.push({tipo:'red',msg:'Substituir fornecedor: '+(f.nome||'—')+' ('+f.categoria+')'}));
+        item.checklistMontagem.filter(t=>t.prioridade==='alta'&&!t.concluido).forEach(t=>alertas.push({tipo:'red',msg:'Tarefa urgente pendente: '+(t.tarefa||'—')}));
+        item.clientesEvento.filter(c=>c.status==='doc-pendente').forEach(c=>alertas.push({tipo:'red',msg:'Documentação pendente: '+(c.nome||'—')}));
+        // Warnings
+        item.fornecedoresEvento.filter(f=>f.status==='cotacao').forEach(f=>alertas.push({tipo:'gold',msg:'Cotação pendente: '+(f.nome||'—')+' ('+f.categoria+')'}));
+        item.fornecedoresEvento.filter(f=>f.status==='contrato-pendente').forEach(f=>alertas.push({tipo:'gold',msg:'Contrato pendente: '+(f.nome||'—')}));
+        item.fornecedoresEvento.filter(f=>f.status==='pgto-pendente').forEach(f=>alertas.push({tipo:'gold',msg:'Pagamento pendente: '+(f.nome||'—')}));
+        item.clientesEvento.filter(c=>c.status==='duvida-aberta').forEach(c=>alertas.push({tipo:'gold',msg:'Dúvida aberta: '+(c.nome||'—')}));
+        item.clientesEvento.filter(c=>c.status==='followup').forEach(c=>alertas.push({tipo:'gold',msg:'Follow-up pendente: '+(c.nome||'—')}));
+        if (item.custosEvento.reduce((s,c)=>s+Number(c.valorReal||0),0) > item.custosEvento.reduce((s,c)=>s+Number(c.valorPrevisto||0),0) * 1.1) alertas.push({tipo:'gold',msg:'Custo real ultrapassou 110% do previsto!'});
+        // Info
+        const kitsOk = item.clientesEvento.filter(c=>c.kitEntregue).length;
+        alertas.push({tipo:'blue',msg:'Kits entregues: '+kitsOk+' de '+item.clientesEvento.length});
+        alertas.push({tipo:'blue',msg:'Fornecedores confirmados: '+fornecedoresConfirmados+' de '+item.fornecedoresEvento.length});
+        alertas.push({tipo:'blue',msg:'Upsells fechados: '+item.lojaFlyUpsells.filter(u=>u.statusPgto==='comprou'||u.statusPgto==='pago').length});
+
+        contentEl.innerHTML = `
+          <div class="we-alert-block" style="border-color:#e74c3c33;">
+            <h5 style="color:#e74c3c;">Alertas Críticos</h5>
+            ${alertas.filter(a=>a.tipo==='red').length===0?'<div class="we-alert-item"><span class="dot green"></span> Nenhum alerta crítico. Tudo certo!</div>'
+            :alertas.filter(a=>a.tipo==='red').map(a=>'<div class="we-alert-item"><span class="dot '+a.tipo+'"></span> '+a.msg+'</div>').join('')}
+          </div>
+          <div class="we-alert-block" style="border-color:#c9a84c33;">
+            <h5 style="color:#c9a84c;">Avisos</h5>
+            ${alertas.filter(a=>a.tipo==='gold').length===0?'<div class="we-alert-item"><span class="dot green"></span> Sem avisos.</div>'
+            :alertas.filter(a=>a.tipo==='gold').map(a=>'<div class="we-alert-item"><span class="dot '+a.tipo+'"></span> '+a.msg+'</div>').join('')}
+          </div>
+          <div class="we-alert-block" style="border-color:#3498db33;">
+            <h5 style="color:#3498db;">Informações</h5>
+            ${alertas.filter(a=>a.tipo==='blue').length===0?'<div class="we-alert-item"><span class="dot green"></span> Sem informações adicionais.</div>'
+            :alertas.filter(a=>a.tipo==='blue').map(a=>'<div class="we-alert-item"><span class="dot '+a.tipo+'"></span> '+a.msg+'</div>').join('')}
+          </div>`;
+      }
+
+      // ── MODAL HELPER ──
+      function openModal(html) {
+        const ov = document.createElement('div');
+        ov.className = 'we-modal-overlay';
+        ov.innerHTML = '<div class="we-modal">' + html + '</div>';
+        document.body.appendChild(ov);
+        ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+        return ov;
+      }
+
+      // ── FORM 1: EVENTO ──
+      function openEventoForm(existing) {
+        const c = existing || {};
+        const isEdit = !!existing;
+        const ov = openModal(
+          '<div class="we-modal-head"><h3>'+(isEdit?'Editar Evento':'Novo Evento')+'</h3><button class="we-modal-close">✕</button></div>'
+          +'<div class="we-modal-body"><div class="we-form-section"><h4>Dados do Evento</h4><div class="we-form-grid">'
+          +'<label>Nome do Evento<input id="we-ev-nome" value="'+esc(c.nome||'')+'"></label>'
+          +'<label>Data<input type="date" id="we-ev-data" value="'+esc(c.data||hoje)+'"></label>'
+          +'<label>Cidade<input id="we-ev-cidade" value="'+esc(c.cidade||'')+'"></label>'
+          +'<label>Local<input id="we-ev-local" value="'+esc(c.local||'')+'"></label>'
+          +'<label>Endereço<input id="we-ev-endereco" value="'+esc(c.endereco||'')+'"></label>'
+          +'<label>Capacidade<input type="number" id="we-ev-capacidade" value="'+(c.capacidade||0)+'"></label>'
+          +'<label>Pacote Principal<select id="we-ev-pacote"><option value="">—</option>'+PACOTES.map(p=>'<option value="'+esc(p)+'"'+(c.pacote===p?' selected':'')+'>'+esc(p)+'</option>').join('')+'</select></label>'
+          +'<label>Horário Início<input id="we-ev-hinicio" value="'+esc(c.horarioInicio||'')+'"></label>'
+          +'<label>Horário Fim<input id="we-ev-hfim" value="'+esc(c.horarioFim||'')+'"></label>'
+          +'<label>Status<select id="we-ev-status">'+Object.entries(STATUS_EVENTO).map(([k,v])=>'<option value="'+k+'"'+(c.status===k?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'
+          +'<label>Responsável<input id="we-ev-resp" value="'+esc(c.responsavel||'')+'"></label>'
+          +'<label>Custo Previsto (R$)<input type="number" id="we-ev-custo" value="'+(c.custoPrevisto||0)+'"></label>'
+          +'<label class="full">Tema/Conceito<input id="we-ev-tema" value="'+esc(c.tema||'')+'"></label>'
+          +'<label class="full">Observações<textarea id="we-ev-obs" rows="2">'+esc(c.observacoes||'')+'</textarea></label>'
+          +'<label class="full">Link Convite<input id="we-ev-link" value="'+esc(c.linkConvite||'')+'"></label>'
+          +'</div></div></div>'
+          +'<div class="we-modal-actions"><button class="apple-btn ghost" data-act="cancel-modal">Cancelar</button><button class="apple-btn" data-act="save-evento">Salvar Evento</button></div>'
+        );
+        ov.querySelector('.we-modal-close').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="cancel-modal"]').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="save-evento"]').addEventListener('click', () => {
+          const obj = {
+            id: c.id || newId(), nome: ov.querySelector('#we-ev-nome').value.trim(),
+            data: ov.querySelector('#we-ev-data').value, cidade: ov.querySelector('#we-ev-cidade').value.trim(),
+            local: ov.querySelector('#we-ev-local').value.trim(), endereco: ov.querySelector('#we-ev-endereco').value.trim(),
+            capacidade: Number(ov.querySelector('#we-ev-capacidade').value)||0,
+            pacote: ov.querySelector('#we-ev-pacote').value, horarioInicio: ov.querySelector('#we-ev-hinicio').value.trim(),
+            horarioFim: ov.querySelector('#we-ev-hfim').value.trim(), status: ov.querySelector('#we-ev-status').value,
+            responsavel: ov.querySelector('#we-ev-resp').value.trim(), custoPrevisto: Number(ov.querySelector('#we-ev-custo').value)||0,
+            tema: ov.querySelector('#we-ev-tema').value.trim(), observacoes: ov.querySelector('#we-ev-obs').value.trim(),
+            linkConvite: ov.querySelector('#we-ev-link').value.trim(), criadoEm: c.criadoEm || Date.now()
+          };
+          if (isEdit) { const i=item.eventos.findIndex(x=>x.id===c.id); if(i>=0) item.eventos[i]=obj; else item.eventos.push(obj); }
+          else item.eventos.push(obj);
+          saveData(); ov.remove(); renderTabContent();
+          window.dispatchEvent(new CustomEvent('fly:data-update',{detail:{entity:'welcome_event',action:'evento-saved'}}));
+        });
+      }
+
+      // ── FORM 2: CLIENTE EVENTO ──
+      function openClienteEventoForm(existing) {
+        const c = existing || {};
+        const isEdit = !!existing;
+        const ov = openModal(
+          '<div class="we-modal-head"><h3>'+(isEdit?'Editar Cliente':'Novo Cliente')+'</h3><button class="we-modal-close">✕</button></div>'
+          +'<div class="we-modal-body"><div class="we-form-section"><h4>Dados do Cliente</h4><div class="we-form-grid">'
+          +'<label>Nome Completo<input id="we-cl-nome" value="'+esc(c.nome||'')+'"></label>'
+          +'<label>Pacote<select id="we-cl-pacote"><option value="">—</option>'+PACOTES.map(p=>'<option value="'+esc(p)+'"'+(c.pacote===p?' selected':'')+'>'+esc(p)+'</option>').join('')+'</select></label>'
+          +'<label>Acompanhantes<input type="number" id="we-cl-acomp" value="'+(c.acompanhantes||0)+'" min="0"></label>'
+          +'<label>WhatsApp<input id="we-cl-whats" value="'+esc(c.whatsapp||'')+'"></label>'
+          +'<label>Email<input id="we-cl-email" value="'+esc(c.email||'')+'"></label>'
+          +'<label>Evento<select id="we-cl-evento"><option value="">— Todos —</option>'+item.eventos.map(e=>'<option value="'+e.id+'"'+(c.evento===e.id?' selected':'')+'>'+esc(e.nome||e.data||'—')+'</option>').join('')+'</select></label>'
+          +'<label>Doc Pendente<select id="we-cl-doc"><option value="false"'+(!c.docPendente?' selected':'')+'>Não</option><option value="true"'+(c.docPendente?' selected':'')+'>Sim</option></select></label>'
+          +'<label>Kit Entregue<select id="we-cl-kit"><option value="false"'+(!c.kitEntregue?' selected':'')+'>Não</option><option value="true"'+(c.kitEntregue?' selected':'')+'>Sim</option></select></label>'
+          +'<label>Status<select id="we-cl-status">'+Object.entries(STATUS_CLIENTE_EV).map(([k,v])=>'<option value="'+k+'"'+(c.status===k?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'
+          +'<label>Responsável<input id="we-cl-resp" value="'+esc(c.responsavel||'')+'"></label>'
+          +'<label class="full">Observações<textarea id="we-cl-obs" rows="2">'+esc(c.observacoes||'')+'</textarea></label>'
+          +'<label class="full">Necessidades Especiais<input id="we-cl-nec" value="'+esc(c.necessidadesEspeciais||'')+'"></label>'
+          +'</div></div></div>'
+          +'<div class="we-modal-actions"><button class="apple-btn ghost" data-act="cancel-modal">Cancelar</button><button class="apple-btn" data-act="save-cliente">Salvar Cliente</button></div>'
+        );
+        ov.querySelector('.we-modal-close').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="cancel-modal"]').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="save-cliente"]').addEventListener('click', () => {
+          const obj = {
+            id: c.id || newId(), nome: ov.querySelector('#we-cl-nome').value.trim(),
+            pacote: ov.querySelector('#we-cl-pacote').value,
+            acompanhantes: Number(ov.querySelector('#we-cl-acomp').value)||0,
+            whatsapp: ov.querySelector('#we-cl-whats').value.trim(), email: ov.querySelector('#we-cl-email').value.trim(),
+            evento: ov.querySelector('#we-cl-evento').value,
+            docPendente: ov.querySelector('#we-cl-doc').value === 'true',
+            kitEntregue: ov.querySelector('#we-cl-kit').value === 'true',
+            status: ov.querySelector('#we-cl-status').value,
+            responsavel: ov.querySelector('#we-cl-resp').value.trim(),
+            observacoes: ov.querySelector('#we-cl-obs').value.trim(),
+            necessidadesEspeciais: ov.querySelector('#we-cl-nec').value.trim(),
+            criadoEm: c.criadoEm || Date.now()
+          };
+          if (isEdit) { const i=item.clientesEvento.findIndex(x=>x.id===c.id); if(i>=0) item.clientesEvento[i]=obj; else item.clientesEvento.push(obj); }
+          else item.clientesEvento.push(obj);
+          saveData(); ov.remove(); renderTabContent();
+          window.dispatchEvent(new CustomEvent('fly:data-update',{detail:{entity:'welcome_event',action:'cliente-saved'}}));
+        });
+      }
+
+      // ── FORM 3: CRONOGRAMA ITEM ──
+      function openCronogramaItemForm(existing) {
+        const c = existing || {};
+        const isEdit = !!existing;
+        const ov = openModal(
+          '<div class="we-modal-head"><h3>'+(isEdit?'Editar Item':'Novo Item do Cronograma')+'</h3><button class="we-modal-close">✕</button></div>'
+          +'<div class="we-modal-body"><div class="we-form-section"><h4>Dados do Item</h4><div class="we-form-grid">'
+          +'<label>Horário<input id="we-cr-hora" placeholder="Ex: 15:00" value="'+esc(c.horario||'')+'"></label>'
+          +'<label>Título<input id="we-cr-titulo" value="'+esc(c.titulo||'')+'"></label>'
+          +'<label class="full">Descrição<textarea id="we-cr-desc" rows="2">'+esc(c.descricao||'')+'</textarea></label>'
+          +'<label>Responsável<input id="we-cr-resp" value="'+esc(c.responsavel||'')+'"></label>'
+          +'<label>Duração (min)<input type="number" id="we-cr-duracao" value="'+(c.duracao||15)+'"></label>'
+          +'<label>Status<select id="we-cr-status"><option value="pendente"'+(c.status==='pendente'?' selected':'')+'>Pendente</option><option value="confirmado"'+(c.status==='confirmado'?' selected':'')+'>Confirmado</option><option value="em-andamento"'+(c.status==='em-andamento'?' selected':'')+'>Em Andamento</option><option value="concluido"'+(c.status==='concluido'?' selected':'')+'>Concluído</option></select></label>'
+          +'<label class="full">Observações<input id="we-cr-obs" value="'+esc(c.obs||'')+'"></label>'
+          +'</div></div></div>'
+          +'<div class="we-modal-actions"><button class="apple-btn ghost" data-act="cancel-modal">Cancelar</button><button class="apple-btn" data-act="save-crono">Salvar</button></div>'
+        );
+        ov.querySelector('.we-modal-close').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="cancel-modal"]').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="save-crono"]').addEventListener('click', () => {
+          const obj = {
+            id: c.id || newId(), horario: ov.querySelector('#we-cr-hora').value.trim(),
+            titulo: ov.querySelector('#we-cr-titulo').value.trim(),
+            descricao: ov.querySelector('#we-cr-desc').value.trim(),
+            responsavel: ov.querySelector('#we-cr-resp').value.trim(),
+            duracao: Number(ov.querySelector('#we-cr-duracao').value)||15,
+            status: ov.querySelector('#we-cr-status').value,
+            obs: ov.querySelector('#we-cr-obs').value.trim(),
+            criadoEm: c.criadoEm || Date.now()
+          };
+          if (isEdit) { const i=item.cronogramaEvento.findIndex(x=>x.id===c.id); if(i>=0) item.cronogramaEvento[i]=obj; else item.cronogramaEvento.push(obj); }
+          else item.cronogramaEvento.push(obj);
+          saveData(); ov.remove(); renderTabContent();
+        });
+      }
+
+      // ── FORM 4: LOJA/UPSELL ITEM ──
+      function openLojaItemForm(existing) {
+        const c = existing || {};
+        const isEdit = !!existing;
+        const ov = openModal(
+          '<div class="we-modal-head"><h3>'+(isEdit?'Editar Upsell':'Novo Upsell')+'</h3><button class="we-modal-close">✕</button></div>'
+          +'<div class="we-modal-body"><div class="we-form-section"><h4>Dados da Venda</h4><div class="we-form-grid">'
+          +'<label>Produto<select id="we-lj-produto"><option value="">—</option>'+PRODUTOS_LOJA.map(p=>'<option value="'+esc(p)+'"'+(c.produto===p?' selected':'')+'>'+esc(p)+'</option>').join('')+'</select></label>'
+          +'<label>Cliente<input id="we-lj-cliente" value="'+esc(c.cliente||'')+'"></label>'
+          +'<label>Valor (R$)<input type="number" id="we-lj-valor" value="'+(c.valor||0)+'"></label>'
+          +'<label>Custo (R$)<input type="number" id="we-lj-custo" value="'+(c.custo||0)+'"></label>'
+          +'<label>Status Pagamento<select id="we-lj-status">'+Object.entries(STATUS_COMERCIAL).map(([k,v])=>'<option value="'+k+'"'+(c.statusPgto===k?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'
+          +'<label>Forma Pagamento<select id="we-lj-forma"><option value="">—</option><option value="pix"'+(c.formaPgto==='pix'?' selected':'')+'>PIX</option><option value="cartao"'+(c.formaPgto==='cartao'?' selected':'')+'>Cartão</option><option value="dinheiro"'+(c.formaPgto==='dinheiro'?' selected':'')+'>Dinheiro</option><option value="transferencia"'+(c.formaPgto==='transferencia'?' selected':'')+'>Transferência</option></select></label>'
+          +'<label>Responsável<input id="we-lj-resp" value="'+esc(c.responsavel||'')+'"></label>'
+          +'<label class="full">Observações<textarea id="we-lj-obs" rows="2">'+esc(c.obs||'')+'</textarea></label>'
+          +'</div></div></div>'
+          +'<div class="we-modal-actions"><button class="apple-btn ghost" data-act="cancel-modal">Cancelar</button><button class="apple-btn" data-act="save-upsell">Salvar Upsell</button></div>'
+        );
+        ov.querySelector('.we-modal-close').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="cancel-modal"]').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="save-upsell"]').addEventListener('click', () => {
+          const obj = {
+            id: c.id || newId(), produto: ov.querySelector('#we-lj-produto').value,
+            cliente: ov.querySelector('#we-lj-cliente').value.trim(),
+            valor: Number(ov.querySelector('#we-lj-valor').value)||0,
+            custo: Number(ov.querySelector('#we-lj-custo').value)||0,
+            statusPgto: ov.querySelector('#we-lj-status').value,
+            formaPgto: ov.querySelector('#we-lj-forma').value,
+            responsavel: ov.querySelector('#we-lj-resp').value.trim(),
+            obs: ov.querySelector('#we-lj-obs').value.trim(),
+            criadoEm: c.criadoEm || Date.now()
+          };
+          if (isEdit) { const i=item.lojaFlyUpsells.findIndex(x=>x.id===c.id); if(i>=0) item.lojaFlyUpsells[i]=obj; else item.lojaFlyUpsells.push(obj); }
+          else item.lojaFlyUpsells.push(obj);
+          saveData(); ov.remove(); renderTabContent();
+          window.dispatchEvent(new CustomEvent('fly:data-update',{detail:{entity:'welcome_event',action:'upsell-saved'}}));
+        });
+      }
+
+      // ── FORM 5: CUSTO EVENTO ──
+      function openCustoEventoForm(existing) {
+        const c = existing || {};
+        const isEdit = !!existing;
+        const ov = openModal(
+          '<div class="we-modal-head"><h3>'+(isEdit?'Editar Custo':'Novo Custo')+'</h3><button class="we-modal-close">✕</button></div>'
+          +'<div class="we-modal-body"><div class="we-form-section"><h4>Dados do Custo</h4><div class="we-form-grid">'
+          +'<label>Categoria<select id="we-cu-cat">'+CAT_CUSTO_EV.map(ct=>'<option value="'+esc(ct)+'"'+(c.categoria===ct?' selected':'')+'>'+esc(ct)+'</option>').join('')+'</select></label>'
+          +'<label>Fornecedor<input id="we-cu-forn" value="'+esc(c.fornecedor||'')+'"></label>'
+          +'<label class="full">Descrição<input id="we-cu-desc" value="'+esc(c.descricao||'')+'"></label>'
+          +'<label>Valor Previsto (R$)<input type="number" id="we-cu-vprev" value="'+(c.valorPrevisto||0)+'"></label>'
+          +'<label>Valor Real (R$)<input type="number" id="we-cu-vreal" value="'+(c.valorReal||0)+'"></label>'
+          +'<label>Pago<select id="we-cu-pago"><option value="false"'+(!c.pago?' selected':'')+'>Não</option><option value="true"'+(c.pago?' selected':'')+'>Sim</option></select></label>'
+          +'<label>Data Pagamento<input type="date" id="we-cu-dpgto" value="'+esc(c.dataPgto||'')+'"></label>'
+          +'<label>Responsável<input id="we-cu-resp" value="'+esc(c.responsavel||'')+'"></label>'
+          +'<label>Status<select id="we-cu-status"><option value="pendente"'+(c.status==='pendente'?' selected':'')+'>Pendente</option><option value="confirmado"'+(c.status==='confirmado'?' selected':'')+'>Confirmado</option><option value="pago"'+(c.status==='pago'?' selected':'')+'>Pago</option></select></label>'
+          +'</div></div></div>'
+          +'<div class="we-modal-actions"><button class="apple-btn ghost" data-act="cancel-modal">Cancelar</button><button class="apple-btn" data-act="save-custo">Salvar Custo</button></div>'
+        );
+        ov.querySelector('.we-modal-close').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="cancel-modal"]').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="save-custo"]').addEventListener('click', () => {
+          const obj = {
+            id: c.id || newId(), categoria: ov.querySelector('#we-cu-cat').value,
+            fornecedor: ov.querySelector('#we-cu-forn').value.trim(),
+            descricao: ov.querySelector('#we-cu-desc').value.trim(),
+            valorPrevisto: Number(ov.querySelector('#we-cu-vprev').value)||0,
+            valorReal: Number(ov.querySelector('#we-cu-vreal').value)||0,
+            pago: ov.querySelector('#we-cu-pago').value === 'true',
+            dataPgto: ov.querySelector('#we-cu-dpgto').value,
+            responsavel: ov.querySelector('#we-cu-resp').value.trim(),
+            status: ov.querySelector('#we-cu-status').value,
+            comprovante: c.comprovante || '',
+            criadoEm: c.criadoEm || Date.now()
+          };
+          if (isEdit) { const i=item.custosEvento.findIndex(x=>x.id===c.id); if(i>=0) item.custosEvento[i]=obj; else item.custosEvento.push(obj); }
+          else item.custosEvento.push(obj);
+          saveData(); ov.remove(); renderTabContent();
+          window.dispatchEvent(new CustomEvent('fly:data-update',{detail:{entity:'welcome_event',action:'custo-saved'}}));
+        });
+      }
+
+      // ── FORM 6: FORNECEDOR EVENTO ──
+      function openFornecedorEventoForm(existing) {
+        const c = existing || {};
+        const isEdit = !!existing;
+        const ov = openModal(
+          '<div class="we-modal-head"><h3>'+(isEdit?'Editar Fornecedor':'Novo Fornecedor')+'</h3><button class="we-modal-close">✕</button></div>'
+          +'<div class="we-modal-body"><div class="we-form-section"><h4>Dados do Fornecedor</h4><div class="we-form-grid">'
+          +'<label>Nome<input id="we-fo-nome" value="'+esc(c.nome||'')+'"></label>'
+          +'<label>Categoria<select id="we-fo-cat">'+CAT_FORNECEDOR_EV.map(ct=>'<option value="'+esc(ct)+'"'+(c.categoria===ct?' selected':'')+'>'+esc(ct)+'</option>').join('')+'</select></label>'
+          +'<label>Contato<input id="we-fo-contato" value="'+esc(c.contato||'')+'"></label>'
+          +'<label>WhatsApp<input id="we-fo-whats" value="'+esc(c.whatsapp||'')+'"></label>'
+          +'<label>Valor (R$)<input type="number" id="we-fo-valor" value="'+(c.valor||0)+'"></label>'
+          +'<label>Contrato<select id="we-fo-contrato"><option value="false"'+(!c.contrato?' selected':'')+'>Não</option><option value="true"'+(c.contrato?' selected':'')+'>Sim</option></select></label>'
+          +'<label>Pago<select id="we-fo-pago"><option value="false"'+(!c.pago?' selected':'')+'>Não</option><option value="true"'+(c.pago?' selected':'')+'>Sim</option></select></label>'
+          +'<label>Status<select id="we-fo-status">'+Object.entries(STATUS_FORNECEDOR_EV).map(([k,v])=>'<option value="'+k+'"'+(c.status===k?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'
+          +'<label>Último Contato<input type="date" id="we-fo-ultimo" value="'+esc(c.ultimoContato||'')+'"></label>'
+          +'<label>Próxima Ação<input id="we-fo-proxima" value="'+esc(c.proximaAcao||'')+'"></label>'
+          +'<label>Responsável<input id="we-fo-resp" value="'+esc(c.responsavel||'')+'"></label>'
+          +'</div></div></div>'
+          +'<div class="we-modal-actions"><button class="apple-btn ghost" data-act="cancel-modal">Cancelar</button><button class="apple-btn" data-act="save-forn">Salvar Fornecedor</button></div>'
+        );
+        ov.querySelector('.we-modal-close').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="cancel-modal"]').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="save-forn"]').addEventListener('click', () => {
+          const obj = {
+            id: c.id || newId(), nome: ov.querySelector('#we-fo-nome').value.trim(),
+            categoria: ov.querySelector('#we-fo-cat').value,
+            contato: ov.querySelector('#we-fo-contato').value.trim(),
+            whatsapp: ov.querySelector('#we-fo-whats').value.trim(),
+            valor: Number(ov.querySelector('#we-fo-valor').value)||0,
+            contrato: ov.querySelector('#we-fo-contrato').value === 'true',
+            pago: ov.querySelector('#we-fo-pago').value === 'true',
+            status: ov.querySelector('#we-fo-status').value,
+            ultimoContato: ov.querySelector('#we-fo-ultimo').value,
+            proximaAcao: ov.querySelector('#we-fo-proxima').value.trim(),
+            responsavel: ov.querySelector('#we-fo-resp').value.trim(),
+            criadoEm: c.criadoEm || Date.now()
+          };
+          if (isEdit) { const i=item.fornecedoresEvento.findIndex(x=>x.id===c.id); if(i>=0) item.fornecedoresEvento[i]=obj; else item.fornecedoresEvento.push(obj); }
+          else item.fornecedoresEvento.push(obj);
+          saveData(); ov.remove(); renderTabContent();
+          window.dispatchEvent(new CustomEvent('fly:data-update',{detail:{entity:'welcome_event',action:'fornecedor-saved'}}));
+        });
+      }
+
+      // ── FORM 7: EQUIPE ──
+      function openEquipeForm(existing) {
+        const c = existing || {};
+        const isEdit = !!existing;
+        const ov = openModal(
+          '<div class="we-modal-head"><h3>'+(isEdit?'Editar Membro':'Novo Membro da Equipe')+'</h3><button class="we-modal-close">✕</button></div>'
+          +'<div class="we-modal-body"><div class="we-form-section"><h4>Dados do Membro</h4><div class="we-form-grid">'
+          +'<label>Nome<input id="we-eq-nome" value="'+esc(c.nome||'')+'"></label>'
+          +'<label>Função<select id="we-eq-funcao">'+FUNCOES_EQUIPE.map(f=>'<option value="'+esc(f)+'"'+(c.funcao===f?' selected':'')+'>'+esc(f)+'</option>').join('')+'</select></label>'
+          +'<label>Horário Chegada<input id="we-eq-hora" placeholder="Ex: 12:00" value="'+esc(c.horarioChegada||'')+'"></label>'
+          +'<label>Responsabilidade<input id="we-eq-resp" value="'+esc(c.responsabilidade||'')+'"></label>'
+          +'<label>Status<select id="we-eq-status"><option value="pendente"'+(c.status==='pendente'?' selected':'')+'>Pendente</option><option value="confirmado"'+(c.status==='confirmado'?' selected':'')+'>Confirmado</option><option value="presente"'+(c.status==='presente'?' selected':'')+'>Presente</option></select></label>'
+          +'<label class="full">Observações<textarea id="we-eq-obs" rows="2">'+esc(c.obs||'')+'</textarea></label>'
+          +'</div></div></div>'
+          +'<div class="we-modal-actions"><button class="apple-btn ghost" data-act="cancel-modal">Cancelar</button><button class="apple-btn" data-act="save-equipe">Salvar</button></div>'
+        );
+        ov.querySelector('.we-modal-close').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="cancel-modal"]').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="save-equipe"]').addEventListener('click', () => {
+          const obj = {
+            id: c.id || newId(), nome: ov.querySelector('#we-eq-nome').value.trim(),
+            funcao: ov.querySelector('#we-eq-funcao').value,
+            horarioChegada: ov.querySelector('#we-eq-hora').value.trim(),
+            responsabilidade: ov.querySelector('#we-eq-resp').value.trim(),
+            status: ov.querySelector('#we-eq-status').value,
+            obs: ov.querySelector('#we-eq-obs').value.trim(),
+            criadoEm: c.criadoEm || Date.now()
+          };
+          if (isEdit) { const i=item.equipeEvento.findIndex(x=>x.id===c.id); if(i>=0) item.equipeEvento[i]=obj; else item.equipeEvento.push(obj); }
+          else item.equipeEvento.push(obj);
+          saveData(); ov.remove(); renderTabContent();
+          window.dispatchEvent(new CustomEvent('fly:data-update',{detail:{entity:'welcome_event',action:'equipe-saved'}}));
+        });
+      }
+
+      // ── FORM 8: TAREFA MONTAGEM ──
+      function openTarefaMontagemForm(existing) {
+        const c = existing || {};
+        const isEdit = !!existing;
+        const ov = openModal(
+          '<div class="we-modal-head"><h3>'+(isEdit?'Editar Tarefa':'Nova Tarefa')+'</h3><button class="we-modal-close">✕</button></div>'
+          +'<div class="we-modal-body"><div class="we-form-section"><h4>Dados da Tarefa</h4><div class="we-form-grid">'
+          +'<label>Tarefa<input id="we-mt-tarefa" value="'+esc(c.tarefa||'')+'"></label>'
+          +'<label>Etapa<select id="we-mt-etapa">'+ETAPAS_MONTAGEM.map(et=>'<option value="'+esc(et)+'"'+(c.etapa===et?' selected':'')+'>'+esc(et)+'</option>').join('')+'</select></label>'
+          +'<label>Responsável<input id="we-mt-resp" value="'+esc(c.responsavel||'')+'"></label>'
+          +'<label>Prazo<input type="date" id="we-mt-prazo" value="'+esc(c.prazo||'')+'"></label>'
+          +'<label>Prioridade<select id="we-mt-prio">'+Object.entries(PRIORIDADES).map(([k,v])=>'<option value="'+k+'"'+(c.prioridade===k?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'
+          +'<label class="full">Observações<textarea id="we-mt-obs" rows="2">'+esc(c.obs||'')+'</textarea></label>'
+          +'</div></div></div>'
+          +'<div class="we-modal-actions"><button class="apple-btn ghost" data-act="cancel-modal">Cancelar</button><button class="apple-btn" data-act="save-tarefa">Salvar Tarefa</button></div>'
+        );
+        ov.querySelector('.we-modal-close').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="cancel-modal"]').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="save-tarefa"]').addEventListener('click', () => {
+          const obj = {
+            id: c.id || newId(), tarefa: ov.querySelector('#we-mt-tarefa').value.trim(),
+            etapa: ov.querySelector('#we-mt-etapa').value,
+            responsavel: ov.querySelector('#we-mt-resp').value.trim(),
+            prazo: ov.querySelector('#we-mt-prazo').value,
+            prioridade: ov.querySelector('#we-mt-prio').value,
+            obs: ov.querySelector('#we-mt-obs').value.trim(),
+            concluido: c.concluido || false,
+            criadoEm: c.criadoEm || Date.now()
+          };
+          if (isEdit) { const i=item.checklistMontagem.findIndex(x=>x.id===c.id); if(i>=0) item.checklistMontagem[i]=obj; else item.checklistMontagem.push(obj); }
+          else item.checklistMontagem.push(obj);
+          saveData(); ov.remove(); renderTabContent();
+        });
+      }
+
+      // ── HERO BUTTONS ──
+      hero.querySelector('#we-add-evento').addEventListener('click', () => openEventoForm(null));
+      hero.querySelector('#we-add-cliente').addEventListener('click', () => openClienteEventoForm(null));
+      hero.querySelector('#we-add-fornecedor').addEventListener('click', () => openFornecedorEventoForm(null));
+      hero.querySelector('#we-add-custo').addEventListener('click', () => openCustoEventoForm(null));
+      hero.querySelector('#we-add-venda').addEventListener('click', () => openLojaItemForm(null));
+      hero.querySelector('#we-gerar-relatorio').addEventListener('click', () => {
+        const totalCusto = item.custosEvento.reduce((s,c)=>s+Number(c.valorReal||c.valorPrevisto||0),0);
+        const totalReceita = item.lojaFlyUpsells.filter(u=>u.statusPgto==='pago').reduce((s,u)=>s+Number(u.valor||0),0);
+        alert('📊 Relatório Welcome Event\n\nEventos: '+item.eventos.length+'\nClientes: '+item.clientesEvento.length+' ('+clientesConfirmados+' confirmados)\nCusto Total: '+fmtBRL(totalCusto)+'\nReceita Upsells: '+fmtBRL(totalReceita)+'\nFornecedores: '+item.fornecedoresEvento.length+' ('+fornecedoresConfirmados+' confirmados)\nEquipe: '+item.equipeEvento.length+' membros\nChecklist: '+item.checklistMontagem.filter(t=>t.concluido).length+'/'+item.checklistMontagem.length+' concluído');
+      });
+
+      // ── BACK BUTTON ──
+      const backBar = document.createElement('div');
+      backBar.style.cssText = 'margin-bottom:12px;';
+      backBar.innerHTML = '<button class="apple-btn" id="we-back"><span class="apple-icon">←</span><span>Voltar para '+escapeHtml((currentTopic && currentTopic.name) || 'tópico')+'</span></button>';
+      wrap.insertBefore(backBar, wrap.firstChild);
+      backBar.querySelector('#we-back').addEventListener('click', () => { if (currentTopic) showTopic(currentTopic.key); });
+
+      renderTabContent();
+    }
+
+    /* Welcome Event Fly · API global window.__flyWelcomeEvent */
+    ;(function(){
+      if (typeof getTopic !== 'function') return;
+      function findWEItems() {
+        const out = [];
+        for (const y of Object.keys(data)) {
+          const topics = data[y];
+          for (const k of Object.keys(topics)) {
+            const items = topics[k].items || [];
+            items.forEach((it,idx) => {
+              if (it && it.format === 'welcome_event') out.push({topic:y,item:it,idx});
+            });
+          }
+        }
+        return out;
+      }
+      window.__flyWelcomeEvent = {
+        get eventos() { const r=findWEItems(); return r[0]?r[0].item.eventos:[]; },
+        get clientes() { const r=findWEItems(); return r[0]?r[0].item.clientesEvento:[]; },
+        get upsells() { const r=findWEItems(); return r[0]?r[0].item.lojaFlyUpsells:[]; },
+        summary() {
+          const r=findWEItems(); if(!r[0])return null;
+          const it=r[0].item;
+          return {
+            totalEventos: it.eventos.length,
+            clientesConfirmados: it.clientesEvento.filter(c=>c.status==='confirmado'||c.status==='compareceu').length,
+            custoTotal: it.custosEvento.reduce((s,c)=>s+Number(c.valorReal||c.valorPrevisto||0),0),
+            receitaUpsell: it.lojaFlyUpsells.filter(u=>u.statusPgto==='comprou'||u.statusPgto==='pago').reduce((s,u)=>s+Number(u.valor||0),0)
+          };
+        }
+      };
+    })();
+
+    /* ============================================================
        CENTRAL DE TRANSPORTE FLY
        Táxis · Carros · Supercarros · Rotas · Fornecedores · Custos
        format='transporte'
@@ -23711,7 +24655,7 @@
       it.id = it.id || base.id;
       it.categoria = it.categoria || '';
       it.folder = it.folder || '';
-      it.format = ['pacotes', 'presskit', 'hierarchy', 'bases', 'sellers', 'influencers', 'metas', 'operacoes', 'atracoes', 'hospedagem', 'comunidade', 'alimentacao', 'transporte', 'default'].includes(it.format) ? it.format : 'default';
+      it.format = ['pacotes', 'presskit', 'hierarchy', 'bases', 'sellers', 'influencers', 'metas', 'operacoes', 'atracoes', 'hospedagem', 'comunidade', 'alimentacao', 'transporte', 'welcome_event', 'default'].includes(it.format) ? it.format : 'default';
       it.descricao = it.descricao || '';
       it.inclui = Array.isArray(it.inclui) ? it.inclui : [];
       it.publico = it.publico || '';
@@ -29054,6 +29998,9 @@
         const isTransporte     = (currentTopic && currentTopic.key === 'PRODUTOS' && (upper === 'TRANSPORTE' || upper === 'TRANSPORTES'));
         if (isTransporte       && it.format !== 'transporte') { it.format = 'transporte'; try { saveData(); } catch (e) {} }
 
+        const isWelcomeEvent = (currentTopic && currentTopic.key === 'PRODUTOS' && upper === 'WELCOME EVENT');
+        if (isWelcomeEvent && it.format !== 'welcome_event') { it.format = 'welcome_event'; try { saveData(); } catch (e) {} }
+
         // Despacho por format
         if (it.format === 'hierarchy' || isLegacyHierarchy) {
           renderHierarchyItemView(it, topicData, idx);
@@ -29117,6 +30064,11 @@
         }
         if (it.format === 'transporte') {
           renderTransporteFlyItemView(it, topicData, idx);
+          switchTo('item');
+          return;
+        }
+        if (it.format === 'welcome_event') {
+          renderWelcomeEventFlyItemView(it, topicData, idx);
           switchTo('item');
           return;
         }
@@ -30004,6 +30956,14 @@
                 <div class="format-ico">🚗</div>
                 <div class="format-name">Transporte <span class="format-badge">MOBILITY</span></div>
                 <div class="format-desc">Táxis · carros · supercarros · rotas · fornecedores · custos · gasolina · regras Fly · James</div>
+              </div>
+            </label>
+            <label class="format-opt ${it.format === 'welcome_event' ? 'active' : ''}">
+              <input type="radio" name="m_format" value="welcome_event" ${it.format === 'welcome_event' ? 'checked' : ''}>
+              <div class="format-card welcome_event">
+                <div class="format-ico">🎪</div>
+                <div class="format-name">Welcome Event <span class="format-badge">EVENT</span></div>
+                <div class="format-desc">Evento pré-viagem · apresentação · clientes · montagem · custos · fornecedores · equipe · upsells · James</div>
               </div>
             </label>
           </div>

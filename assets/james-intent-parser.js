@@ -343,6 +343,48 @@
       confidence: 0.93, requiresConfirmation: false,
     },
 
+    /* === WELCOME EVENT · intents do evento pré-viagem === */
+    {
+      re: /\b(?:cria|adicion[ae]|cadastra|registra)\s+(?:um?\s+)?(?:welcome|evento\s+pr[ée])\b/i,
+      type: 'welcome_event', subtype: 'welcome_event_criar', category: 'welcome_event',
+      confidence: 0.96, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:cliente|clientes?)\s+(?:do\s+|no\s+)?(?:evento|welcome)|(?:confirmaram|presen[cç]a)\s+(?:no\s+)?evento\b/i,
+      type: 'welcome_event', subtype: 'welcome_event_clientes', category: 'welcome_event',
+      confidence: 0.95, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:kit|kits?)\s+(?:montar|preparar|necess[áa]rio|pendente)|quantos?\s+kit\b/i,
+      type: 'welcome_event', subtype: 'welcome_event_kits', category: 'welcome_event',
+      confidence: 0.94, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:checklist|check\s*list)\s+(?:de\s+)?(?:montagem|evento)|checklist\s+(?:do\s+)?evento\b/i,
+      type: 'welcome_event', subtype: 'welcome_event_checklist', category: 'welcome_event',
+      confidence: 0.93, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:fornecedor|fornecedores)\s+(?:do\s+|de\s+|no\s+)?evento|fornecedor\s+pendente\s+(?:do\s+)?evento\b/i,
+      type: 'welcome_event', subtype: 'welcome_event_fornecedores', category: 'welcome_event',
+      confidence: 0.93, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:custo|custos?|or[cç]amento)\s+(?:do\s+|de\s+)?evento\b/i,
+      type: 'welcome_event', subtype: 'welcome_event_custo', category: 'welcome_event',
+      confidence: 0.94, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:upsell|upsells?|vendemos|venda|vendas?)\s+(?:do\s+|no\s+)?evento\b/i,
+      type: 'welcome_event', subtype: 'welcome_event_upsell', category: 'welcome_event',
+      confidence: 0.93, requiresConfirmation: false,
+    },
+    {
+      re: /\b(?:relat[óo]rio|resumo)\s+(?:do\s+)?(?:welcome|evento\s+pr[ée])\b/i,
+      type: 'welcome_event', subtype: 'welcome_event_relatorio', category: 'welcome_event',
+      confidence: 0.94, requiresConfirmation: false,
+    },
+
     /* === PACOTES · ALTA PRIORIDADE (vem antes de tudo pra não cair em CRM/vendas genéricos) ===
        Estes padrões só disparam quando há contexto claro de pacote/produto/passeio/passageiro
        ou quando o nome de um pacote (ex: "dubai", "explorer") aparece no comando. */

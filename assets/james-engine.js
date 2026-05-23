@@ -633,6 +633,25 @@
       if (diasM) entities.transp_dias = parseInt(diasM[1]);
     }
 
+    // ── WELCOME EVENT entities ──
+    if (cat === 'welcome_event' || norm.includes('welcome') || norm.includes('evento pre') || norm.includes('evento pré')) {
+      // Cliente
+      const wecliM = txt.match(/(?:cliente|para|do|da)\s+[""]?([A-ZÀ-Ú][a-zà-ú]+(?:\s+[A-ZÀ-Ú][a-zà-ú]+)*)[""]?/);
+      if (wecliM) entities.we_cliente = wecliM[1].trim();
+      // Pacote
+      const wepkgs = ['dubai explorer','dubai family','dubai in love','dubai gta','dubai billionaire','fly network'];
+      for (const pk of wepkgs) { if (norm.includes(pk)) { entities.we_pacote = pk.split(' ').map(w=>w[0].toUpperCase()+w.slice(1)).join(' '); break; } }
+      // Data
+      if (norm.includes('hoje')) entities.we_data = new Date().toISOString().slice(0,10);
+      if (norm.includes('amanha') || norm.includes('amanhã')) { const d = new Date(); d.setDate(d.getDate()+1); entities.we_data = d.toISOString().slice(0,10); }
+      // Cidade
+      const cidadeM = txt.match(/(?:em|na|cidade)\s+[""]?([A-ZÀ-Ú][a-zà-ú]+(?:\s+[A-ZÀ-Ú][a-zà-ú]*)*)[""]?/);
+      if (cidadeM) entities.we_cidade = cidadeM[1].trim();
+      // Produto upsell
+      const prodLoja = ['mala premium','koondora','lenço fly','supercarro','seguro','dubaipass','billionaire'];
+      for (const p of prodLoja) { if (norm.includes(p)) { entities.we_produto = p.split(' ').map(w=>w[0].toUpperCase()+w.slice(1)).join(' '); break; } }
+    }
+
     entities.raw = text;
     return entities;
   }
@@ -1556,6 +1575,72 @@
       },
     },
 
+    /* ── WELCOME EVENT action plans ── */
+    welcome_event_criar: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'criar', label:'Criando evento welcome', action:'welcome_event_criar',
+          getParams:(e)=>({nome:e.we_nome,data:e.we_data,cidade:e.we_cidade,pacote:e.we_pacote}),
+        }];
+      },
+    },
+    welcome_event_clientes: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'clientes', label:'Consultando clientes do evento', action:'welcome_event_clientes',
+          getParams:(e)=>({pacote:e.we_pacote}),
+        }];
+      },
+    },
+    welcome_event_kits: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'kits', label:'Verificando kits necessários', action:'welcome_event_kits',
+          getParams:(e)=>({}),
+        }];
+      },
+    },
+    welcome_event_checklist: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'checklist', label:'Consultando checklist de montagem', action:'welcome_event_checklist',
+          getParams:(e)=>({}),
+        }];
+      },
+    },
+    welcome_event_fornecedores: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'forn', label:'Consultando fornecedores do evento', action:'welcome_event_fornecedores',
+          getParams:(e)=>({}),
+        }];
+      },
+    },
+    welcome_event_custo: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'custo', label:'Calculando custos do evento', action:'welcome_event_custo',
+          getParams:(e)=>({}),
+        }];
+      },
+    },
+    welcome_event_upsell: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'upsell', label:'Consultando upsells do evento', action:'welcome_event_upsell',
+          getParams:(e)=>({produto:e.we_produto}),
+        }];
+      },
+    },
+    welcome_event_relatorio: {
+      requiresConfirmation: false, riskLevel: 'safe',
+      getSteps(e) {
+        return [{ id:'relatorio', label:'Gerando relatório do welcome event', action:'welcome_event_relatorio',
+          getParams:(e)=>({}),
+        }];
+      },
+    },
+
     comunidade_find: {
       requiresConfirmation: false, riskLevel: 'safe',
       getSteps(e) {
@@ -1794,6 +1879,15 @@
       s.push('Custo de transporte do Dubai Explorer');
       s.push('Corridas sem comprovante');
       s.push('Supercarros disponíveis para o Billionaire');
+    }
+    // Welcome Event suggestions
+    if (cat === 'welcome_event' || subtype?.startsWith('welcome_event')) {
+      s.push('Clientes confirmados no evento');
+      s.push('Quantos kits preciso montar');
+      s.push('Custo do evento');
+      s.push('Fornecedores pendentes do evento');
+      s.push('Upsells vendidos no evento');
+      s.push('Checklist de montagem');
     }
     return s;
   }
@@ -2518,6 +2612,61 @@
       result = {ok:true,msg:'Chefe, acesse a aba Fornecedores na Central de Transporte pra ver locadoras, motoristas e parceiros.'};
     } else if (action === 'transporte_por_pacote') {
       result = {ok:true,msg:`Chefe, acesse a aba "Transporte por Pacote" na Central de Transporte pra ver custos e veículos de ${params.pacote||'cada pacote'}.`};
+
+    /* ── WELCOME EVENT execution handlers ── */
+    } else if (action === 'welcome_event_criar') {
+      result = {ok:true,msg:`Chefe, para criar um Welcome Event${params.cidade?' em '+params.cidade:''}${params.data?' no dia '+params.data:''}, use o botão "+ Novo Evento" no módulo Welcome Event. Vou te levar lá.`};
+    } else if (action === 'welcome_event_clientes') {
+      const api = window.__flyWelcomeEvent;
+      if (api) {
+        const clientes = api.clientes;
+        const confirmados = clientes.filter(c=>c.status==='confirmado'||c.status==='compareceu');
+        let msg = `Chefe, ${clientes.length} cliente(s) no evento, ${confirmados.length} confirmado(s).\n`;
+        if (params.pacote) { const filtro = clientes.filter(c=>c.pacote===params.pacote); msg += `Pacote "${params.pacote}": ${filtro.length} cliente(s).\n`; }
+        msg += clientes.slice(0,5).map(c=>`• ${c.nome||'—'} — ${c.pacote||'—'} — ${c.status||'—'}`).join('\n');
+        result = {ok:true,msg};
+      } else result = {ok:false,msg:'Módulo Welcome Event não disponível.'};
+    } else if (action === 'welcome_event_kits') {
+      const api = window.__flyWelcomeEvent;
+      if (api) {
+        const clientes = api.clientes;
+        const precisam = clientes.filter(c=>c.status!=='nao-compareceu'&&c.status!=='cancelado'&&!c.kitEntregue);
+        const entregues = clientes.filter(c=>c.kitEntregue);
+        result = {ok:true,msg:`Chefe, kits do Welcome Event:\n• Necessários: ${precisam.length}\n• Já entregues: ${entregues.length}\n• Total de clientes: ${clientes.length}`};
+      } else result = {ok:false,msg:'Módulo Welcome Event não disponível.'};
+    } else if (action === 'welcome_event_checklist') {
+      const api = window.__flyWelcomeEvent;
+      if (api && api.summary) {
+        const s = api.summary();
+        result = {ok:true,msg:`Chefe, acesse a aba "Montagem" no Welcome Event pra ver o checklist completo de montagem do evento.`};
+      } else result = {ok:false,msg:'Módulo Welcome Event não disponível.'};
+    } else if (action === 'welcome_event_fornecedores') {
+      const api = window.__flyWelcomeEvent;
+      if (api && api.summary) {
+        result = {ok:true,msg:'Chefe, acesse a aba "Fornecedores" no Welcome Event pra ver todos os fornecedores do evento e seus status.'};
+      } else result = {ok:false,msg:'Módulo Welcome Event não disponível.'};
+    } else if (action === 'welcome_event_custo') {
+      const api = window.__flyWelcomeEvent;
+      if (api && api.summary) {
+        const s = api.summary();
+        result = {ok:true,msg:`Chefe, resumo de custos do Welcome Event:\n• Custo total: R$ ${(s.custoTotal||0).toLocaleString('pt-BR')}\n• Receita upsells: R$ ${(s.receitaUpsell||0).toLocaleString('pt-BR')}\n• Clientes confirmados: ${s.clientesConfirmados}`};
+      } else result = {ok:false,msg:'Módulo Welcome Event não disponível.'};
+    } else if (action === 'welcome_event_upsell') {
+      const api = window.__flyWelcomeEvent;
+      if (api) {
+        const ups = api.upsells;
+        const vendidos = ups.filter(u=>u.statusPgto==='comprou'||u.statusPgto==='pago');
+        const receita = vendidos.reduce((s,u)=>s+Number(u.valor||0),0);
+        let msg = `Chefe, upsells do Welcome Event:\n• Total: ${ups.length}\n• Vendidos: ${vendidos.length}\n• Receita: R$ ${receita.toLocaleString('pt-BR')}`;
+        if (params.produto) { const filtro = ups.filter(u=>u.produto===params.produto); msg += `\n\nProduto "${params.produto}": ${filtro.length} registros.`; }
+        result = {ok:true,msg};
+      } else result = {ok:false,msg:'Módulo Welcome Event não disponível.'};
+    } else if (action === 'welcome_event_relatorio') {
+      const api = window.__flyWelcomeEvent;
+      if (api && api.summary) {
+        const s = api.summary();
+        result = {ok:true,msg:`Chefe, relatório Welcome Event:\n• Eventos: ${s.totalEventos}\n• Clientes confirmados: ${s.clientesConfirmados}\n• Custo total: R$ ${(s.custoTotal||0).toLocaleString('pt-BR')}\n• Receita upsells: R$ ${(s.receitaUpsell||0).toLocaleString('pt-BR')}\n• ROI: ${s.custoTotal?Math.round((s.receitaUpsell-s.custoTotal)/s.custoTotal*100):0}%`};
+      } else result = {ok:false,msg:'Módulo Welcome Event não disponível.'};
 
     } else if (window.__jamesActions?.execute) {
       result = window.__jamesActions.execute(action, params);
