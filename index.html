@@ -12115,11 +12115,14 @@
           saveData();
         }
 
-        // Auto-seed ESTRUTURA DE EVENTOS / FORNECEDORES E ITENS
+      }
+
+      // Auto-seed ESTRUTURA DE EVENTOS / FORNECEDORES E ITENS (runs every access, not just first seed)
+      if (t.items && t.items.length > 0) {
         const eeItem = t.items.find(it => it.name && (it.name.toUpperCase().includes('FORNECEDORES E ITENS') || it.name.toUpperCase().includes('ESTRUTURA DE EVENTOS')));
         if (eeItem && eeItem.format !== 'estrutura_eventos') {
           eeItem.format = 'estrutura_eventos';
-          eeItem.descricao = 'Central de Itens, Custos e Fornecedores — almoxarifado inteligente + comparador de preços + simulador de orçamento.';
+          eeItem.descricao = eeItem.descricao || 'Central de Itens, Custos e Fornecedores — almoxarifado inteligente + comparador de preços + simulador de orçamento.';
           if (!Array.isArray(eeItem.itensOperacionais)) eeItem.itensOperacionais = [];
           saveData();
         }
@@ -21358,18 +21361,50 @@
 
     function renderEstruturaEventosItemView(item, topicData, idx) {
       _estruturaEventosInjectStyles();
-      if (!Array.isArray(item.itensOperacionais)) { item.itensOperacionais = []; saveData(); }
+      if (!Array.isArray(item.itensOperacionais)) item.itensOperacionais = [];
+      // Seed default items on first access
+      if (item.itensOperacionais.length === 0) {
+        const _seed = [
+          {nome:'Camisa polo',cat:'Uniformes',un:'Unidade'},{nome:'Camisa dry fit',cat:'Uniformes',un:'Unidade'},{nome:'Uniforme completo',cat:'Uniformes',un:'Unidade'},{nome:'Colete',cat:'Uniformes',un:'Unidade'},{nome:'Boné',cat:'Uniformes',un:'Unidade'},
+          {nome:'Pulseira',cat:'Uniformes',un:'Unidade'},{nome:'Credencial',cat:'Uniformes',un:'Unidade'},{nome:'Cordão de crachá',cat:'Uniformes',un:'Unidade'},
+          {nome:'Banner',cat:'Materiais gráficos',un:'Metro'},{nome:'Windbanner',cat:'Estrutura visual',un:'Unidade'},{nome:'Backdrop',cat:'Estrutura visual',un:'Unidade'},
+          {nome:'Totem',cat:'Estrutura visual',un:'Unidade'},{nome:'Pórtico',cat:'Estrutura visual',un:'Unidade'},{nome:'Lona',cat:'Materiais gráficos',un:'Metro quadrado'},
+          {nome:'Adesivo',cat:'Materiais gráficos',un:'Unidade'},{nome:'Placa PVC',cat:'Materiais gráficos',un:'Unidade'},{nome:'Painel de LED',cat:'Audiovisual',un:'Diária'},
+          {nome:'Estrutura metálica',cat:'Estrutura física',un:'Diária'},{nome:'Arquibancada',cat:'Estrutura física',un:'Diária'},{nome:'Tenda',cat:'Estrutura física',un:'Diária'},
+          {nome:'Mesa',cat:'Estrutura física',un:'Unidade'},{nome:'Cadeira',cat:'Estrutura física',un:'Unidade'},{nome:'Pódio',cat:'Premiação',un:'Unidade'},
+          {nome:'Troféu',cat:'Premiação',un:'Unidade'},{nome:'Medalha',cat:'Premiação',un:'Unidade'},{nome:'Bola',cat:'Equipamentos esportivos',un:'Unidade'},
+          {nome:'Rede',cat:'Equipamentos esportivos',un:'Unidade'},{nome:'Sistema de som',cat:'Som e iluminação',un:'Diária'},{nome:'Microfone',cat:'Som e iluminação',un:'Diária'},
+          {nome:'Caixa de som',cat:'Som e iluminação',un:'Diária'},{nome:'Iluminação',cat:'Som e iluminação',un:'Diária'},{nome:'Máquina de fumaça',cat:'Decoração',un:'Diária'},
+          {nome:'Pirotecnia',cat:'Decoração',un:'Evento'},{nome:'Gerador',cat:'Tecnologia',un:'Diária'},{nome:'Van',cat:'Transporte',un:'Diária'},
+          {nome:'Carro executivo',cat:'Transporte',un:'Diária'},{nome:'Segurança',cat:'Segurança e saúde',un:'Diária'},{nome:'Ambulância',cat:'Segurança e saúde',un:'Diária'},
+          {nome:'Fotógrafo',cat:'Produção de conteúdo',un:'Diária'},{nome:'Filmmaker',cat:'Produção de conteúdo',un:'Diária'},{nome:'Editor',cat:'Produção de conteúdo',un:'Diária'},
+          {nome:'Narrador',cat:'Equipe operacional',un:'Evento'},{nome:'Árbitro',cat:'Equipe operacional',un:'Evento'},{nome:'Buffet',cat:'Alimentação e bebidas',un:'Pessoa'},
+          {nome:'Água',cat:'Alimentação e bebidas',un:'Unidade'},{nome:'Isotônico',cat:'Alimentação e bebidas',un:'Unidade'},{nome:'Cerveja',cat:'Alimentação e bebidas',un:'Unidade'},
+          {nome:'Açaí',cat:'Alimentação e bebidas',un:'Unidade'},{nome:'Food truck',cat:'Alimentação e bebidas',un:'Diária'},{nome:'Banheiro químico',cat:'Serviços gerais',un:'Diária'},
+          {nome:'Limpeza',cat:'Serviços gerais',un:'Diária'},{nome:'Frete',cat:'Logística',un:'Evento'},{nome:'Montagem',cat:'Logística',un:'Evento'},{nome:'Desmontagem',cat:'Logística',un:'Evento'}
+        ];
+        const _nid = () => 'ee_' + Date.now().toString(36) + Math.random().toString(36).substr(2,6);
+        item.itensOperacionais = _seed.map(s => ({id:_nid(),nome:s.nome,categoria:s.cat,descricao:'',unidade:s.un,qtdPadrao:0,essencial:false,recorrente:false,status:'ativo',tiposEvento:[],observacoes:'',foto:'',fornecedores:[],criadoEm:Date.now()}));
+        saveData();
+      }
 
-      const container = document.getElementById('item-view');
-      container.innerHTML = '';
+      itemView.innerHTML = '';
       const wrap = document.createElement('div');
       wrap.style.cssText = 'max-width:1100px;margin:0 auto;padding:20px';
-      container.appendChild(wrap);
+      itemView.appendChild(wrap);
 
-      function saveData() { try { if (typeof window.saveData === 'function') window.saveData(); else document.dispatchEvent(new Event('fly:save')); } catch(e) {} }
       function newId() { return 'ee_' + Date.now().toString(36) + Math.random().toString(36).substr(2,4); }
-      function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+      function esc(s) { return typeof s === 'string' ? s.replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') : ''; }
       function fmtBRL(v) { return 'R$ ' + Number(v||0).toLocaleString('pt-BR', {minimumFractionDigits:2}); }
+
+      function openModal(html) {
+        const ov = document.createElement('div');
+        ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
+        ov.innerHTML = '<div style="background:#1a1508;border:1px solid rgba(212,175,55,.25);border-radius:16px;width:100%;max-width:680px;max-height:90vh;overflow-y:auto;padding:24px">' + html + '</div>';
+        document.body.appendChild(ov);
+        ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+        return ov;
+      }
 
       // ── Constants ──
       const CATEGORIAS_ITEM = ['Uniformes','Materiais gráficos','Estrutura visual','Estrutura física','Equipamentos esportivos','Audiovisual','Som e iluminação','Produção de conteúdo','Equipe operacional','Alimentação e bebidas','Transporte','Segurança e saúde','Logística','Premiação','Decoração','Tecnologia','Serviços gerais'];
