@@ -21423,6 +21423,7 @@
             <button class="apple-btn ghost sm" id="fe-add-evento">🎪 Evento</button>
             <button class="apple-btn ghost sm" id="fe-add-beneficio">🎁 Benefício</button>
             <button class="apple-btn ghost sm" id="fe-add-parceiro">🤝 Parceiro</button>
+            <button class="apple-btn ghost sm" id="fe-add-resgate-hdr">💰 Resgate</button>
           </div></div>
           <div class="fe-dash">
             <div class="fe-kpi"><div class="lbl">Membros Ativos</div><div class="val">${mAtivos}</div></div>
@@ -21452,6 +21453,7 @@
         hdr.querySelector('#fe-add-evento').addEventListener('click',()=>openEventoEliteForm(null));
         hdr.querySelector('#fe-add-beneficio').addEventListener('click',()=>openBeneficioForm(null));
         hdr.querySelector('#fe-add-parceiro').addEventListener('click',()=>openParceriaForm(null));
+        hdr.querySelector('#fe-add-resgate-hdr').addEventListener('click',()=>openResgateForm(null));
       }
 
       function renderTabContent(){
@@ -21524,10 +21526,12 @@
       // ═══ TAB 4: BENEFÍCIOS ═══
       function renderBeneficios(){
         const b=item.beneficiosElite;
-        contentEl.innerHTML=(b.length===0?'<div class="fe-empty"><div class="ico">🎁</div><h3>Nenhum benefício cadastrado</h3></div>'
+        contentEl.innerHTML='<div style="margin-bottom:10px"><button class="apple-btn sm" id="fe-add-ben-tab">＋ Novo Benefício</button></div>'
+          +(b.length===0?'<div class="fe-empty"><div class="ico">🎁</div><h3>Nenhum benefício cadastrado</h3></div>'
           :'<div style="overflow-x:auto"><table class="fe-table"><thead><tr><th>Benefício</th><th>Categoria</th><th>Planos</th><th>Custo Fly</th><th>Valor Percebido</th><th>Fornecedor</th><th>Limite</th><th>Status</th><th>Ações</th></tr></thead><tbody>'
           +b.map(x=>'<tr><td><strong>'+esc(x.nome||'—')+'</strong></td><td>'+esc(x.categoria||'—')+'</td><td>'+esc(x.planos||'—')+'</td><td>'+fmtBRL(x.custoFly)+'</td><td>'+fmtBRL(x.valorPercebido)+'</td><td>'+esc(x.fornecedor||'—')+'</td><td>'+esc(x.limite||'—')+'</td><td>'+statusChip(x.status||'disponivel',STATUS_BENEFICIO)+'</td><td><button class="apple-btn ghost sm fe-edit-b" data-id="'+x.id+'">✏️</button></td></tr>').join('')
           +'</tbody></table></div>');
+        contentEl.querySelector('#fe-add-ben-tab')?.addEventListener('click',()=>openBeneficioForm(null));
         contentEl.querySelectorAll('.fe-edit-b').forEach(b2=>b2.addEventListener('click',()=>{const x=b.find(v=>v.id===b2.dataset.id);if(x)openBeneficioForm(x);}));
       }
 
@@ -21546,10 +21550,12 @@
       // ═══ TAB 6: EVENTOS PRIVADOS ═══
       function renderEventos(){
         const e=item.eventosElite;
-        contentEl.innerHTML=(e.length===0?'<div class="fe-empty"><div class="ico">🎪</div><h3>Nenhum evento privado</h3></div>'
+        contentEl.innerHTML='<div style="margin-bottom:10px"><button class="apple-btn sm" id="fe-add-ev-tab">＋ Novo Evento Privado</button></div>'
+          +(e.length===0?'<div class="fe-empty"><div class="ico">🎪</div><h3>Nenhum evento privado</h3></div>'
           :'<div style="overflow-x:auto"><table class="fe-table"><thead><tr><th>Evento</th><th>Tipo</th><th>Data</th><th>Local</th><th>Capacidade</th><th>Confirmados</th><th>Custo Prev.</th><th>Receita</th><th>ROI</th><th>Status</th><th>Ações</th></tr></thead><tbody>'
           +e.map(x=>{const roi=x.receita&&x.custoPrevisto?Math.round(((x.receita-x.custoPrevisto)/x.custoPrevisto)*100):0;return '<tr><td><strong>'+esc(x.nome||'—')+'</strong></td><td>'+esc(x.tipo||'—')+'</td><td>'+esc(x.data||'—')+'</td><td>'+esc(x.local||'—')+'</td><td>'+(x.capacidade||0)+'</td><td>'+(x.confirmados||0)+'</td><td>'+fmtBRL(x.custoPrevisto)+'</td><td>'+fmtBRL(x.receita)+'</td><td>'+roi+'%</td><td>'+statusChip(x.status||'planejando',STATUS_EVENTO_ELITE)+'</td><td><button class="apple-btn ghost sm fe-edit-ev" data-id="'+x.id+'">✏️</button></td></tr>';}).join('')
           +'</tbody></table></div>');
+        contentEl.querySelector('#fe-add-ev-tab')?.addEventListener('click',()=>openEventoEliteForm(null));
         contentEl.querySelectorAll('.fe-edit-ev').forEach(b=>b.addEventListener('click',()=>{const x=e.find(v=>v.id===b.dataset.id);if(x)openEventoEliteForm(x);}));
       }
 
@@ -21592,10 +21598,12 @@
       // ═══ TAB 10: PARCERIAS ═══
       function renderParcerias(){
         const p=item.parceriasElite;
-        contentEl.innerHTML=(p.length===0?'<div class="fe-empty"><div class="ico">🤝</div><h3>Nenhuma parceria</h3></div>'
+        contentEl.innerHTML='<div style="margin-bottom:10px"><button class="apple-btn sm" id="fe-add-parc-tab">＋ Nova Parceria</button></div>'
+          +(p.length===0?'<div class="fe-empty"><div class="ico">🤝</div><h3>Nenhuma parceria</h3></div>'
           :'<div style="overflow-x:auto"><table class="fe-table"><thead><tr><th>Parceiro</th><th>Categoria</th><th>Benefício</th><th>Custo Fly</th><th>Comissão</th><th>Validade</th><th>Status</th><th>Contato</th><th>Ações</th></tr></thead><tbody>'
           +p.map(x=>'<tr><td><strong>'+esc(x.nome||'—')+'</strong></td><td>'+esc(x.categoria||'—')+'</td><td>'+esc(x.beneficio||'—')+'</td><td>'+fmtBRL(x.custoFly)+'</td><td>'+esc(x.comissao||'—')+'</td><td>'+esc(x.validade||'—')+'</td><td>'+statusChip(x.status||'ativo',{ativo:'Ativo',pendente:'Pendente',vencido:'Vencido',cancelado:'Cancelado'})+'</td><td>'+esc(x.contato||'—')+'</td><td><button class="apple-btn ghost sm fe-edit-parc" data-id="'+x.id+'">✏️</button></td></tr>').join('')
           +'</tbody></table></div>');
+        contentEl.querySelector('#fe-add-parc-tab')?.addEventListener('click',()=>openParceriaForm(null));
         contentEl.querySelectorAll('.fe-edit-parc').forEach(b=>b.addEventListener('click',()=>{const x=p.find(v=>v.id===b.dataset.id);if(x)openParceriaForm(x);}));
       }
 
@@ -21654,6 +21662,13 @@
           +'<label>E-mail<input id="fe-m-email" value="'+esc(c.email||'')+'"></label>'
           +'<label>Instagram<input id="fe-m-insta" value="'+esc(c.instagram||'')+'"></label>'
           +'<label>Cidade<input id="fe-m-cidade" value="'+esc(c.cidade||'')+'"></label>'
+          +'<label>País<input id="fe-m-pais" value="'+esc(c.pais||'')+'"></label>'
+          +'<label>Data Nascimento<input type="date" id="fe-m-nasc" value="'+esc(c.nascimento||'')+'"></label>'
+          +'<label>Data Entrada<input type="date" id="fe-m-entrada" value="'+esc(c.dataEntrada||'')+'"></label>'
+          +'<label>Data Renovação<input type="date" id="fe-m-renov" value="'+esc(c.dataRenovacao||'')+'"></label>'
+          +'<label>Forma de Pagamento<input id="fe-m-pgto" value="'+esc(c.formaPgto||'')+'" placeholder="PIX, cartão, boleto…"></label>'
+          +'<label>Último Contato<input type="date" id="fe-m-ultcont" value="'+esc(c.ultimoContato||'')+'"></label>'
+          +'<label>Próximo Follow-up<input type="date" id="fe-m-followup" value="'+esc(c.proximoFollowup||'')+'"></label>'
           +'<label>Total Gasto (R$)<input type="number" id="fe-m-gasto" value="'+(c.totalGasto||0)+'"></label>'
           +'<label>Pontos<input type="number" id="fe-m-pontos" value="'+(c.pontos||0)+'"></label>'
           +'<label>Indicações<input type="number" id="fe-m-indic" value="'+(c.indicacoes||0)+'"></label>'
@@ -21670,7 +21685,7 @@
         ov.querySelector('[data-act="cancel"]').addEventListener('click',()=>ov.remove());
         _bindImageUpload(ov,'fe-m-foto');
         ov.querySelector('[data-act="save"]').addEventListener('click',()=>{
-          const obj={id:c.id||newId(),nome:ov.querySelector('#fe-m-nome').value.trim(),plano:ov.querySelector('#fe-m-plano').value,status:ov.querySelector('#fe-m-status').value,origem:ov.querySelector('#fe-m-origem').value,telefone:ov.querySelector('#fe-m-fone').value.trim(),email:ov.querySelector('#fe-m-email').value.trim(),instagram:ov.querySelector('#fe-m-insta').value.trim(),cidade:ov.querySelector('#fe-m-cidade').value.trim(),totalGasto:Number(ov.querySelector('#fe-m-gasto').value)||0,pontos:Number(ov.querySelector('#fe-m-pontos').value)||0,indicacoes:Number(ov.querySelector('#fe-m-indic').value)||0,ltv:Number(ov.querySelector('#fe-m-ltv').value)||0,scoreElite:Number(ov.querySelector('#fe-m-score').value)||0,precoMensal:Number(ov.querySelector('#fe-m-preco').value)||0,responsavel:ov.querySelector('#fe-m-resp').value.trim(),nps:Number(ov.querySelector('#fe-m-nps').value)||0,observacoes:ov.querySelector('#fe-m-obs').value.trim(),foto:ov.querySelector('#fe-m-foto').value||'',criadoEm:c.criadoEm||Date.now()};
+          const obj={id:c.id||newId(),nome:ov.querySelector('#fe-m-nome').value.trim(),plano:ov.querySelector('#fe-m-plano').value,status:ov.querySelector('#fe-m-status').value,origem:ov.querySelector('#fe-m-origem').value,telefone:ov.querySelector('#fe-m-fone').value.trim(),email:ov.querySelector('#fe-m-email').value.trim(),instagram:ov.querySelector('#fe-m-insta').value.trim(),cidade:ov.querySelector('#fe-m-cidade').value.trim(),pais:ov.querySelector('#fe-m-pais').value.trim(),nascimento:ov.querySelector('#fe-m-nasc').value,dataEntrada:ov.querySelector('#fe-m-entrada').value,dataRenovacao:ov.querySelector('#fe-m-renov').value,formaPgto:ov.querySelector('#fe-m-pgto').value.trim(),ultimoContato:ov.querySelector('#fe-m-ultcont').value,proximoFollowup:ov.querySelector('#fe-m-followup').value,totalGasto:Number(ov.querySelector('#fe-m-gasto').value)||0,pontos:Number(ov.querySelector('#fe-m-pontos').value)||0,indicacoes:Number(ov.querySelector('#fe-m-indic').value)||0,ltv:Number(ov.querySelector('#fe-m-ltv').value)||0,scoreElite:Number(ov.querySelector('#fe-m-score').value)||0,precoMensal:Number(ov.querySelector('#fe-m-preco').value)||0,responsavel:ov.querySelector('#fe-m-resp').value.trim(),nps:Number(ov.querySelector('#fe-m-nps').value)||0,observacoes:ov.querySelector('#fe-m-obs').value.trim(),foto:ov.querySelector('#fe-m-foto').value||'',criadoEm:c.criadoEm||Date.now()};
           if(!obj.nome){alert('Nome obrigatório');return;}
           if(isEdit){const i=item.membrosElite.findIndex(x=>x.id===c.id);if(i>=0)item.membrosElite[i]=obj;else item.membrosElite.push(obj);}else item.membrosElite.push(obj);
           saveData();ov.remove();render();
@@ -21689,11 +21704,13 @@
           +'<label class="full">Regras de Entrada<textarea id="fe-pl-regras" rows="2">'+esc(c.regras||'')+'</textarea></label>'
           +'<label>Status<select id="fe-pl-status"><option value="ativo"'+(c.status==='ativo'?' selected':'')+'>Ativo</option><option value="inativo"'+(c.status==='inativo'?' selected':'')+'>Inativo</option></select></label>'
           +'<label class="full">Observações<textarea id="fe-pl-obs" rows="2">'+esc(c.observacoes||'')+'</textarea></label>'
+          +_createImageUpload('fe-pl-foto',c.foto||'','Foto / Material')
           +'</div><div class="fe-mact"><button class="apple-btn ghost" data-act="cancel">Cancelar</button><button class="apple-btn" data-act="save">Salvar</button></div>');
         ov.querySelector('.ee-modal-close').addEventListener('click',()=>ov.remove());
         ov.querySelector('[data-act="cancel"]').addEventListener('click',()=>ov.remove());
+        _bindImageUpload(ov,'fe-pl-foto');
         ov.querySelector('[data-act="save"]').addEventListener('click',()=>{
-          const obj={id:c.id||newId(),nome:ov.querySelector('#fe-pl-nome').value.trim(),precoMensal:Number(ov.querySelector('#fe-pl-pm').value)||0,precoAnual:Number(ov.querySelector('#fe-pl-pa').value)||0,custoFly:Number(ov.querySelector('#fe-pl-custo').value)||0,beneficios:ov.querySelector('#fe-pl-ben').value.trim(),regras:ov.querySelector('#fe-pl-regras').value.trim(),status:ov.querySelector('#fe-pl-status').value,observacoes:ov.querySelector('#fe-pl-obs').value.trim(),criadoEm:c.criadoEm||Date.now()};
+          const obj={id:c.id||newId(),nome:ov.querySelector('#fe-pl-nome').value.trim(),precoMensal:Number(ov.querySelector('#fe-pl-pm').value)||0,precoAnual:Number(ov.querySelector('#fe-pl-pa').value)||0,custoFly:Number(ov.querySelector('#fe-pl-custo').value)||0,beneficios:ov.querySelector('#fe-pl-ben').value.trim(),regras:ov.querySelector('#fe-pl-regras').value.trim(),status:ov.querySelector('#fe-pl-status').value,observacoes:ov.querySelector('#fe-pl-obs').value.trim(),foto:ov.querySelector('#fe-pl-foto').value||'',criadoEm:c.criadoEm||Date.now()};
           if(isEdit){const i=item.planosElite.findIndex(x=>x.id===c.id);if(i>=0)item.planosElite[i]=obj;else item.planosElite.push(obj);}else item.planosElite.push(obj);
           saveData();ov.remove();render();
         });
@@ -21794,11 +21811,13 @@
           +'<label>Responsável<input id="fe-v-resp" value="'+esc(c.responsavel||'')+'"></label>'
           +'<label>Follow-up<input id="fe-v-fu" value="'+esc(c.followup||'')+'"></label>'
           +'<label class="full">Observações<textarea id="fe-v-obs" rows="2">'+esc(c.observacoes||'')+'</textarea></label>'
+          +_createImageUpload('fe-v-foto',c.foto||'','Comprovante / Proposta')
           +'</div><div class="fe-mact"><button class="apple-btn ghost" data-act="cancel">Cancelar</button><button class="apple-btn" data-act="save">Salvar</button></div>');
         ov.querySelector('.ee-modal-close').addEventListener('click',()=>ov.remove());
         ov.querySelector('[data-act="cancel"]').addEventListener('click',()=>ov.remove());
+        _bindImageUpload(ov,'fe-v-foto');
         ov.querySelector('[data-act="save"]').addEventListener('click',()=>{
-          const obj={id:c.id||newId(),membro:ov.querySelector('#fe-v-membro').value.trim(),oferta:ov.querySelector('#fe-v-oferta').value.trim(),valor:Number(ov.querySelector('#fe-v-valor').value)||0,custo:Number(ov.querySelector('#fe-v-custo').value)||0,status:ov.querySelector('#fe-v-status').value,responsavel:ov.querySelector('#fe-v-resp').value.trim(),followup:ov.querySelector('#fe-v-fu').value.trim(),observacoes:ov.querySelector('#fe-v-obs').value.trim(),criadoEm:c.criadoEm||Date.now()};
+          const obj={id:c.id||newId(),membro:ov.querySelector('#fe-v-membro').value.trim(),oferta:ov.querySelector('#fe-v-oferta').value.trim(),valor:Number(ov.querySelector('#fe-v-valor').value)||0,custo:Number(ov.querySelector('#fe-v-custo').value)||0,status:ov.querySelector('#fe-v-status').value,responsavel:ov.querySelector('#fe-v-resp').value.trim(),followup:ov.querySelector('#fe-v-fu').value.trim(),observacoes:ov.querySelector('#fe-v-obs').value.trim(),foto:ov.querySelector('#fe-v-foto').value||'',criadoEm:c.criadoEm||Date.now()};
           if(isEdit){const i=item.vendasElite.findIndex(x=>x.id===c.id);if(i>=0)item.vendasElite[i]=obj;else item.vendasElite.push(obj);}else item.vendasElite.push(obj);
           saveData();ov.remove();render();
         });
@@ -21868,11 +21887,13 @@
           +'<label>Upsell<input id="fe-cv-upsell" value="'+esc(c.upsell||'')+'"></label>'
           +'<label class="full">Follow-up<input id="fe-cv-fu" value="'+esc(c.followup||'')+'"></label>'
           +'<label class="full">Observações<textarea id="fe-cv-obs" rows="2">'+esc(c.observacoes||'')+'</textarea></label>'
+          +_createImageUpload('fe-cv-foto',c.foto||'','Foto / Convite')
           +'</div><div class="fe-mact"><button class="apple-btn ghost" data-act="cancel">Cancelar</button><button class="apple-btn" data-act="save">Salvar</button></div>');
         ov.querySelector('.ee-modal-close').addEventListener('click',()=>ov.remove());
         ov.querySelector('[data-act="cancel"]').addEventListener('click',()=>ov.remove());
+        _bindImageUpload(ov,'fe-cv-foto');
         ov.querySelector('[data-act="save"]').addEventListener('click',()=>{
-          const obj={id:c.id||newId(),evento:ov.querySelector('#fe-cv-ev').value.trim(),membro:ov.querySelector('#fe-cv-membro').value.trim(),plano:ov.querySelector('#fe-cv-plano').value.trim(),acompanhante:ov.querySelector('#fe-cv-acomp').value.trim(),enviado:ov.querySelector('#fe-cv-enviado').value==='true',confirmou:ov.querySelector('#fe-cv-conf').value==='true',compareceu:ov.querySelector('#fe-cv-comp').value==='true',upsell:ov.querySelector('#fe-cv-upsell').value.trim(),followup:ov.querySelector('#fe-cv-fu').value.trim(),observacoes:ov.querySelector('#fe-cv-obs').value.trim(),criadoEm:c.criadoEm||Date.now()};
+          const obj={id:c.id||newId(),evento:ov.querySelector('#fe-cv-ev').value.trim(),membro:ov.querySelector('#fe-cv-membro').value.trim(),plano:ov.querySelector('#fe-cv-plano').value.trim(),acompanhante:ov.querySelector('#fe-cv-acomp').value.trim(),enviado:ov.querySelector('#fe-cv-enviado').value==='true',confirmou:ov.querySelector('#fe-cv-conf').value==='true',compareceu:ov.querySelector('#fe-cv-comp').value==='true',upsell:ov.querySelector('#fe-cv-upsell').value.trim(),followup:ov.querySelector('#fe-cv-fu').value.trim(),observacoes:ov.querySelector('#fe-cv-obs').value.trim(),foto:ov.querySelector('#fe-cv-foto').value||'',criadoEm:c.criadoEm||Date.now()};
           if(isEdit){const i=item.convitesElite.findIndex(x=>x.id===c.id);if(i>=0)item.convitesElite[i]=obj;else item.convitesElite.push(obj);}else item.convitesElite.push(obj);
           saveData();ov.remove();render();
         });
@@ -21889,11 +21910,13 @@
           +'<label>Data<input type="date" id="fe-pt-data" value="'+esc(c.data||new Date().toISOString().slice(0,10))+'"></label>'
           +'<label>Origem<input id="fe-pt-origem" value="'+esc(c.origem||'')+'"></label>'
           +'<label class="full">Observações<textarea id="fe-pt-obs" rows="2">'+esc(c.observacoes||'')+'</textarea></label>'
+          +_createImageUpload('fe-pt-foto',c.foto||'','Comprovante')
           +'</div><div class="fe-mact"><button class="apple-btn ghost" data-act="cancel">Cancelar</button><button class="apple-btn" data-act="save">Salvar</button></div>');
         ov.querySelector('.ee-modal-close').addEventListener('click',()=>ov.remove());
         ov.querySelector('[data-act="cancel"]').addEventListener('click',()=>ov.remove());
+        _bindImageUpload(ov,'fe-pt-foto');
         ov.querySelector('[data-act="save"]').addEventListener('click',()=>{
-          const obj={id:c.id||newId(),membro:ov.querySelector('#fe-pt-membro').value.trim(),acao:ov.querySelector('#fe-pt-acao').value.trim(),pontos:Number(ov.querySelector('#fe-pt-pts').value)||0,tipo:ov.querySelector('#fe-pt-tipo').value,data:ov.querySelector('#fe-pt-data').value,origem:ov.querySelector('#fe-pt-origem').value.trim(),observacoes:ov.querySelector('#fe-pt-obs').value.trim(),criadoEm:c.criadoEm||Date.now()};
+          const obj={id:c.id||newId(),membro:ov.querySelector('#fe-pt-membro').value.trim(),acao:ov.querySelector('#fe-pt-acao').value.trim(),pontos:Number(ov.querySelector('#fe-pt-pts').value)||0,tipo:ov.querySelector('#fe-pt-tipo').value,data:ov.querySelector('#fe-pt-data').value,origem:ov.querySelector('#fe-pt-origem').value.trim(),observacoes:ov.querySelector('#fe-pt-obs').value.trim(),foto:ov.querySelector('#fe-pt-foto').value||'',criadoEm:c.criadoEm||Date.now()};
           if(isEdit){const i=item.pontosElite.findIndex(x=>x.id===c.id);if(i>=0)item.pontosElite[i]=obj;else item.pontosElite.push(obj);}else item.pontosElite.push(obj);
           saveData();ov.remove();render();
         });
