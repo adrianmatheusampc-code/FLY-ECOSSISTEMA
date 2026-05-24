@@ -12114,6 +12114,15 @@
           if (!Array.isArray(weItem.flyVende)) weItem.flyVende = [];
           saveData();
         }
+
+        // Auto-seed ESTRUTURA DE EVENTOS / FORNECEDORES E ITENS
+        const eeItem = t.items.find(it => it.name && (it.name.toUpperCase().includes('FORNECEDORES E ITENS') || it.name.toUpperCase().includes('ESTRUTURA DE EVENTOS')));
+        if (eeItem && eeItem.format !== 'estrutura_eventos') {
+          eeItem.format = 'estrutura_eventos';
+          eeItem.descricao = 'Central de Itens, Custos e Fornecedores — almoxarifado inteligente + comparador de preços + simulador de orçamento.';
+          if (!Array.isArray(eeItem.itensOperacionais)) eeItem.itensOperacionais = [];
+          saveData();
+        }
       }
       return t;
     }
@@ -21293,6 +21302,491 @@
     })();
 
     /* ============================================================
+       ESTRUTURA DE EVENTOS — Central de Itens, Custos e Fornecedores
+       ============================================================ */
+    function _estruturaEventosInjectStyles() {
+      if (document.getElementById('ee-styles')) return;
+      const s = document.createElement('style'); s.id = 'ee-styles';
+      s.textContent = `
+        .ee-dash{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:18px}
+        .ee-kpi{background:linear-gradient(135deg,#1a1508,#0d0b06);border:1px solid rgba(212,175,55,.18);border-radius:12px;padding:14px;text-align:center}
+        .ee-kpi .lbl{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#d4af37;margin-bottom:4px}
+        .ee-kpi .val{font-size:22px;font-weight:700;color:#e8e0d0}
+        .ee-kpi .sub{font-size:10px;color:#887a5e;margin-top:2px}
+        .ee-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;border-bottom:1px solid rgba(212,175,55,.15);padding-bottom:8px}
+        .ee-tab{padding:7px 14px;border-radius:8px 8px 0 0;background:transparent;border:1px solid transparent;color:#887a5e;cursor:pointer;font-size:12px;font-weight:600;transition:.2s}
+        .ee-tab.active{background:rgba(212,175,55,.12);border-color:rgba(212,175,55,.25);color:#d4af37}
+        .ee-tab:hover{color:#d4af37}
+        .ee-table{width:100%;border-collapse:collapse;font-size:12px}
+        .ee-table th{text-align:left;padding:8px 10px;color:#d4af37;font-size:10px;text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid rgba(212,175,55,.2)}
+        .ee-table td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.04);color:#e8e0d0}
+        .ee-table tr:hover td{background:rgba(212,175,55,.04)}
+        .ee-chip{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600}
+        .ee-chip.green{background:rgba(52,199,89,.15);color:#34c759}
+        .ee-chip.gold{background:rgba(212,175,55,.15);color:#d4af37}
+        .ee-chip.red{background:rgba(255,69,58,.15);color:#ff453a}
+        .ee-chip.blue{background:rgba(10,132,255,.15);color:#0a84ff}
+        .ee-chip.muted{background:rgba(255,255,255,.06);color:#887a5e}
+        .ee-empty{text-align:center;padding:40px 20px;opacity:.6}
+        .ee-empty .ico{font-size:48px;margin-bottom:10px}
+        .ee-section{margin-bottom:18px}
+        .ee-section h4{color:#d4af37;font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+        .ee-hero{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+        .ee-detail-head{background:linear-gradient(135deg,#1a1508,#0d0b06);border:1px solid rgba(212,175,55,.2);border-radius:14px;padding:20px;margin-bottom:16px}
+        .ee-detail-head h3{color:#d4af37;font-size:18px;margin:0 0 6px}
+        .ee-detail-head .meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#887a5e}
+        .ee-detail-head .meta span{display:flex;align-items:center;gap:4px}
+        .ee-compare{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:14px 0}
+        .ee-compare-card{background:linear-gradient(135deg,#1a1508,#0d0b06);border:1px solid rgba(212,175,55,.15);border-radius:10px;padding:12px;text-align:center}
+        .ee-compare-card .tag{font-size:9px;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+        .ee-compare-card .name{font-size:13px;font-weight:600;color:#e8e0d0;margin:4px 0}
+        .ee-compare-card .price{font-size:20px;font-weight:700;color:#d4af37}
+        .ee-modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+        .ee-modal-head h3{color:#d4af37;margin:0;font-size:16px}
+        .ee-modal-close{background:none;border:none;color:#887a5e;font-size:18px;cursor:pointer}
+        .ee-modal-body{max-height:60vh;overflow-y:auto}
+        .ee-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+        .ee-form-grid label{display:flex;flex-direction:column;font-size:11px;color:#887a5e;gap:4px}
+        .ee-form-grid label.full{grid-column:1/-1}
+        .ee-form-grid input,.ee-form-grid select,.ee-form-grid textarea{background:#0d0b09;border:1px solid #2a2218;border-radius:6px;padding:8px 10px;color:#e8e0d0;font-size:13px}
+        .ee-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.06)}
+        .ee-back-btn{background:none;border:1px solid rgba(212,175,55,.2);color:#d4af37;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:12px;margin-bottom:12px}
+        .ee-back-btn:hover{background:rgba(212,175,55,.08)}
+      `;
+      document.head.appendChild(s);
+    }
+
+    function renderEstruturaEventosItemView(item, topicData, idx) {
+      _estruturaEventosInjectStyles();
+      if (!Array.isArray(item.itensOperacionais)) { item.itensOperacionais = []; saveData(); }
+
+      const container = document.getElementById('item-view');
+      container.innerHTML = '';
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'max-width:1100px;margin:0 auto;padding:20px';
+      container.appendChild(wrap);
+
+      function saveData() { try { if (typeof window.saveData === 'function') window.saveData(); else document.dispatchEvent(new Event('fly:save')); } catch(e) {} }
+      function newId() { return 'ee_' + Date.now().toString(36) + Math.random().toString(36).substr(2,4); }
+      function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+      function fmtBRL(v) { return 'R$ ' + Number(v||0).toLocaleString('pt-BR', {minimumFractionDigits:2}); }
+
+      // ── Constants ──
+      const CATEGORIAS_ITEM = ['Uniformes','Materiais gráficos','Estrutura visual','Estrutura física','Equipamentos esportivos','Audiovisual','Som e iluminação','Produção de conteúdo','Equipe operacional','Alimentação e bebidas','Transporte','Segurança e saúde','Logística','Premiação','Decoração','Tecnologia','Serviços gerais'];
+      const UNIDADES = ['Unidade','Metro','Metro quadrado','Diária','Hora','Pacote','Pessoa','Evento','Par','Kit','Lote'];
+      const STATUS_ITEM = {ativo:'Ativo',inativo:'Inativo',sem_fornecedor:'Sem Fornecedor',desatualizado:'Preço Desatualizado',validado:'Fornecedor Validado',em_teste:'Fornecedor em Teste',essencial:'Item Essencial',opcional:'Item Opcional',premium:'Item Premium',emergencia:'Item de Emergência'};
+      const TIPOS_EVENTO = ['Fly Cup','Copa dos Famosos','Torneio amador','Evento empresarial','Fly Network','Fly Summit','Evento pré-viagem','Evento de lançamento','Coquetel','Mídia day','Ativação de marca','Campeonato esportivo','Evento em Dubai','Evento em praia','Evento em clube','Evento em hotel','Evento corporativo'];
+
+      // ── State ──
+      let currentView = 'dashboard'; // dashboard | detail
+      let currentItemId = null;
+      let filterCat = '';
+      let filterStatus = '';
+      let searchTerm = '';
+
+      function render() {
+        if (currentView === 'detail' && currentItemId) {
+          renderItemDetail();
+        } else {
+          renderDashboard();
+        }
+      }
+
+      // ── Helpers ──
+      function getComparisons(it) {
+        const forns = it.fornecedores || [];
+        if (forns.length === 0) return { maisBarato:null, melhorQualidade:null, maisRapido:null, recomendado:null, custoMedio:0, precoMin:0, precoMax:0 };
+        const withPrice = forns.filter(f => f.precoUnitario > 0);
+        if (withPrice.length === 0) return { maisBarato:null, melhorQualidade:null, maisRapido:null, recomendado:null, custoMedio:0, precoMin:0, precoMax:0 };
+        const sorted = [...withPrice].sort((a,b) => a.precoUnitario - b.precoUnitario);
+        const maisBarato = sorted[0];
+        const melhorQualidade = [...withPrice].sort((a,b) => (b.qualidade||0) - (a.qualidade||0))[0];
+        const maisRapido = [...withPrice].filter(f=>f.prazoEntrega>0).sort((a,b) => a.prazoEntrega - b.prazoEntrega)[0] || null;
+        const custoMedio = withPrice.reduce((s,f) => s + f.precoUnitario, 0) / withPrice.length;
+        const precoMin = sorted[0].precoUnitario;
+        const precoMax = sorted[sorted.length-1].precoUnitario;
+        // Recomendado = melhor relação qualidade/preço
+        const scored = withPrice.map(f => ({ f, score: ((f.qualidade||5)/10) / (f.precoUnitario/custoMedio) }));
+        scored.sort((a,b) => b.score - a.score);
+        const recomendado = scored[0] ? scored[0].f : maisBarato;
+        return { maisBarato, melhorQualidade, maisRapido, recomendado, custoMedio, precoMin, precoMax };
+      }
+
+      function statusChip(st) {
+        const colors = {ativo:'green',validado:'green',essencial:'gold',premium:'gold',sem_fornecedor:'red',desatualizado:'red',emergencia:'red',inativo:'muted',opcional:'muted',em_teste:'blue'};
+        return '<span class="ee-chip '+(colors[st]||'muted')+'">'+(STATUS_ITEM[st]||st)+'</span>';
+      }
+
+      // ═══════════════ DASHBOARD ═══════════════
+      function renderDashboard() {
+        const itens = item.itensOperacionais;
+        const totalItens = itens.length;
+        const totalForn = itens.reduce((s,i) => s + (i.fornecedores||[]).length, 0);
+        const semForn = itens.filter(i => !i.fornecedores || i.fornecedores.length === 0).length;
+        const desatualizado = itens.filter(i => i.status === 'desatualizado').length;
+        const catCounts = {};
+        itens.forEach(i => { catCounts[i.categoria] = (catCounts[i.categoria]||0) + 1; });
+        const topCat = Object.entries(catCounts).sort((a,b)=>b[1]-a[1])[0];
+
+        // Filter items
+        let filtered = [...itens];
+        if (filterCat) filtered = filtered.filter(i => i.categoria === filterCat);
+        if (filterStatus) filtered = filtered.filter(i => i.status === filterStatus);
+        if (searchTerm) { const s = searchTerm.toLowerCase(); filtered = filtered.filter(i => (i.nome||'').toLowerCase().includes(s) || (i.categoria||'').toLowerCase().includes(s)); }
+
+        wrap.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <div>
+              <div style="font-size:10px;text-transform:uppercase;letter-spacing:2px;color:#887a5e">ESTRUTURA DE EVENTOS · FLY ECOSSISTEMA</div>
+              <h2 style="color:#d4af37;margin:4px 0 0;font-size:22px">Central de Itens e Fornecedores</h2>
+            </div>
+            <div class="ee-hero">
+              <button class="apple-btn sm" id="ee-add-item">＋ Novo Item</button>
+              <button class="apple-btn ghost sm" id="ee-simular">📊 Simular Orçamento</button>
+            </div>
+          </div>
+          <div class="ee-dash">
+            <div class="ee-kpi"><div class="lbl">Itens</div><div class="val">${totalItens}</div><div class="sub">cadastrados</div></div>
+            <div class="ee-kpi"><div class="lbl">Fornecedores</div><div class="val">${totalForn}</div><div class="sub">vinculados</div></div>
+            <div class="ee-kpi"><div class="lbl">Sem Fornecedor</div><div class="val" style="color:${semForn?'#ff453a':'#34c759'}">${semForn}</div><div class="sub">itens órfãos</div></div>
+            <div class="ee-kpi"><div class="lbl">Desatualizados</div><div class="val" style="color:${desatualizado?'#ff9500':'#34c759'}">${desatualizado}</div><div class="sub">preço antigo</div></div>
+            <div class="ee-kpi"><div class="lbl">Categorias</div><div class="val">${Object.keys(catCounts).length}</div><div class="sub">${topCat ? topCat[0] : '—'}</div></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+            <input id="ee-search" placeholder="🔍 Buscar item…" value="${esc(searchTerm)}" style="flex:1;min-width:180px;background:#0d0b09;border:1px solid #2a2218;border-radius:8px;padding:8px 12px;color:#e8e0d0;font-size:13px">
+            <select id="ee-filter-cat" style="background:#0d0b09;border:1px solid #2a2218;border-radius:8px;padding:8px;color:#e8e0d0;font-size:12px">
+              <option value="">Todas Categorias</option>
+              ${CATEGORIAS_ITEM.map(c=>'<option value="'+esc(c)+'"'+(filterCat===c?' selected':'')+'>'+esc(c)+'</option>').join('')}
+            </select>
+            <select id="ee-filter-status" style="background:#0d0b09;border:1px solid #2a2218;border-radius:8px;padding:8px;color:#e8e0d0;font-size:12px">
+              <option value="">Todos Status</option>
+              ${Object.entries(STATUS_ITEM).map(([k,v])=>'<option value="'+k+'"'+(filterStatus===k?' selected':'')+'>'+esc(v)+'</option>').join('')}
+            </select>
+          </div>
+          ${filtered.length === 0
+            ? '<div class="ee-empty"><div class="ico">🏗️</div><h3>Nenhum item cadastrado</h3><p>Clique em "+ Novo Item" para começar.</p></div>'
+            : '<div style="overflow-x:auto"><table class="ee-table"><thead><tr><th>Item</th><th>Categoria</th><th>Unidade</th><th>Fornecedores</th><th>Mais Barato</th><th>Recomendado</th><th>Custo Médio</th><th>Status</th><th>Ações</th></tr></thead><tbody>'
+              + filtered.map(i => {
+                const comp = getComparisons(i);
+                return '<tr data-id="'+i.id+'" style="cursor:pointer" class="ee-row-item">'
+                  +'<td><strong>'+esc(i.nome||'—')+'</strong></td>'
+                  +'<td>'+esc(i.categoria||'—')+'</td>'
+                  +'<td>'+esc(i.unidade||'—')+'</td>'
+                  +'<td>'+(i.fornecedores||[]).length+'</td>'
+                  +'<td>'+(comp.maisBarato ? fmtBRL(comp.maisBarato.precoUnitario) : '—')+'</td>'
+                  +'<td>'+(comp.recomendado ? fmtBRL(comp.recomendado.precoUnitario) : '—')+'</td>'
+                  +'<td>'+(comp.custoMedio ? fmtBRL(comp.custoMedio) : '—')+'</td>'
+                  +'<td>'+statusChip(i.status||'ativo')+'</td>'
+                  +'<td><button class="apple-btn ghost sm ee-edit-item" data-id="'+i.id+'">✏️</button> <button class="apple-btn ghost sm ee-del-item" data-id="'+i.id+'" style="color:#ff453a">✕</button></td>'
+                  +'</tr>';
+              }).join('') + '</tbody></table></div>'
+          }`;
+
+        // ── Bind events ──
+        wrap.querySelector('#ee-add-item').addEventListener('click', () => openItemForm(null));
+        wrap.querySelector('#ee-simular').addEventListener('click', () => openSimulador());
+        wrap.querySelector('#ee-search').addEventListener('input', e => { searchTerm = e.target.value; render(); });
+        wrap.querySelector('#ee-filter-cat').addEventListener('change', e => { filterCat = e.target.value; render(); });
+        wrap.querySelector('#ee-filter-status').addEventListener('change', e => { filterStatus = e.target.value; render(); });
+        wrap.querySelectorAll('.ee-row-item').forEach(row => {
+          row.addEventListener('click', (e) => {
+            if (e.target.closest('.ee-edit-item') || e.target.closest('.ee-del-item')) return;
+            currentItemId = row.dataset.id;
+            currentView = 'detail';
+            render();
+          });
+        });
+        wrap.querySelectorAll('.ee-edit-item').forEach(b => {
+          b.addEventListener('click', (e) => { e.stopPropagation(); const it = item.itensOperacionais.find(x=>x.id===b.dataset.id); if(it) openItemForm(it); });
+        });
+        wrap.querySelectorAll('.ee-del-item').forEach(b => {
+          b.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!confirm('Remover item e todos os fornecedores vinculados?')) return;
+            item.itensOperacionais = item.itensOperacionais.filter(x=>x.id!==b.dataset.id);
+            saveData(); render();
+          });
+        });
+      }
+
+      // ═══════════════ ITEM DETAIL ═══════════════
+      function renderItemDetail() {
+        const it = item.itensOperacionais.find(x => x.id === currentItemId);
+        if (!it) { currentView = 'dashboard'; render(); return; }
+        const comp = getComparisons(it);
+        const forns = it.fornecedores || [];
+
+        wrap.innerHTML = `
+          <button class="ee-back-btn" id="ee-back">← Voltar para Lista</button>
+          <div class="ee-detail-head">
+            <div style="display:flex;justify-content:space-between;align-items:start">
+              <div>
+                <h3>${it.foto?'<img src="'+esc(it.foto)+'" style="width:40px;height:40px;border-radius:8px;object-fit:cover;vertical-align:middle;margin-right:8px">':''}${esc(it.nome)}</h3>
+                <div class="meta">
+                  <span>📁 ${esc(it.categoria||'Sem Categoria')}</span>
+                  <span>📏 ${esc(it.unidade||'Unidade')}</span>
+                  <span>${statusChip(it.status||'ativo')}</span>
+                  ${it.qtdPadrao ? '<span>📦 Qtd padrão: '+it.qtdPadrao+'</span>' : ''}
+                </div>
+                ${it.descricao ? '<p style="color:#887a5e;margin:8px 0 0;font-size:13px">'+esc(it.descricao)+'</p>' : ''}
+              </div>
+              <div style="display:flex;gap:6px">
+                <button class="apple-btn ghost sm" id="ee-edit-this">✏️ Editar</button>
+                <button class="apple-btn sm" id="ee-add-forn">＋ Fornecedor</button>
+              </div>
+            </div>
+          </div>
+          ${forns.length > 0 ? `
+          <div class="ee-section"><h4>Comparador Automático</h4>
+            <div class="ee-compare">
+              ${comp.maisBarato ? '<div class="ee-compare-card"><div class="tag" style="color:#34c759">💰 MAIS BARATO</div><div class="name">'+esc(comp.maisBarato.nome||comp.maisBarato.empresa||'—')+'</div><div class="price">'+fmtBRL(comp.maisBarato.precoUnitario)+'</div><div style="font-size:10px;color:#887a5e">Prazo: '+(comp.maisBarato.prazoEntrega||'?')+' dias · Qualidade: '+(comp.maisBarato.qualidade||'?')+'/10</div></div>' : ''}
+              ${comp.recomendado ? '<div class="ee-compare-card" style="border-color:rgba(212,175,55,.4)"><div class="tag" style="color:#d4af37">⭐ RECOMENDADO</div><div class="name">'+esc(comp.recomendado.nome||comp.recomendado.empresa||'—')+'</div><div class="price">'+fmtBRL(comp.recomendado.precoUnitario)+'</div><div style="font-size:10px;color:#887a5e">Prazo: '+(comp.recomendado.prazoEntrega||'?')+' dias · Qualidade: '+(comp.recomendado.qualidade||'?')+'/10</div></div>' : ''}
+              ${comp.melhorQualidade && comp.melhorQualidade.id !== comp.recomendado?.id ? '<div class="ee-compare-card"><div class="tag" style="color:#0a84ff">💎 PREMIUM</div><div class="name">'+esc(comp.melhorQualidade.nome||comp.melhorQualidade.empresa||'—')+'</div><div class="price">'+fmtBRL(comp.melhorQualidade.precoUnitario)+'</div><div style="font-size:10px;color:#887a5e">Prazo: '+(comp.melhorQualidade.prazoEntrega||'?')+' dias · Qualidade: '+(comp.melhorQualidade.qualidade||'?')+'/10</div></div>' : ''}
+              ${comp.maisRapido && comp.maisRapido.id !== comp.maisBarato?.id ? '<div class="ee-compare-card"><div class="tag" style="color:#ff9500">⚡ MAIS RÁPIDO</div><div class="name">'+esc(comp.maisRapido.nome||comp.maisRapido.empresa||'—')+'</div><div class="price">'+fmtBRL(comp.maisRapido.precoUnitario)+'</div><div style="font-size:10px;color:#887a5e">Prazo: '+(comp.maisRapido.prazoEntrega||'?')+' dias · Qualidade: '+(comp.maisRapido.qualidade||'?')+'/10</div></div>' : ''}
+            </div>
+            <div style="display:flex;gap:16px;font-size:12px;color:#887a5e;margin-top:8px">
+              <span>Custo Médio: <strong style="color:#e8e0d0">${fmtBRL(comp.custoMedio)}</strong></span>
+              <span>Mín: <strong style="color:#34c759">${fmtBRL(comp.precoMin)}</strong></span>
+              <span>Máx: <strong style="color:#ff453a">${fmtBRL(comp.precoMax)}</strong></span>
+            </div>
+          </div>` : ''}
+          <div class="ee-section"><h4>Fornecedores (${forns.length})</h4>
+            ${forns.length === 0
+              ? '<div class="ee-empty" style="padding:20px"><div class="ico">🏢</div><p>Nenhum fornecedor vinculado. Clique em "+ Fornecedor" para adicionar.</p></div>'
+              : '<div style="overflow-x:auto"><table class="ee-table"><thead><tr><th>Fornecedor</th><th>Empresa</th><th>Preço Unit.</th><th>Preço Pacote</th><th>Prazo</th><th>Qualidade</th><th>Confiab.</th><th>NF</th><th>Entrega</th><th>Cidade</th><th>Ações</th></tr></thead><tbody>'
+                + forns.map(f => {
+                  const isBest = comp.maisBarato && f.id === comp.maisBarato.id;
+                  const isRec = comp.recomendado && f.id === comp.recomendado.id;
+                  return '<tr'+(isBest?' style="background:rgba(52,199,89,.05)"':isRec?' style="background:rgba(212,175,55,.05)"':'')+'>'
+                    +'<td><strong>'+esc(f.nome||'—')+'</strong>'+(isBest?' <span class="ee-chip green">💰</span>':'')+(isRec?' <span class="ee-chip gold">⭐</span>':'')+'</td>'
+                    +'<td>'+esc(f.empresa||'—')+'</td>'
+                    +'<td>'+fmtBRL(f.precoUnitario)+'</td>'
+                    +'<td>'+(f.precoPacote ? fmtBRL(f.precoPacote) : '—')+'</td>'
+                    +'<td>'+(f.prazoEntrega ? f.prazoEntrega+' dias' : '—')+'</td>'
+                    +'<td>'+(f.qualidade ? f.qualidade+'/10' : '—')+'</td>'
+                    +'<td>'+(f.confiabilidade ? f.confiabilidade+'/10' : '—')+'</td>'
+                    +'<td>'+(f.notaFiscal ? '<span class="ee-chip green">Sim</span>' : '<span class="ee-chip muted">Não</span>')+'</td>'
+                    +'<td>'+(f.entrega ? '<span class="ee-chip green">Sim</span>' : '<span class="ee-chip muted">Não</span>')+'</td>'
+                    +'<td>'+esc(f.cidade||'—')+'</td>'
+                    +'<td><button class="apple-btn ghost sm ee-edit-forn" data-fid="'+f.id+'">✏️</button> <button class="apple-btn ghost sm ee-del-forn" data-fid="'+f.id+'" style="color:#ff453a">✕</button></td>'
+                    +'</tr>';
+                }).join('') + '</tbody></table></div>'
+            }
+          </div>`;
+
+        // ── Bind ──
+        wrap.querySelector('#ee-back').addEventListener('click', () => { currentView = 'dashboard'; currentItemId = null; render(); });
+        wrap.querySelector('#ee-edit-this').addEventListener('click', () => openItemForm(it));
+        wrap.querySelector('#ee-add-forn').addEventListener('click', () => openFornecedorItemForm(it, null));
+        wrap.querySelectorAll('.ee-edit-forn').forEach(b => {
+          b.addEventListener('click', () => { const f = forns.find(x=>x.id===b.dataset.fid); if(f) openFornecedorItemForm(it, f); });
+        });
+        wrap.querySelectorAll('.ee-del-forn').forEach(b => {
+          b.addEventListener('click', () => {
+            if (!confirm('Remover este fornecedor?')) return;
+            it.fornecedores = forns.filter(x=>x.id!==b.dataset.fid);
+            saveData(); render();
+          });
+        });
+      }
+
+      // ═══════════════ FORM: ITEM OPERACIONAL ═══════════════
+      function openItemForm(existing) {
+        const c = existing || {};
+        const isEdit = !!existing;
+        const ov = openModal(
+          '<div class="ee-modal-head"><h3>'+(isEdit?'Editar Item':'Novo Item Operacional')+'</h3><button class="ee-modal-close">✕</button></div>'
+          +'<div class="ee-modal-body"><div class="ee-form-grid">'
+          +'<label>Nome do Item<input id="ee-it-nome" value="'+esc(c.nome||'')+'"></label>'
+          +'<label>Categoria<select id="ee-it-cat">'+CATEGORIAS_ITEM.map(ct=>'<option value="'+esc(ct)+'"'+(c.categoria===ct?' selected':'')+'>'+esc(ct)+'</option>').join('')+'</select></label>'
+          +'<label class="full">Descrição<textarea id="ee-it-desc" rows="2">'+esc(c.descricao||'')+'</textarea></label>'
+          +'<label>Unidade de Medida<select id="ee-it-unid">'+UNIDADES.map(u=>'<option value="'+esc(u)+'"'+(c.unidade===u?' selected':'')+'>'+esc(u)+'</option>').join('')+'</select></label>'
+          +'<label>Quantidade Padrão<input type="number" id="ee-it-qtd" value="'+(c.qtdPadrao||0)+'"></label>'
+          +'<label>Essencial?<select id="ee-it-ess"><option value="false"'+(!c.essencial?' selected':'')+'>Não</option><option value="true"'+(c.essencial?' selected':'')+'>Sim</option></select></label>'
+          +'<label>Recorrente?<select id="ee-it-rec"><option value="false"'+(!c.recorrente?' selected':'')+'>Não</option><option value="true"'+(c.recorrente?' selected':'')+'>Sim</option></select></label>'
+          +'<label>Status<select id="ee-it-status">'+Object.entries(STATUS_ITEM).map(([k,v])=>'<option value="'+k+'"'+(c.status===k?' selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>'
+          +'<label>Tipos de Evento<input id="ee-it-tipos" value="'+esc((c.tiposEvento||[]).join(', '))+'" placeholder="Ex: Fly Cup, Coquetel"></label>'
+          +'<label class="full">Observações<textarea id="ee-it-obs" rows="2">'+esc(c.observacoes||'')+'</textarea></label>'
+          +_createImageUpload('ee-it-foto', c.foto||'', 'Foto de Referência')
+          +'</div></div>'
+          +'<div class="ee-modal-actions"><button class="apple-btn ghost" data-act="cancel">Cancelar</button><button class="apple-btn" data-act="save">Salvar Item</button></div>'
+        );
+        ov.querySelector('.ee-modal-close').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="cancel"]').addEventListener('click',()=>ov.remove());
+        _bindImageUpload(ov, 'ee-it-foto');
+        ov.querySelector('[data-act="save"]').addEventListener('click', () => {
+          const nome = ov.querySelector('#ee-it-nome').value.trim();
+          if (!nome) { alert('Nome é obrigatório'); return; }
+          const obj = {
+            id: c.id || newId(), nome,
+            categoria: ov.querySelector('#ee-it-cat').value,
+            descricao: ov.querySelector('#ee-it-desc').value.trim(),
+            unidade: ov.querySelector('#ee-it-unid').value,
+            qtdPadrao: Number(ov.querySelector('#ee-it-qtd').value)||0,
+            essencial: ov.querySelector('#ee-it-ess').value === 'true',
+            recorrente: ov.querySelector('#ee-it-rec').value === 'true',
+            status: ov.querySelector('#ee-it-status').value,
+            tiposEvento: ov.querySelector('#ee-it-tipos').value.split(',').map(s=>s.trim()).filter(Boolean),
+            observacoes: ov.querySelector('#ee-it-obs').value.trim(),
+            foto: ov.querySelector('#ee-it-foto').value || '',
+            fornecedores: c.fornecedores || [],
+            criadoEm: c.criadoEm || Date.now()
+          };
+          if (isEdit) { const i = item.itensOperacionais.findIndex(x=>x.id===c.id); if(i>=0) item.itensOperacionais[i]=obj; else item.itensOperacionais.push(obj); }
+          else item.itensOperacionais.push(obj);
+          saveData(); ov.remove(); render();
+        });
+      }
+
+      // ═══════════════ FORM: FORNECEDOR DO ITEM ═══════════════
+      function openFornecedorItemForm(itemOp, existing) {
+        const c = existing || {};
+        const isEdit = !!existing;
+        const ov = openModal(
+          '<div class="ee-modal-head"><h3>'+(isEdit?'Editar Fornecedor':'Novo Fornecedor p/ '+esc(itemOp.nome))+'</h3><button class="ee-modal-close">✕</button></div>'
+          +'<div class="ee-modal-body"><div class="ee-form-grid">'
+          +'<label>Nome do Fornecedor<input id="ee-fn-nome" value="'+esc(c.nome||'')+'"></label>'
+          +'<label>Empresa<input id="ee-fn-empresa" value="'+esc(c.empresa||'')+'"></label>'
+          +'<label>Contato Responsável<input id="ee-fn-contato" value="'+esc(c.contato||'')+'"></label>'
+          +'<label>Telefone / WhatsApp<input id="ee-fn-fone" value="'+esc(c.telefone||'')+'"></label>'
+          +'<label>Instagram<input id="ee-fn-insta" value="'+esc(c.instagram||'')+'"></label>'
+          +'<label>E-mail<input id="ee-fn-email" value="'+esc(c.email||'')+'"></label>'
+          +'<label>Cidade<input id="ee-fn-cidade" value="'+esc(c.cidade||'')+'"></label>'
+          +'<label>Área Atendida<input id="ee-fn-area" value="'+esc(c.area||'')+'"></label>'
+          +'<label>Preço Unitário (R$)<input type="number" id="ee-fn-punit" value="'+(c.precoUnitario||0)+'" step="0.01"></label>'
+          +'<label>Preço por Pacote (R$)<input type="number" id="ee-fn-ppac" value="'+(c.precoPacote||0)+'" step="0.01"></label>'
+          +'<label>Preço Mínimo (R$)<input type="number" id="ee-fn-pmin" value="'+(c.precoMinimo||0)+'" step="0.01"></label>'
+          +'<label>Prazo de Entrega (dias)<input type="number" id="ee-fn-prazo" value="'+(c.prazoEntrega||0)+'"></label>'
+          +'<label>Qualidade Percebida (1-10)<input type="number" id="ee-fn-qual" value="'+(c.qualidade||5)+'" min="1" max="10"></label>'
+          +'<label>Nota Interna (1-10)<input type="number" id="ee-fn-nota" value="'+(c.notaInterna||5)+'" min="1" max="10"></label>'
+          +'<label>Confiabilidade (1-10)<input type="number" id="ee-fn-conf" value="'+(c.confiabilidade||5)+'" min="1" max="10"></label>'
+          +'<label>Forma de Pagamento<input id="ee-fn-pgto" value="'+esc(c.formaPagamento||'')+'" placeholder="PIX, Boleto, Cartão…"></label>'
+          +'<label>Emite Nota Fiscal?<select id="ee-fn-nf"><option value="false"'+(!c.notaFiscal?' selected':'')+'>Não</option><option value="true"'+(c.notaFiscal?' selected':'')+'>Sim</option></select></label>'
+          +'<label>Entrega?<select id="ee-fn-entrega"><option value="false"'+(!c.entrega?' selected':'')+'>Não</option><option value="true"'+(c.entrega?' selected':'')+'>Sim</option></select></label>'
+          +'<label>Instala?<select id="ee-fn-instala"><option value="false"'+(!c.instala?' selected':'')+'>Não</option><option value="true"'+(c.instala?' selected':'')+'>Sim</option></select></label>'
+          +'<label>Retira?<select id="ee-fn-retira"><option value="false"'+(!c.retira?' selected':'')+'>Não</option><option value="true"'+(c.retira?' selected':'')+'>Sim</option></select></label>'
+          +'<label class="full">Observações<textarea id="ee-fn-obs" rows="2">'+esc(c.observacoes||'')+'</textarea></label>'
+          +_createImageUpload('ee-fn-foto', c.arquivo||'', 'Orçamento / Contrato')
+          +'</div></div>'
+          +'<div class="ee-modal-actions"><button class="apple-btn ghost" data-act="cancel">Cancelar</button><button class="apple-btn" data-act="save">Salvar Fornecedor</button></div>'
+        );
+        ov.querySelector('.ee-modal-close').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="cancel"]').addEventListener('click',()=>ov.remove());
+        _bindImageUpload(ov, 'ee-fn-foto');
+        ov.querySelector('[data-act="save"]').addEventListener('click', () => {
+          const nome = ov.querySelector('#ee-fn-nome').value.trim();
+          if (!nome) { alert('Nome é obrigatório'); return; }
+          const obj = {
+            id: c.id || newId(), nome,
+            empresa: ov.querySelector('#ee-fn-empresa').value.trim(),
+            contato: ov.querySelector('#ee-fn-contato').value.trim(),
+            telefone: ov.querySelector('#ee-fn-fone').value.trim(),
+            instagram: ov.querySelector('#ee-fn-insta').value.trim(),
+            email: ov.querySelector('#ee-fn-email').value.trim(),
+            cidade: ov.querySelector('#ee-fn-cidade').value.trim(),
+            area: ov.querySelector('#ee-fn-area').value.trim(),
+            precoUnitario: Number(ov.querySelector('#ee-fn-punit').value)||0,
+            precoPacote: Number(ov.querySelector('#ee-fn-ppac').value)||0,
+            precoMinimo: Number(ov.querySelector('#ee-fn-pmin').value)||0,
+            prazoEntrega: Number(ov.querySelector('#ee-fn-prazo').value)||0,
+            qualidade: Number(ov.querySelector('#ee-fn-qual').value)||5,
+            notaInterna: Number(ov.querySelector('#ee-fn-nota').value)||5,
+            confiabilidade: Number(ov.querySelector('#ee-fn-conf').value)||5,
+            formaPagamento: ov.querySelector('#ee-fn-pgto').value.trim(),
+            notaFiscal: ov.querySelector('#ee-fn-nf').value === 'true',
+            entrega: ov.querySelector('#ee-fn-entrega').value === 'true',
+            instala: ov.querySelector('#ee-fn-instala').value === 'true',
+            retira: ov.querySelector('#ee-fn-retira').value === 'true',
+            observacoes: ov.querySelector('#ee-fn-obs').value.trim(),
+            arquivo: ov.querySelector('#ee-fn-foto').value || '',
+            ultimaAtualizacao: Date.now(),
+            criadoEm: c.criadoEm || Date.now()
+          };
+          if (!Array.isArray(itemOp.fornecedores)) itemOp.fornecedores = [];
+          if (isEdit) { const i = itemOp.fornecedores.findIndex(x=>x.id===c.id); if(i>=0) itemOp.fornecedores[i]=obj; else itemOp.fornecedores.push(obj); }
+          else itemOp.fornecedores.push(obj);
+          saveData(); ov.remove(); render();
+        });
+      }
+
+      // ═══════════════ SIMULADOR DE ORÇAMENTO ═══════════════
+      function openSimulador() {
+        const itens = item.itensOperacionais.filter(i => (i.fornecedores||[]).length > 0);
+        if (itens.length === 0) { alert('Cadastre itens com fornecedores primeiro.'); return; }
+        const ov = openModal(
+          '<div class="ee-modal-head"><h3>📊 Simulador de Orçamento</h3><button class="ee-modal-close">✕</button></div>'
+          +'<div class="ee-modal-body">'
+          +'<p style="color:#887a5e;font-size:12px;margin-bottom:12px">Selecione os itens e quantidades para gerar 3 cenários de orçamento.</p>'
+          +'<div id="ee-sim-itens" style="max-height:40vh;overflow-y:auto">'
+          + itens.map(i => {
+            return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04)">'
+              +'<input type="checkbox" class="ee-sim-check" data-id="'+i.id+'">'
+              +'<span style="flex:1;color:#e8e0d0;font-size:13px">'+esc(i.nome)+' <span style="color:#887a5e">('+esc(i.unidade||'un')+')</span></span>'
+              +'<input type="number" class="ee-sim-qty" data-id="'+i.id+'" value="1" min="1" style="width:60px;background:#0d0b09;border:1px solid #2a2218;border-radius:6px;padding:6px;color:#e8e0d0;font-size:13px;text-align:center">'
+              +'</div>';
+          }).join('')
+          +'</div>'
+          +'<div id="ee-sim-result" style="margin-top:14px"></div>'
+          +'</div>'
+          +'<div class="ee-modal-actions"><button class="apple-btn ghost" data-act="cancel">Fechar</button><button class="apple-btn" data-act="calc">Calcular Orçamento</button></div>'
+        );
+        ov.querySelector('.ee-modal-close').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="cancel"]').addEventListener('click',()=>ov.remove());
+        ov.querySelector('[data-act="calc"]').addEventListener('click', () => {
+          let econom = 0, recom = 0, premium = 0;
+          const lines = [];
+          ov.querySelectorAll('.ee-sim-check:checked').forEach(chk => {
+            const id = chk.dataset.id;
+            const qty = Number(ov.querySelector('.ee-sim-qty[data-id="'+id+'"]').value) || 1;
+            const it = item.itensOperacionais.find(x=>x.id===id);
+            if (!it) return;
+            const comp = getComparisons(it);
+            const eVal = comp.maisBarato ? comp.maisBarato.precoUnitario * qty : 0;
+            const rVal = comp.recomendado ? comp.recomendado.precoUnitario * qty : 0;
+            const pVal = comp.melhorQualidade ? comp.melhorQualidade.precoUnitario * qty : 0;
+            econom += eVal; recom += rVal; premium += pVal;
+            lines.push('<tr><td>'+esc(it.nome)+'</td><td>'+qty+'</td><td>'+fmtBRL(eVal)+'</td><td>'+fmtBRL(rVal)+'</td><td>'+fmtBRL(pVal)+'</td></tr>');
+          });
+          if (lines.length === 0) { alert('Selecione pelo menos um item.'); return; }
+          const res = ov.querySelector('#ee-sim-result');
+          res.innerHTML = '<div style="overflow-x:auto"><table class="ee-table"><thead><tr><th>Item</th><th>Qtd</th><th style="color:#34c759">Econômico</th><th style="color:#d4af37">Recomendado</th><th style="color:#0a84ff">Premium</th></tr></thead><tbody>'
+            + lines.join('')
+            + '<tr style="border-top:2px solid rgba(212,175,55,.3)"><td colspan="2"><strong>TOTAL</strong></td><td><strong style="color:#34c759">'+fmtBRL(econom)+'</strong></td><td><strong style="color:#d4af37">'+fmtBRL(recom)+'</strong></td><td><strong style="color:#0a84ff">'+fmtBRL(premium)+'</strong></td></tr>'
+            + '</tbody></table></div>';
+        });
+      }
+
+      // ── Initial render ──
+      render();
+    }
+
+    // ── ESTRUTURA EVENTOS: cross-module API ──
+    (function() {
+      const findEstruturaItems = function() {
+        const out = [];
+        const years = ['ECOSSISTEMA FLY','ANO 2','ANO 3','ANO 4','ANO 5','ANO 6','ANO 7'];
+        years.forEach(y => {
+          const topics = JSON.parse(localStorage.getItem('fly_topics_' + y) || '{}');
+          Object.keys(topics).forEach(k => {
+            const t = topics[k]; if (!t || !t.items) return;
+            t.items.forEach((it,idx) => {
+              if (it && it.format === 'estrutura_eventos') out.push({topic:y,item:it,idx});
+            });
+          });
+        });
+        return out;
+      };
+      function getItens() { const r=findEstruturaItems(); return r.length?r[0].item.itensOperacionais||[]:[] }
+      function findItem(nome) { const n=nome.toLowerCase(); return getItens().find(i=>(i.nome||'').toLowerCase().includes(n)); }
+      function summary() {
+        const itens=getItens();
+        const totalForn=itens.reduce((s,i)=>s+(i.fornecedores||[]).length,0);
+        return {totalItens:itens.length,totalFornecedores:totalForn,semFornecedor:itens.filter(i=>!(i.fornecedores||[]).length).length};
+      }
+      window.__flyEstruturaEventos = { itens:getItens, findItem, summary, findEstruturaItems };
+    })();
+
+    /* ============================================================
        WELCOME EVENT FLY
        Evento pré-viagem · Apresentação · Clientes · Cronograma
        Loja Fly · Custos · Fornecedores · Equipe · Montagem
@@ -24778,7 +25272,7 @@
       it.id = it.id || base.id;
       it.categoria = it.categoria || '';
       it.folder = it.folder || '';
-      it.format = ['pacotes', 'presskit', 'hierarchy', 'bases', 'sellers', 'influencers', 'metas', 'operacoes', 'atracoes', 'hospedagem', 'comunidade', 'alimentacao', 'transporte', 'welcome_event', 'default'].includes(it.format) ? it.format : 'default';
+      it.format = ['pacotes', 'presskit', 'hierarchy', 'bases', 'sellers', 'influencers', 'metas', 'operacoes', 'atracoes', 'hospedagem', 'comunidade', 'alimentacao', 'transporte', 'welcome_event', 'estrutura_eventos', 'default'].includes(it.format) ? it.format : 'default';
       it.descricao = it.descricao || '';
       it.inclui = Array.isArray(it.inclui) ? it.inclui : [];
       it.publico = it.publico || '';
@@ -30124,6 +30618,9 @@
         const isWelcomeEvent = (currentTopic && currentTopic.key === 'PRODUTOS' && upper === 'WELCOME EVENT');
         if (isWelcomeEvent && it.format !== 'welcome_event') { it.format = 'welcome_event'; try { saveData(); } catch (e) {} }
 
+        const isEstruturaEventos = (upper.includes('FORNECEDORES E ITENS') || upper.includes('ESTRUTURA DE EVENTOS'));
+        if (isEstruturaEventos && it.format !== 'estrutura_eventos') { it.format = 'estrutura_eventos'; try { saveData(); } catch (e) {} }
+
         // Despacho por format
         if (it.format === 'hierarchy' || isLegacyHierarchy) {
           renderHierarchyItemView(it, topicData, idx);
@@ -30192,6 +30689,11 @@
         }
         if (it.format === 'welcome_event') {
           renderWelcomeEventFlyItemView(it, topicData, idx);
+          switchTo('item');
+          return;
+        }
+        if (it.format === 'estrutura_eventos') {
+          renderEstruturaEventosItemView(it, topicData, idx);
           switchTo('item');
           return;
         }
@@ -31087,6 +31589,14 @@
                 <div class="format-ico">🎪</div>
                 <div class="format-name">Welcome Event <span class="format-badge">EVENT</span></div>
                 <div class="format-desc">Evento pré-viagem · apresentação · clientes · montagem · custos · fornecedores · equipe · upsells · James</div>
+              </div>
+            </label>
+            <label class="format-opt ${it.format === 'estrutura_eventos' ? 'active' : ''}">
+              <input type="radio" name="m_format" value="estrutura_eventos" ${it.format === 'estrutura_eventos' ? 'checked' : ''}>
+              <div class="format-card estrutura_eventos">
+                <div class="format-ico">🏗️</div>
+                <div class="format-name">Estrutura de Eventos <span class="format-badge">OPS</span></div>
+                <div class="format-desc">Central de itens · fornecedores · custos · comparador · orçamento automático · almoxarifado inteligente</div>
               </div>
             </label>
           </div>
