@@ -205,6 +205,7 @@ export class FlyWarSpaceTimeline {
     this.detailTitle = this.detailOverlay.querySelector('.fly-detail__title');
     this.detailPeriod = this.detailOverlay.querySelector('.fly-detail__period');
     this.detailBack = this.detailOverlay.querySelector('.fly-detail__back');
+    this.detailOrbit = this.detailOverlay.querySelector('.fly-detail__orbit');
     this.topicButtons = [...this.detailOverlay.querySelectorAll('.fly-topic')];
     this.detailBack.addEventListener('click', () => this.exitFocus());
     this.topicButtons.forEach((button) => {
@@ -271,8 +272,34 @@ export class FlyWarSpaceTimeline {
   }
 
   getFocusCameraTarget(earth) {
+    // A Terra aberta fica no centro do anel dos 8 tópicos (.fly-detail__orbit).
+    // O anel fica um pouco abaixo do meio da tela (52%, 53% no celular, 54% em
+    // telas grandes), então a câmera mira um pouco acima da Terra, na medida
+    // exata pra ela descer até o centro do anel.
     const base = earth.group.userData.basePosition;
-    return new THREE.Vector3(base.x, base.y - earth.radius * 0.02, base.z);
+    const cameraPosition = this.getFocusCameraPosition(earth);
+    const depth = Math.max(0.001, cameraPosition.z - base.z);
+    const halfFov = THREE.MathUtils.degToRad(this.camera?.fov || 43) / 2;
+    const earthAngle = Math.atan2(base.y - cameraPosition.y, depth);
+    const ndcY = 1 - 2 * this.getDetailOrbitCenterFraction();
+    const targetAngle = earthAngle - Math.atan(ndcY * Math.tan(halfFov));
+    return new THREE.Vector3(base.x, cameraPosition.y + depth * Math.tan(targetAngle), base.z);
+  }
+
+  getDetailOrbitCenterFraction() {
+    // Altura do centro do anel, de 0 (topo da tela) a 1 (rodapé), lida do CSS
+    // de verdade (inclui os ajustes de celular e de telas grandes).
+    const width = this.width || window.innerWidth || 1280;
+    const height = this.height || window.innerHeight || 720;
+    const fallback = !this.isMobile && width >= 1440 ? 0.54 : 0.52;
+    if (!this.detailOrbit) return fallback;
+
+    const top = String(window.getComputedStyle(this.detailOrbit).top || '').trim();
+    const value = Number.parseFloat(top);
+    if (!Number.isFinite(value)) return fallback;
+
+    const fraction = top.endsWith('%') ? value / 100 : value / height;
+    return THREE.MathUtils.clamp(fraction, 0.35, 0.7);
   }
 
   getViewportProfile() {
@@ -320,7 +347,26 @@ export class FlyWarSpaceTimeline {
   getFocusEarthScale(earth) {
     const profile = this.getViewportProfile();
     const goldTrim = earth?.variant === 'gold' ? 0.96 : 1;
-    return profile.focusScale * goldTrim;
+    const designScale = profile.focusScale * goldTrim;
+    const ringFitScale = this.getRingFitEarthScale(earth);
+    return ringFitScale > 0 ? Math.min(designScale, ringFitScale) : designScale;
+  }
+
+  getRingFitEarthScale(earth) {
+    // Em telas mais baixas o anel encolhe (pra não encostar no título nem no
+    // dock). A Terra encolhe junto, pra caber no círculo de dentro do anel com
+    // a mesma folga das telas grandes: raio da Terra = 52% do raio do anel.
+    if (!earth?.radius || !this.detailOrbit || !this.camera) return 0;
+
+    const ringDiameter = Number.parseFloat(window.getComputedStyle(this.detailOrbit).width);
+    const height = this.height || window.innerHeight || 720;
+    if (!Number.isFinite(ringDiameter) || ringDiameter <= 0) return 0;
+
+    const globeRadiusPx = ringDiameter * 0.26;
+    const distance = this.getFocusCameraPosition(earth).distanceTo(earth.group.userData.basePosition);
+    const halfFov = THREE.MathUtils.degToRad(this.camera.fov || 43) / 2;
+    const angularRadius = Math.atan((globeRadiusPx * 2 * Math.tan(halfFov)) / height);
+    return (distance * Math.sin(angularRadius)) / earth.radius;
   }
 
   setOverviewZoom(value) {
