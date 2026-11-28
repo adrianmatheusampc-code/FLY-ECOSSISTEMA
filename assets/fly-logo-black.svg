@@ -1,20 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 90" preserveAspectRatio="xMidYMid meet">
-  <defs>
-    <clipPath id="flywingblk">
-      <polygon points="135,2 252,2 252,88"/>
-    </clipPath>
-  </defs>
-  <g fill="#000">
-    <!-- FLY text -->
-    <text x="0" y="76" font-family="'Arial Black', 'Helvetica Neue', Arial, sans-serif" font-size="86" font-weight="900" letter-spacing="-2">FLY</text>
-    <!-- Wing: striped right-triangle -->
-    <g clip-path="url(#flywingblk)">
-      <rect x="130" y="2"  width="125" height="9"/>
-      <rect x="130" y="16" width="125" height="9"/>
-      <rect x="130" y="30" width="125" height="9"/>
-      <rect x="130" y="44" width="125" height="9"/>
-      <rect x="130" y="58" width="125" height="9"/>
-      <rect x="130" y="72" width="125" height="9"/>
-    </g>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1578 338" preserveAspectRatio="xMidYMid meet" role="img" aria-label="FLY">
+  <path fill="#000000" fill-rule="evenodd" d="M966 68L969 71L977 75L1001 91L1029 112L1051 131L1084 165L1086 166L1113 199L1133 229L1152 265L1152 267L1156 274L1156 276L1162 289L1163 294L1164 294L1266 230L1166 230L1155 213L1157 210L1297 210L1317 197L1322 195L1325 192L1333 188L1336 185L1341 183L1341 182L1134 182L1120 165L1121 163L1372 163L1416 135L1092 135L1073 118L1074 116L1447 116L1474 98L1482 94L1485 91L1490 89L1490 88L1036 88L1011 71L1012 69L1521 69L1558 45L1566 41L966 41ZM559 41L705 194L705 291L706 292L791 292L791 194L933 41L837 41L751 133L739 122L665 41ZM331 41L331 295L611 295L611 233L419 233L417 231L417 41ZM10 41L10 294L11 295L96 295L96 195L97 194L292 194L292 137L291 136L97 136L96 135L96 99L97 98L297 98L297 41Z"/>
 </svg>
