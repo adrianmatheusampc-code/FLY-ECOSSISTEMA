@@ -12,7 +12,7 @@ const DETAIL_TOPICS = [
   { id: 'sustentabilidade', label: 'SUSTENTABILIDADE', className: 'topic--sustainability' },
   { id: 'marketing', label: 'MARKETING', className: 'topic--marketing' },
   { id: 'projetos', label: 'PROJETOS', className: 'topic--projects' },
-  { id: 'parceiros', label: 'PARCEIROS ESTRATEGICOS', className: 'topic--partners' },
+  { id: 'parceiros', label: 'PARCEIROS ESTRATÉGICOS', className: 'topic--partners' },
   { id: 'rede', label: 'REDE COMERCIAL', className: 'topic--network' },
   { id: 'comunidade', label: 'COMUNIDADE', className: 'topic--community' }
 ];
@@ -589,7 +589,7 @@ export class FlyWarSpaceTimeline {
   updateDetailCopy(earth) {
     const isFly = earth.label === 'FLY';
     this.detailTitle.textContent = isFly ? 'ECOSSISTEMA FLY' : `ANO ${earth.label}`;
-    this.detailPeriod.textContent = isFly ? 'SET 2025 — ABR 2026' : `${earth.label} — EXPANSAO GLOBAL`;
+    this.detailPeriod.textContent = isFly ? 'SET 2025 — ABR 2026' : `${earth.label} — EXPANSÃO GLOBAL`;
   }
 
   selectTopic(topicId, shouldNotify = true) {
