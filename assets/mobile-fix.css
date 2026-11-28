@@ -238,3 +238,81 @@ body:has(#gridView:not(.hidden) #flyTimelineLandingMount.is-3d-detail) #james-co
     transform: translateX(-50%);
   }
 }
+
+/* =====================================================================
+   BARRA DE BAIXO — em telas de até ~1400px o selo SINCRONIZADO (canto
+   esquerdo) ficava em cima do dock, e os botões do dock (do PDF ao
+   DESKTOP) passavam pra fora da moldura. Aqui o dock cabe na moldura,
+   o selo fica compacto e o zoom das Terras não encosta em nada.
+   ===================================================================== */
+@media (min-width: 1180px) {
+  /* Telas largas: a moldura do dock acompanha os botões (antes cortava
+     em 760px e os botões das pontas ficavam pra fora). */
+  body .utility-dock {
+    max-width: min(calc(100vw - 360px), 820px);
+  }
+}
+
+@media (min-width: 701px) and (max-width: 1179px) {
+  /* Telas médias: PDF, APRESENTAÇÃO, TURMAS e DESKTOP ficam só com o
+     ícone (o nome aparece ao passar o mouse). DEMO e COCKPIT continuam
+     escritos. */
+  .utility-dock .prt-lbl,
+  .utility-dock .pt-lbl,
+  .utility-dock .tb-lbl,
+  .utility-dock .vm-lbl {
+    display: none;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 889px) {
+  /* Tablets: se ainda não couber, o dock rola pro lado dentro da moldura,
+     em vez de passar por baixo do selo e do James. */
+  body .utility-dock {
+    justify-content: flex-start;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  body .utility-dock::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (min-width: 701px) and (max-width: 1399px) {
+  /* Selo compacto: só a bolinha e o status, sem o "☁ JAMES · NUVEM". */
+  .sync-status {
+    max-width: 160px;
+    letter-spacing: 1px;
+  }
+
+  .sync-status .sync-action {
+    display: none;
+  }
+
+  .sync-status .sync-msg {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 701px) {
+  /* Zoom das Terras (e os controles de texto do admin) um pouco mais
+     altos, sem encostar no dock. */
+  #gridView.has-3d-landing .fly-timeline-zoom-controls {
+    bottom: clamp(80px, 8.5vh, 100px);
+  }
+
+  #gridView.has-3d-landing .fly-timeline-admin-controls {
+    bottom: clamp(130px, 14.5vh, 156px);
+  }
+
+  /* Logo novo da FLY no topo: é mais largo que o antigo, então ganha um
+     pouco mais de espaço (o limite era 180px). */
+  #brandLogo img {
+    max-width: min(240px, 44vw) !important;
+  }
+}
