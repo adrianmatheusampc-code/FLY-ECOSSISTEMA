@@ -148,3 +148,93 @@
     font-size: 8px !important;
   }
 }
+
+/* =====================================================================
+   TERRA ABERTA — encaixe da tela de uma Terra aberta (as 7 Terras dos
+   7 ANOS) dentro do app.
+
+   O componente 3D vem do bundle fly-timeline-landing. Aqui só ajustamos
+   o que ele divide com o app — cabeçalho (logo + ECOSSISTEMA FLY),
+   ícones fixos do canto e dock de baixo — pra nada ficar por cima de nada.
+   ===================================================================== */
+
+/* "A FLY COMPANY +" repete a marca que o cabeçalho já mostra
+   ("ECOSSISTEMA FLY") e ficava em cima dela. */
+#gridView.has-3d-landing .fly-detail__kicker {
+  display: none;
+}
+
+#gridView.has-3d-landing .fly-detail__title {
+  margin-top: 0;
+}
+
+/* Painel de debug do James ("JAMES · VENDO A TELA"): some enquanto uma
+   Terra está aberta na tela (cobria PRODUTOS e, no celular, a Terra quase
+   toda) e volta sozinho quando você sai dela ou entra num tópico. */
+body:has(#gridView:not(.hidden) #flyTimelineLandingMount.is-3d-detail) #james-context-debug {
+  display: none !important;
+}
+
+@media (min-width: 721px) {
+  /* VOLTAR no mesmo lugar do VOLTAR das outras telas do app: abaixo dos
+     ícones do canto (Cofre e Central de Expansões), e não atrás deles. */
+  #gridView.has-3d-landing .fly-detail__back {
+    top: 70px;
+    left: 28px;
+  }
+
+  /* Ano e período logo abaixo do logo + "ECOSSISTEMA FLY". */
+  #gridView.has-3d-landing .fly-detail__center {
+    top: 88px;
+  }
+
+  /* O anel dos 8 tópicos encolhe em telas mais baixas, pra COMUNIDADE
+     (em cima) não encostar no período do ano e PROJETOS (embaixo) não
+     ficar atrás do dock, e em telas estreitas, pra SUSTENTABILIDADE e os
+     nomes da esquerda não saírem da tela. O centro do anel continua a 52%
+     da altura. */
+  #gridView.has-3d-landing .fly-detail__orbit {
+    width: max(360px, min(var(--fly-detail-orbit-size, 510px), calc((52vh - 153px) / 0.58), calc((48vh - 105px) / 0.55), calc(100vw - 256px)));
+    width: max(360px, min(var(--fly-detail-orbit-size, 510px), calc((52dvh - 153px) / 0.58), calc((48dvh - 105px) / 0.55), calc(100vw - 256px)));
+  }
+}
+
+@media (min-width: 1440px) {
+  /* Telas grandes: o centro do anel fica a 54% da altura. */
+  #gridView.has-3d-landing .fly-detail__orbit {
+    width: max(360px, min(var(--fly-detail-orbit-size, 590px), calc((54vh - 153px) / 0.58), calc((46vh - 105px) / 0.55), calc(100vw - 256px)));
+    width: max(360px, min(var(--fly-detail-orbit-size, 590px), calc((54dvh - 153px) / 0.58), calc((46dvh - 105px) / 0.55), calc(100vw - 256px)));
+  }
+}
+
+@media (max-width: 720px) {
+  /* Celular: igual às outras telas do app — com a Terra aberta, os ícones
+     do topo saem e o VOLTAR fica sozinho no canto. */
+  body:has(#gridView:not(.hidden) #flyTimelineLandingMount.is-3d-detail) .cofre-trigger,
+  body:has(#gridView:not(.hidden) #flyTimelineLandingMount.is-3d-detail) .fly-exp-trigger,
+  body:has(#gridView:not(.hidden) #flyTimelineLandingMount.is-3d-detail) .fly-sync-indicator,
+  body:has(#gridView:not(.hidden) #flyTimelineLandingMount.is-3d-detail) .fly-mem-bar {
+    display: none !important;
+  }
+
+  #gridView.has-3d-landing .fly-detail__back {
+    top: max(12px, env(safe-area-inset-top));
+    left: 12px;
+  }
+
+  /* SUSTENTABILIDADE é o nome mais comprido e saía pela direita da tela:
+     no celular ele fica centralizado embaixo do seu ponto no anel. */
+  #gridView.has-3d-landing .topic--sustainability {
+    left: 100%;
+    top: calc(50% + 12px);
+    padding: 6px 0;
+    transform: translateX(-50%);
+    text-align: center;
+  }
+
+  #gridView.has-3d-landing .topic--sustainability::before {
+    left: 50%;
+    top: -19px;
+    transform: translateX(-50%);
+  }
+}
