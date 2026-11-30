@@ -26580,6 +26580,29 @@
         item[key][migKey] = true;
         try { saveData(); } catch (e) {}
       }
+      // Roteiro oficial do Dubai Explorer (corrigido pelo Pedro em 30/11/2026).
+      // Troca UMA vez o roteiro antigo (Novotel / "Mesquita & Abu Dhabi") pelo
+      // novo. Se o roteiro já tiver sido mudado depois, não mexe.
+      const rotKey = '__roteiroExplorerV2';
+      const nomePacote = ((item.name || '') + ' ' + ((item[key].produto && item[key].produto.nome) || '')).toUpperCase();
+      if (!item[key][rotKey] && nomePacote.includes('EXPLORER') &&
+          item[key].operacao && Array.isArray(item[key].operacao.roteiro)) {
+        const rotAtual = JSON.stringify(item[key].operacao.roteiro);
+        if (rotAtual.includes('Novotel Al Barsha') || rotAtual.includes('Mesquita & Abu Dhabi')) {
+          item[key].operacao.roteiro = [
+            { dia: 1, hora: '01:30', titulo: 'Saída do Brasil', desc: 'Saída do Brasil à 01:30 · Chegada em Dubai às 23h.' },
+            { dia: 2, hora: '09:00', titulo: 'Burj Al Arab & Burj Khalifa', desc: 'Café da manhã no hotel · Jet ski no Burj Al Arab · Kite Beach · Show das Águas · Subida ao Burj Khalifa · Dubai Mall.' },
+            { dia: 3, hora: '09:00', titulo: 'Museu do Futuro & Aquaventure', desc: 'Café da manhã no hotel · Museu do Futuro · Aquaventure · Bluewaters · Meydan Bridge.' },
+            { dia: 4, hora: '09:00', titulo: 'Gold Souk & Deserto', desc: 'Café da manhã no hotel · Gold Souk · Deserto · Jantar no acampamento.' },
+            { dia: 5, hora: '09:00', titulo: 'The View at The Palm & Global Village', desc: 'Café da manhã no hotel · The View at The Palm · Dubai Marina · JBR · Storm Coaster (Dubai Hills Mall) · Global Village.' },
+            { dia: 6, hora: '09:00', titulo: 'Abu Dhabi & Mesquita', desc: 'Café da manhã no hotel · Almoço · Mesquita · Abu Dhabi · Dark Room.' },
+            { dia: 7, hora: '10:00', titulo: 'Compras & Dinner Cruise', desc: 'Café da manhã no hotel · Dia livre para compras · Gift Village · Dinner Cruise ou iate em grupo.' },
+            { dia: 8, hora: 'variável', titulo: 'Volta para o Brasil', desc: '' }
+          ];
+          item[key][rotKey] = true;
+          try { saveData(); } catch (e) {}
+        }
+      }
       return item[key];
     }
     function saveDubaiExplorer() { try { saveData(); } catch (e) {} }
