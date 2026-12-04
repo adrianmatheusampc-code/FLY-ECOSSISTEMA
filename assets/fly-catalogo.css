@@ -2,23 +2,33 @@
    FLY · APP FLY — catálogo do Fly App no Ecossistema.
    Usa o visual da aba Clientes (classes .fcl-*); aqui fica só o que é
    do catálogo: abas, lista de passeios, margem, pacotes e editores.
+   Aparece dentro do produto APP (Produtos → APP) e em tela cheia.
    ===================================================================== */
 
-body.present-mode .fly-app-btn { display: none !important; }
-
-/* O dock ganhou o botão APP FLY. No computador a moldura acompanha os botões (até o
-   limite de largura) em vez de espremer e cortar as pontas; de 1400px para cima,
-   APRESENTAÇÃO fica só com o ícone; de 881 a 1279px, CLIENTES e APP FLY ficam só com o
-   ícone (o nome aparece ao passar o mouse). */
+/* No computador, a moldura do dock acompanha os botões (até o limite de largura)
+   em vez de espremer e cortar as pontas. */
 @media (min-width: 881px) {
   body .utility-dock { width: max-content; }
 }
-@media (min-width: 1400px) {
-  .utility-dock .pt-lbl { display: none; }
-}
-@media (min-width: 881px) and (max-width: 1279px) {
-  .utility-dock .fly-cli-btn .cl-lbl { display: none; }
-}
+
+/* ---------- janelas e avisos: ficam direto na página ---------- */
+.fcl.fct-fora { display: contents; position: static; inset: auto; z-index: auto; background: none; animation: none; }
+
+/* ---------- dentro do produto APP (Produtos → APP) ---------- */
+.fcl.fct--embutido { position: relative; inset: auto; z-index: auto; display: block; min-height: 420px; background: none; animation: none; }
+.fct--embutido .fcl__tela { display: block; }
+.fct--embutido .fcl__scroll { overflow: visible; padding: 0 0 40px; }
+.fct--embutido .fct-barra { padding: 0 0 16px; border-bottom: 0; }
+.fct--embutido .fcl-login { padding: 24px 0 40px; }
+.fct--embutido .fcl-carregando { padding: 70px 0; }
+.fct--embutido .fcl-vazio { padding: 50px 20px; }
+.fct-emb-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin: -6px 0 18px; }
+.fct-emb-topo__txt { font-size: 12px; color: var(--mut); letter-spacing: 0.2px; }
+.fct-emb-topo__acoes { display: flex; gap: 8px; }
+.hub-tabs .fct-hubsep { align-self: center; width: 1px; height: 22px; margin: 0 6px; background: rgba(245, 184, 66, 0.35); }
+.hub-tab.fct-hubtab { color: rgba(255, 224, 153, 0.72); }
+.hub-tab.fct-hubtab:hover { color: #fff; }
+.hub-tab.fct-hubtab.active { color: var(--gold-bright, #ffd27a); }
 
 /* ---------- abas ---------- */
 .fct-abas {
