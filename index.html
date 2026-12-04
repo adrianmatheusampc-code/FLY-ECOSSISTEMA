@@ -31778,6 +31778,11 @@
       pDocs.innerHTML = docsHtml;
       hub.appendChild(pDocs);
 
+      // Produto APP: passeios, pacotes, fornecedores e preços do Fly App ficam como abas desta página (assets/fly-catalogo.js).
+      if (currentTopic && currentTopic.key === 'PRODUTOS' && /^(APP|APP FLY|FLY APP|APLICATIVO)$/.test(String(it.name || '').trim().toUpperCase()) && window.__flyCatalogo && window.__flyCatalogo.noProduto) {
+        try { window.__flyCatalogo.noProduto(hub); } catch (e) { console.warn('[FLY App] produto APP:', e); }
+      }
+
       itemView.appendChild(hub);
 
       currentView = 'item';
