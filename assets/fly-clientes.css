@@ -426,6 +426,18 @@ a.fcl-chip:hover { border-color: rgba(245, 184, 66, 0.6); color: var(--g2); }
 .fcl-status--ok { background: rgba(143, 173, 255, 0.14); color: #b8cbff; }
 .fcl-status--espera { background: rgba(255, 255, 255, 0.08); color: var(--mut); }
 .fcl-status--cancel { background: rgba(255, 107, 107, 0.14); color: #ff9b9b; }
+/* viagem no Fly App: liberada (pago/parcial) ou aguardando pagamento */
+.fcl-app { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: 14px; font-size: 13px; line-height: 1.45; }
+.fcl-app__ico { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 900; }
+.fcl-app__txt { flex: 1 1 220px; }
+.fcl-app b { font-weight: 800; }
+.fcl-app--ok { background: rgba(120, 220, 160, 0.07); border: 1px solid rgba(120, 220, 160, 0.22); color: #c9f2d6; }
+.fcl-app--ok .fcl-app__ico { background: rgba(120, 220, 160, 0.18); color: #9be7b5; }
+.fcl-app--espera { background: rgba(255, 180, 80, 0.07); border: 1px solid rgba(255, 180, 80, 0.3); color: #ffe0b0; }
+.fcl-app--espera .fcl-app__ico { background: rgba(255, 180, 80, 0.16); }
+.fcl-dica { display: block; margin-top: 8px; font-size: 12px; line-height: 1.45; color: var(--mut); }
+.fcl-dica b { color: var(--ink); }
+.fcl-form__intro { margin: -4px 0 16px; color: var(--mut); font-size: 13px; line-height: 1.5; }
 .fcl-viagem__grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
 .fcl-campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .fcl-campo span { font-size: 10px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: var(--mut); }
