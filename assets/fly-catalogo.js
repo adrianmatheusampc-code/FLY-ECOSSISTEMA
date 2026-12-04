@@ -6,6 +6,9 @@
 // o câmbio/adicionais. Tudo fica no banco do Fly App (o "cérebro"): só
 // a equipe (admin/ops) edita, e preço de compra e fornecedores nunca vão
 // para o app do cliente. Usa o mesmo login da aba Clientes.
+//
+// Aparece dentro do produto APP (Produtos → APP), como abas da página, e
+// também em tela cheia quando aberto pela aba Clientes.
 // =====================================================================
 (function () {
   'use strict';
@@ -186,8 +189,10 @@
   // ------------------------------------------------------------------
   // estado e montagem
   // ------------------------------------------------------------------
-  const S = { view: 'login', aba: 'passeios', dados: null, carregou: false, q: '', cat: '', arquivados: false, precoRapido: null, edit: null, selNovo: null };
-  let raiz = null, tela = null, camada = null, camada2 = null, toastEl = null, toastTimer = 0, resposta2 = null;
+  const S = { view: 'login', aba: 'passeios', dados: null, carregou: false, q: '', cat: '', arquivados: false, precoRapido: null, edit: null, selNovo: null,
+    modo: 'tela', painel: null, abasHub: null };
+  let raiz = null, fora = null, tela = null, camada = null, camada2 = null, toastEl = null, toastTimer = 0, resposta2 = null;
+  const noProdutoAgora = () => S.modo === 'produto';
 
   const ICONE_BUSCA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
   const ICONE_SAIR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg>';
@@ -200,18 +205,27 @@
     raiz.hidden = true;
     raiz.setAttribute('role', 'dialog');
     raiz.setAttribute('aria-label', 'App Fly: passeios, pacotes e preços');
-    raiz.innerHTML = '<div class="fcl__tela"></div><div class="fcl-camada" data-camada="1" hidden></div><div class="fcl-camada fct-camada2" data-camada="2" hidden></div><div class="fcl-toast" role="status" aria-live="polite"></div>';
+    raiz.innerHTML = '<div class="fcl__tela"></div>';
     document.body.appendChild(raiz);
+    // Janelas e avisos ficam fora da tela, direto na página: funcionam igual em tela cheia e dentro do produto APP.
+    fora = document.createElement('div');
+    fora.className = 'fcl fct fct-fora';
+    fora.innerHTML = '<div class="fcl-camada" data-camada="1" hidden></div><div class="fcl-camada fct-camada2" data-camada="2" hidden></div><div class="fcl-toast" role="status" aria-live="polite"></div>';
+    document.body.appendChild(fora);
     tela = raiz.querySelector('.fcl__tela');
-    camada = raiz.querySelector('[data-camada="1"]');
-    camada2 = raiz.querySelector('[data-camada="2"]');
-    toastEl = raiz.querySelector('.fcl-toast');
-    raiz.addEventListener('click', aoClicar);
-    raiz.addEventListener('input', aoDigitar);
-    raiz.addEventListener('change', aoMudar);
-    raiz.addEventListener('submit', aoEnviar);
-    document.addEventListener('keydown', aoTeclar);
+    camada = fora.querySelector('[data-camada="1"]');
+    camada2 = fora.querySelector('[data-camada="2"]');
+    toastEl = fora.querySelector('.fcl-toast');
+    [raiz, fora].forEach((el) => {
+      el.addEventListener('click', aoClicar);
+      el.addEventListener('input', aoDigitar);
+      el.addEventListener('change', aoMudar);
+      el.addEventListener('submit', aoEnviar);
+    });
+    // Fase de captura: o Esc que fecha uma janela daqui não chega no Esc do site (que volta uma tela).
+    window.addEventListener('keydown', aoTeclar, true);
   }
+  const dentro = (el) => !!el && ((raiz && raiz.contains(el)) || (fora && fora.contains(el)));
 
   function toast(msg, erro) {
     if (!toastEl) return;
@@ -225,6 +239,15 @@
   async function abrir(aba) {
     montar();
     if (aba && ABAS.some((a) => a[0] === aba)) S.aba = aba;
+    // Se a página do produto APP está na tela, vai direto para ela.
+    if (S.painel && document.contains(S.painel) && S.painel.closest('.hub') && S.painel.closest('.hub').offsetParent !== null) {
+      irParaAba(S.aba);
+      S.painel.closest('.hub').scrollIntoView({ block: 'start' });
+      return;
+    }
+    S.modo = 'tela';
+    if (raiz.parentElement !== document.body) document.body.appendChild(raiz);
+    raiz.classList.remove('fct--embutido');
     raiz.hidden = false;
     document.body.classList.add('fly-cli-open');
     try { window.__flyTimelineLanding && window.__flyTimelineLanding.setActive && window.__flyTimelineLanding.setActive(false); } catch (e) { }
@@ -236,7 +259,7 @@
     await carregar(true);
   }
   function fechar() {
-    if (!raiz || raiz.hidden) return;
+    if (!raiz || raiz.hidden || noProdutoAgora()) return;
     fecharDialogo2(true);
     fecharDialogo();
     raiz.hidden = true;
@@ -245,6 +268,65 @@
     if (grid && !grid.classList.contains('hidden')) {
       try { window.__flyTimelineLanding && window.__flyTimelineLanding.setActive && window.__flyTimelineLanding.setActive(true); } catch (e) { }
     }
+    // A página do produto APP continua mostrando o catálogo.
+    if (S.painel && document.contains(S.painel)) embutir(S.painel);
+  }
+
+  // ------------------------------------------------------------------
+  // dentro do produto APP (Produtos → APP): abas na própria página
+  // ------------------------------------------------------------------
+  function embutir(painel) {
+    montar();
+    S.modo = 'produto';
+    S.painel = painel;
+    raiz.classList.add('fct--embutido');
+    raiz.hidden = false;
+    if (raiz.parentElement !== painel) painel.appendChild(raiz);
+    if (S.carregou) renderTela();
+  }
+  function irParaAba(k) {
+    if (!ABAS.some((a) => a[0] === k)) k = 'passeios';
+    S.aba = k;
+    S.precoRapido = null;
+    if (noProdutoAgora() && S.abasHub) {
+      const hub = S.painel && S.painel.closest('.hub');
+      if (hub) {
+        hub.querySelectorAll('.hub-tab').forEach((b) => b.classList.toggle('active', b === S.abasHub[k]));
+        hub.querySelectorAll('.hub-panel').forEach((p) => p.classList.toggle('hidden', p !== S.painel));
+      }
+    }
+    if (S.view === 'tela' || S.view === 'carregando') { if (S.carregou) renderTela(); }
+  }
+  async function noProduto(hub) {
+    const abas = hub && hub.querySelector('.hub-tabs');
+    if (!abas) return;
+    montar();
+    const painel = document.createElement('div');
+    painel.className = 'hub-panel fct-painel';
+    painel.dataset.panel = 'appfly';
+    S.abasHub = {};
+    const primeira = abas.firstChild;
+    ABAS.forEach(([k, t]) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'hub-tab fct-hubtab';
+      b.dataset.tab = 'appfly-' + k;
+      b.textContent = t.toUpperCase();
+      b.addEventListener('click', () => irParaAba(k));
+      abas.insertBefore(b, primeira);
+      S.abasHub[k] = b;
+    });
+    abas.insertBefore(Object.assign(document.createElement('span'), { className: 'fct-hubsep' }), primeira);
+    abas.after(painel);
+    hub.querySelectorAll('.hub-panel').forEach((p) => p.classList.toggle('hidden', p !== painel));
+    hub.querySelectorAll('.hub-tab').forEach((b) => b.classList.toggle('active', b === S.abasHub[S.aba]));
+    embutir(painel);
+    if (S.carregou) { renderTela(); carregar(); return; }
+    renderCarregando('Abrindo o catálogo do app…');
+    let sessao = null;
+    try { sessao = await api.sessao(); } catch (e) { }  // sem sessão
+    if (!sessao) return renderLogin();
+    await carregar(true);
   }
   function normalizar(d) {
     d = d || {};
@@ -275,6 +357,7 @@
   // telas simples
   // ------------------------------------------------------------------
   function topoSimples() {
+    if (noProdutoAgora()) return '';
     return `<header class="fcl__top fcl__top--simples">
       <div class="fcl__marca"><span class="fcl__kicker">ECOSSISTEMA FLY</span><h1 class="fcl__titulo">APP FLY</h1></div>
       <div></div>
@@ -292,7 +375,7 @@
   function renderLogin(aviso) {
     S.view = 'login';
     tela.innerHTML = `<div class="fcl-login">
-      <button class="fcl-icone fcl-login__x" data-a="fechar" aria-label="Fechar">×</button>
+      ${noProdutoAgora() ? '' : '<button class="fcl-icone fcl-login__x" data-a="fechar" aria-label="Fechar">×</button>'}
       <div class="fcl-login__card">
         <img class="fcl-login__logo" src="assets/fly-logo-white.svg" alt="FLY">
         <h2>APP FLY</h2>
@@ -305,8 +388,10 @@
         </form>
       </div>
     </div>`;
+    // Na página do produto APP o foco não rola a página nem abre o teclado do celular.
     const em = tela.querySelector('input[name="email"]');
-    if (em) setTimeout(() => em.focus(), 60);
+    const toque = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    if (em && !(noProdutoAgora() && toque)) setTimeout(() => em.focus({ preventScroll: noProdutoAgora() }), 60);
   }
   function vazio(ico, titulo, texto, botao) {
     return `<div class="fcl-vazio"><div class="fcl-vazio__ico">${ico}</div><h2>${esc(titulo)}</h2><p>${esc(texto)}</p>${botao || ''}</div>`;
@@ -326,6 +411,21 @@
       pacotes: d.pacotes.length,
       fornecedores: d.fornecedores.filter((f) => f.ativo).length
     };
+    if (noProdutoAgora()) {
+      tela.innerHTML = `
+      <div class="fct-emb-topo">
+        <span class="fct-emb-topo__txt">O que você muda aqui vale para o Fly App. Preço de compra e fornecedores só a equipe vê.</span>
+        <span class="fct-emb-topo__acoes">
+          <button class="fcl-btn fcl-btn--sm" data-a="ir-clientes" title="Abrir a aba Clientes"><span aria-hidden="true">👥</span> Clientes</button>
+          <button class="fcl-btn fcl-btn--sm" data-a="sair" title="Sair da conta de equipe">Sair</button>
+        </span>
+      </div>
+      <div class="fct-barra" data-barra hidden></div>
+      <div class="fcl__scroll" data-conteudo></div>`;
+      renderAba();
+      if (rolagem) { const s3 = tela.querySelector('[data-conteudo]'); if (s3) s3.scrollTop = rolagem; }
+      return;
+    }
     tela.innerHTML = `
       <header class="fcl__top fcl__top--simples fct__top">
         <div class="fcl__marca"><span class="fcl__kicker">ECOSSISTEMA FLY</span><h1 class="fcl__titulo">APP FLY</h1><span class="fcl__sub">Passeios, pacotes e preços do Fly App</span></div>
@@ -1221,7 +1321,7 @@
       return;
     }
     const el = e.target.closest('[data-a]');
-    if (!el || !raiz.contains(el)) {
+    if (!el || !dentro(el)) {
       if (e.target === camada2) fecharDialogo2(true);
       else if (e.target === camada) fecharDialogo();
       return;
@@ -1236,8 +1336,8 @@
         if (ok) { await api.sair(); S.carregou = false; S.dados = null; renderLogin(); }
         break;
       }
-      case 'ir-clientes': fechar(); if (window.__flyClientes && window.__flyClientes.abrir) window.__flyClientes.abrir(); break;
-      case 'aba': fecharDialogo(); S.aba = el.dataset.v; S.precoRapido = null; renderTela(); break;
+      case 'ir-clientes': if (!noProdutoAgora()) fechar(); if (window.__flyClientes && window.__flyClientes.abrir) window.__flyClientes.abrir(); break;
+      case 'aba': fecharDialogo(); irParaAba(el.dataset.v); break;
       case 'cat': S.cat = el.dataset.v || ''; S.arquivados = false; atualizarBarraEPasseios(); break;
       case 'arquivados': S.arquivados = !S.arquivados; S.cat = ''; atualizarBarraEPasseios(); break;
       case 'limpar': S.q = ''; S.cat = ''; S.arquivados = false; atualizarBarraEPasseios(); break;
@@ -1333,41 +1433,14 @@
     }
   }
   function aoTeclar(e) {
-    if (!raiz || raiz.hidden || e.key !== 'Escape') return;
-    if (camada2 && !camada2.hidden) { fecharDialogo2(true); return; }
-    if (camada && !camada.hidden) { fecharDialogo(); return; }
-    if (S.precoRapido) { fecharPrecoRapido(); return; }
-    fechar();
+    if (!raiz || e.key !== 'Escape') return;
+    const parar = () => { e.stopImmediatePropagation(); e.preventDefault(); };
+    if (camada2 && !camada2.hidden) { parar(); fecharDialogo2(true); return; }
+    if (camada && !camada.hidden) { parar(); fecharDialogo(); return; }
+    if (raiz.hidden || !document.contains(raiz)) return;  // saiu da página do APP: o Esc é do site
+    if (S.precoRapido) { parar(); fecharPrecoRapido(); return; }
+    if (!noProdutoAgora()) { parar(); fechar(); }
   }
 
-  // ------------------------------------------------------------------
-  // botão APP FLY no dock de baixo (ao lado de CLIENTES)
-  // ------------------------------------------------------------------
-  function colocarBotao() {
-    if (document.getElementById('flyAppBtn')) return true;
-    const dock = document.querySelector('.utility-dock');
-    if (!dock) return false;
-    const b = document.createElement('button');
-    b.id = 'flyAppBtn';
-    b.type = 'button';
-    b.className = 'fly-cli-btn fly-app-btn';
-    b.title = 'App Fly: passeios, pacotes, preços e fornecedores';
-    b.innerHTML = '<span class="cl-ico" aria-hidden="true">📲</span><span class="cl-lbl">APP FLY</span>';
-    b.addEventListener('click', () => abrir());
-    const cli = document.getElementById('flyCliBtn');
-    const turmas = document.getElementById('turmasBtn');
-    if (cli && cli.parentElement === dock) dock.insertBefore(b, cli.nextSibling);
-    else dock.insertBefore(b, turmas && turmas.parentElement === dock ? turmas : null);
-    return true;
-  }
-  function iniciarBotao() {
-    if (colocarBotao()) return;
-    const obs = new MutationObserver(() => { if (colocarBotao()) obs.disconnect(); });
-    obs.observe(document.body, { childList: true, subtree: true });
-    setTimeout(() => obs.disconnect(), 20000);
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarBotao);
-  else iniciarBotao();
-
-  window.__flyCatalogo = { abrir, fechar };
+  window.__flyCatalogo = { abrir, fechar, noProduto };
 })();
