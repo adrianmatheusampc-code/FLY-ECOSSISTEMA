@@ -305,7 +305,8 @@
     raiz.addEventListener('input', aoDigitar);
     raiz.addEventListener('change', aoMudar);
     raiz.addEventListener('submit', aoEnviar);
-    document.addEventListener('keydown', aoTeclar);
+    // Fase de captura: o Esc que fecha a aba não chega no Esc do site (que volta uma tela).
+    window.addEventListener('keydown', aoTeclar, true);
   }
 
   function toast(msg, erro) {
@@ -1234,6 +1235,8 @@
   function aoTeclar(e) {
     if (!raiz || raiz.hidden) return;
     if (e.key === 'Escape') {
+      e.stopImmediatePropagation();
+      e.preventDefault();
       if (S.lb) { fecharLB(); return; }
       if (!camada.hidden) { fecharDialogo(); return; }
       fechar();
