@@ -55,7 +55,9 @@
     texto_longo: 'Algum campo ficou comprido demais. Encurte e tente de novo.',
     conflito_de_datas: 'já tem outra viagem nessas datas.',
     viagem_inexistente: 'Essa viagem não existe mais.',
-    viagem_cancelada: 'Essa viagem foi cancelada e não pode ser editada.'
+    viagem_cancelada: 'Essa viagem foi cancelada e não pode ser editada.',
+    datas_nao_reservadas: 'Não deu pra reservar as datas de todos que viajam. Confira os nomes e tente de novo.',
+    status_nao_permite_confirmar: 'Essa compra não pode mais ser confirmada.'
   };
 
   // ------------------------------------------------------------------
@@ -448,6 +450,7 @@
         <div class="fcl__marca"><span class="fcl__kicker">ECOSSISTEMA FLY</span><h1 class="fcl__titulo">CLIENTES</h1><span class="fcl__sub" data-conta>${n} cliente${n === 1 ? '' : 's'}</span></div>
         <div class="fcl__busca">${ICONE_BUSCA}<input type="search" data-busca placeholder="Buscar por nome, telefone, e-mail ou Instagram" value="${esc(S.q)}" aria-label="Buscar cliente"></div>
         <div class="fcl__acoes">
+          <button class="fcl-btn fcl-btn--sm" data-a="ir-app" title="Abrir o App Fly: passeios, pacotes e preços"><span aria-hidden="true">📲</span><span class="fcl-btn__txt">App Fly</span></button>
           <button class="fcl-btn fcl-btn--gold" data-a="novo"><span aria-hidden="true">+</span><span class="fcl-btn__txt">Novo cliente</span></button>
           <button class="fcl-icone" data-a="sair" title="Sair da conta" aria-label="Sair da conta">${ICONE_SAIR}</button>
           <button class="fcl-icone" data-a="fechar" aria-label="Fechar" title="Fechar (Esc)">×</button>
@@ -537,6 +540,21 @@
     if (r > 0) return { cls: 'parcial', txt: 'Parcial · falta ' + brl(total - r) };
     return { cls: 'receber', txt: 'A receber' };
   }
+  // A viagem só aparece no Fly App do cliente depois que o pagamento entra (pago ou parcial).
+  const aguardandoPgto = (v) => v.status === 'aguardando_pagamento' || v.status === 'pagamento_em_analise';
+  function appHTML(v) {
+    if (v.status === 'cancelado') return '';
+    const c = S.perfil || {};
+    if (aguardandoPgto(v)) {
+      return `<div class="fcl-app fcl-app--espera"><span class="fcl-app__ico" aria-hidden="true">&#9203;</span>
+        <span class="fcl-app__txt"><b>Aguardando pagamento.</b> Ainda não aparece no Fly App do cliente.</span>
+        <button class="fcl-btn fcl-btn--sm fcl-btn--gold" data-a="confirmar-pgto" data-oid="${esc(v.id)}">Recebi o pagamento</button></div>`;
+    }
+    const txt = c.conta_vinculada
+      ? '<b>No Fly App.</b> O cliente já vê essa viagem no app.'
+      : `<b>Liberada no Fly App.</b> Aparece quando ${esc(nomeBonito(String(c.nome || 'o cliente').split(' ')[0]))} entrar no app com ${esc(c.email || 'o e-mail cadastrado')}.`;
+    return `<div class="fcl-app fcl-app--ok"><span class="fcl-app__ico" aria-hidden="true">&#10003;</span><span class="fcl-app__txt">${txt}</span></div>`;
+  }
   const campo = (rotulo, valor, ouro) => `<div class="fcl-campo ${ouro ? 'fcl-campo--ouro' : ''}"><span>${esc(rotulo)}</span><strong>${esc(valor)}</strong></div>`;
   function compHTML(a) {
     const img = /^image\//.test(a.mime || '') || a.thumb;
@@ -558,6 +576,7 @@
         <span class="fcl-viagem__datas">${dataBR(v.saida)} → ${dataBR(v.volta)}<small>${v.dias ? v.dias + ' dias' : ''}</small></span>
         <span class="fcl-status fcl-status--${st.cls}">${esc(st.txt)}</span>
       </header>
+      ${appHTML(v)}
       <div class="fcl-viagem__grade">
         ${campo('Valor total', brl(v.total), true)}
         ${campo('Recebido', v.valor_recebido == null ? '—' : brl(v.valor_recebido))}
@@ -742,6 +761,7 @@
       else if (Number(v.valor_recebido) > 0) pg = 'parcial';
       else pg = 'receber';
     }
+    if (v._pg) pg = v._pg;
     return `<div class="fcl-f-grid">
       <div class="fcl-f fcl-f--full"><span>Pacote *</span>
         <div class="fcl-seg">${PACOTES.map((p) => `<label class="fcl-seg__o"><input type="radio" name="pacote" value="${p.id}" ${v.pacote === p.id ? 'checked' : ''}><span>${esc(p.curto)}</span></label>`).join('')}</div></div>
@@ -750,7 +770,8 @@
       <label class="fcl-f"><span>Valor total (R$) *</span><input name="total" inputmode="decimal" placeholder="Ex.: 18.500" value="${esc(valorInput(v.total))}"></label>
       <label class="fcl-f"><span>Forma de pagamento</span><select name="forma_pagamento"><option value="">—</option>${FORMAS.map((f) => `<option ${v.forma_pagamento === f ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select></label>
       <div class="fcl-f fcl-f--full"><span>Pagamento</span>
-        <div class="fcl-seg">${[['pago', 'Pago'], ['parcial', 'Parcial'], ['receber', 'A receber']].map(([k, t]) => `<label class="fcl-seg__o"><input type="radio" name="pgto" value="${k}" ${pg === k ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></div>
+        <div class="fcl-seg">${[['pago', 'Pago'], ['parcial', 'Parcial'], ['receber', 'A receber']].map(([k, t]) => `<label class="fcl-seg__o"><input type="radio" name="pgto" value="${k}" ${pg === k ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>
+        <small class="fcl-dica" data-dica-pgto data-status="${esc(v.status || '')}">${dicaPgto(pg, v.status)}</small></div>
       <label class="fcl-f" data-so-parcial ${pg === 'parcial' ? '' : 'hidden'}><span>Já recebido (R$)</span><input name="valor_recebido" inputmode="decimal" value="${esc(pg === 'parcial' ? valorInput(v.valor_recebido) : '')}"></label>
       <label class="fcl-f"><span>Parcelas</span><input type="number" name="parcelas" min="1" max="48" placeholder="1" value="${esc(v.parcelas || '')}"></label>
       <label class="fcl-f"><span>Data da venda</span><input type="date" name="data_venda" value="${esc(v.data_venda || '')}"></label>
@@ -762,6 +783,15 @@
       ${novo ? '<div class="fcl-f fcl-f--full"><span>Comprovantes de pagamento (fotos ou PDF)</span><input type="file" name="comprovantes" multiple accept="image/*,application/pdf"></div>' : ''}
       <label class="fcl-f fcl-f--full"><span>Observação</span><textarea name="observacao" rows="2">${esc(v.observacao || '')}</textarea></label>
     </div>`;
+  }
+  function dicaPgto(pg, status) {
+    const jaNoApp = status === 'confirmado';
+    if (pg === 'receber') {
+      return jaNoApp
+        ? 'Essa viagem já está liberada no app do cliente. Marcar “A receber” não tira ela de lá.'
+        : '&#9203; Fica aguardando pagamento e <b>não aparece no app</b> do cliente até você marcar Pago ou Parcial.';
+    }
+    return jaNoApp ? 'Já está liberada no Fly App do cliente.' : '&#10003; Com o pagamento recebido, a viagem <b>aparece no Fly App</b> do cliente assim que salvar.';
   }
   function formClienteHTML(c) {
     const novo = !c;
@@ -783,9 +813,10 @@
       <div class="fcl-form__acoes"><button type="button" class="fcl-btn" data-a="dlg-fechar">Cancelar</button><button type="submit" class="fcl-btn fcl-btn--gold">${novo ? 'Salvar cliente' : 'Salvar'}</button></div>
     </form>`;
   }
-  function formViagemHTML(v) {
+  function formViagemHTML(v, confirmando) {
     return `<form class="fcl-form" data-form="viagem" data-oid="${esc((v && v.id) || '')}" novalidate>
-      <h3>${v ? 'Editar viagem' : 'Nova viagem'}</h3>
+      <h3>${confirmando ? 'Confirmar pagamento' : v ? 'Editar viagem' : 'Nova viagem'}</h3>
+      ${confirmando ? '<p class="fcl-form__intro">Confira o valor e a forma de pagamento. Ao salvar, a viagem é confirmada e aparece no Fly App do cliente.</p>' : ''}
       ${camposViagemHTML(v, !v)}
       <p class="fcl-form__erro" data-erro></p>
       <div class="fcl-form__acoes"><button type="button" class="fcl-btn" data-a="dlg-fechar">Cancelar</button><button type="submit" class="fcl-btn fcl-btn--gold">Salvar viagem</button></div>
@@ -911,7 +942,7 @@
         await enviarVarios([fotoNovoCliente], { clienteId: cli.id, tipo: 'perfil' });
       }
       if (viagem) {
-        const res = await api.rpc('eco_salvar_viagem', { p: Object.assign({ cliente_id: cli.id }, payloadViagem(viagem)) });
+        const res = await api.rpc('eco_salvar_viagem2', { p: Object.assign({ cliente_id: cli.id }, payloadViagem(viagem)) });
         const comps = [...((form.querySelector('[data-bloco-viagem] [name="comprovantes"]') || {}).files || [])];
         if (comps.length && res && res.viagem_id) await enviarVarios(comps, { clienteId: cli.id, orderId: res.viagem_id, tipo: 'comprovante' });
       }
@@ -939,7 +970,7 @@
     botao.disabled = true;
     botao.textContent = 'Salvando…';
     try {
-      const res = await api.rpc('eco_salvar_viagem', { p: Object.assign(oid ? { id: oid } : { cliente_id: S.perfil.id }, payloadViagem(d)) });
+      const res = await api.rpc('eco_salvar_viagem2', { p: Object.assign(oid ? { id: oid } : { cliente_id: S.perfil.id }, payloadViagem(d)) });
       const comps = [...((form.querySelector('[name="comprovantes"]') || {}).files || [])];
       if (!oid && comps.length && res && res.viagem_id) await enviarVarios(comps, { clienteId: S.perfil.id, orderId: res.viagem_id, tipo: 'comprovante' });
       fecharDialogo();
@@ -1027,6 +1058,7 @@
         if (ok) { await api.sair(); S.carregou = false; S.lista = []; S.perfil = null; renderLogin(); }
         break;
       }
+      case 'ir-app': fechar(); if (window.__flyCatalogo && window.__flyCatalogo.abrir) window.__flyCatalogo.abrir(); break;
       case 'pacote': S.pacote = el.dataset.v || ''; renderLista(); break;
       case 'limpar': S.q = ''; S.pacote = ''; S.fTurma = ''; renderLista(); break;
       case 'perfil':
@@ -1072,13 +1104,22 @@
         atualizarVolta(dlg);
         break;
       }
+      case 'confirmar-pgto': {
+        const v = acharViagem(el.dataset.oid);
+        if (!v) break;
+        const dlg = abrirDialogo(formViagemHTML(Object.assign({}, v, { _pg: 'pago' }), true));
+        atualizarVolta(dlg);
+        const pago = dlg.querySelector('[name="pgto"][value="pago"]');
+        if (pago) pago.focus();
+        break;
+      }
       case 'cancelar-viagem': {
         const v = acharViagem(el.dataset.oid);
         if (!v) break;
         const ok = await confirmar(`Cancelar a viagem ${pacoteDe(v.pacote).nome} de ${dataBR(v.saida)}? Ela sai do total do cliente e as datas dos passageiros ficam livres.`, 'Cancelar viagem', true);
         if (!ok) break;
         try {
-          await api.rpc('eco_salvar_viagem', { p: { id: v.id, cancelar: true } });
+          await api.rpc('eco_salvar_viagem2', { p: { id: v.id, cancelar: true } });
           toast('Viagem cancelada.');
           await abrirPerfil(S.perfil.id, true);
           carregarLista();
@@ -1155,6 +1196,8 @@
       const bloco = t.closest('[data-bloco-viagem]') || form;
       const campoParcial = bloco.querySelector('[data-so-parcial]');
       if (campoParcial) campoParcial.hidden = t.value !== 'parcial';
+      const dica = bloco.querySelector('[data-dica-pgto]');
+      if (dica) dica.innerHTML = dicaPgto(t.value, dica.dataset.status);
     }
     if (t.name === 'com_viagem') {
       const bloco = form.querySelector('[data-bloco-viagem]');
@@ -1228,5 +1271,7 @@
   else iniciarBotao();
 
   window.__flyClientes = { abrir, fechar };
+  // A aba App Fly (catálogo) usa a mesma conexão e o mesmo login.
+  window.__flyCerebro = { cliente };
   window.__flyClientesOpen = abrir;
 })();
