@@ -1,0 +1,124 @@
+.fsim { --fsim-ouro: var(--dbx-gold, #C6A85A); --fsim-ouro2: var(--dbx-gold-bright, #E6C77A); --fsim-pos: var(--dbx-pos, #6FE3A8); --fsim-neg: var(--dbx-neg, #FF6B6B); --fsim-warn: var(--dbx-warn, #F2C26B); --fsim-linha: rgba(198, 168, 90, 0.16); --fsim-mut: rgba(255, 255, 255, 0.55); color: #fff; }
+.fsim .pos { color: var(--fsim-pos); }
+.fsim .neg { color: var(--fsim-neg); }
+.fsim .warn { color: var(--fsim-warn); }
+.fsim .fsim-apagado { color: rgba(255, 255, 255, 0.32); }
+.fsim .fsim-num { text-align: right; font-variant-numeric: tabular-nums; }
+.fsim-vazio { padding: 36px 18px; text-align: center; color: var(--fsim-mut, rgba(255, 255, 255, 0.55)); font-size: 13px; }
+
+.fsim-cab { gap: 12px; flex-wrap: wrap; }
+.fsim-cab__acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fsim .fsim-btn-ouro { background: linear-gradient(180deg, #E6C77A, #C6A85A); color: #1a1408; border-color: transparent; }
+.fsim .fsim-btn-ouro:hover { filter: brightness(1.06); background: linear-gradient(180deg, #E6C77A, #C6A85A); }
+.fsim-status { font-size: 12px; color: var(--fsim-pos); min-height: 1em; }
+.fsim-intro { margin: -6px 0 18px; color: var(--fsim-mut); font-size: 13px; line-height: 1.5; }
+
+.fsim-cfg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 18px; margin-bottom: 18px; }
+.fsim-f { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fsim-f--largo { grid-column: span 2; }
+.fsim-f > span { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--fsim-ouro2); font-weight: 700; }
+.fsim-f small { font-size: 11px; color: var(--fsim-mut); line-height: 1.4; }
+.fsim input, .fsim select { width: 100%; box-sizing: border-box; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(198, 168, 90, 0.25); border-radius: 9px; color: #fff; font: inherit; font-size: 14px; padding: 9px 11px; min-height: 40px; outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
+.fsim select { cursor: pointer; }
+.fsim select option { background: #131210; color: #fff; }
+.fsim input:focus, .fsim select:focus { border-color: var(--fsim-ouro2); box-shadow: 0 0 0 3px rgba(230, 199, 122, 0.15); }
+.fsim input::placeholder { color: rgba(255, 255, 255, 0.3); }
+.fsim-passo { display: flex; align-items: stretch; gap: 6px; }
+.fsim-passo input { text-align: center; font-size: 18px; font-weight: 600; }
+.fsim-passo button { flex: 0 0 40px; border-radius: 9px; border: 1px solid rgba(198, 168, 90, 0.35); background: rgba(198, 168, 90, 0.08); color: var(--fsim-ouro2); font-size: 20px; line-height: 1; cursor: pointer; font-family: inherit; }
+.fsim-passo button:hover { background: rgba(198, 168, 90, 0.18); }
+.fsim-link { background: none; border: 0; padding: 0 2px; color: var(--fsim-ouro2); text-decoration: underline; cursor: pointer; font: inherit; font-size: 11px; }
+
+.fsim-resumo { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 10px; }
+.fsim-card { padding: 14px 16px; border-radius: 14px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--fsim-linha); min-width: 0; }
+.fsim-card__rot { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--fsim-mut); font-weight: 700; }
+.fsim-card__val { margin-top: 6px; font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fsim-card__sub { margin-top: 4px; font-size: 11px; color: var(--fsim-mut); }
+.fsim-card.pos .fsim-card__val { color: var(--fsim-pos); }
+.fsim-card.neg .fsim-card__val { color: var(--fsim-neg); }
+.fsim-card.warn .fsim-card__val { color: var(--fsim-warn); }
+.fsim-card.fsim-apagado .fsim-card__val { color: rgba(255, 255, 255, 0.32); }
+.fsim-card--forte { background: linear-gradient(180deg, rgba(230, 199, 122, 0.1), rgba(255, 255, 255, 0.02)); border-color: rgba(230, 199, 122, 0.4); }
+.fsim-linha { margin: 0 0 22px; font-size: 13px; color: rgba(255, 255, 255, 0.75); line-height: 1.6; }
+.fsim-linha b { color: #fff; }
+.fsim-dica { margin: -4px 0 14px; font-size: 12px; color: var(--fsim-mut); line-height: 1.55; }
+.fsim-dica b { color: rgba(255, 255, 255, 0.85); }
+
+.fsim-tab { display: flex; flex-direction: column; border: 1px solid var(--fsim-linha); border-radius: 12px; overflow: hidden; background: rgba(0, 0, 0, 0.25); }
+.fsim-lin { display: grid; grid-template-columns: minmax(170px, 2.2fr) minmax(96px, 1fr) minmax(118px, 1.05fr) 52px minmax(92px, 1fr) minmax(88px, 0.95fr) minmax(96px, 1fr) minmax(88px, 0.95fr) 34px; gap: 8px; align-items: center; padding: 8px 12px; border-top: 1px solid rgba(198, 168, 90, 0.08); }
+.fsim-lin--cab { border-top: 0; padding-top: 10px; padding-bottom: 10px; background: rgba(198, 168, 90, 0.06); font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--fsim-ouro2); font-weight: 700; }
+.fsim-lin--tot { background: rgba(198, 168, 90, 0.06); font-weight: 700; font-size: 13px; }
+.fsim-lin input { min-height: 36px; padding: 7px 9px; font-size: 13px; }
+.fsim-c { min-width: 0; font-size: 13px; }
+.fsim-c--nome { display: flex; flex-direction: column; gap: 3px; }
+.fsim-obs { font-size: 10.5px; color: var(--fsim-mut); padding-left: 2px; }
+.fsim-c--div { display: flex; gap: 6px; align-items: center; }
+.fsim-c--div input { width: 56px; flex: 0 0 56px; text-align: center; }
+.fsim-c--div input.is-grupo { color: var(--fsim-ouro2); border-style: dashed; }
+.fsim-chip { flex: 0 0 auto; padding: 6px 9px; border-radius: 999px; border: 1px solid rgba(198, 168, 90, 0.35); background: transparent; color: rgba(255, 255, 255, 0.7); font: inherit; font-size: 11px; cursor: pointer; white-space: nowrap; }
+.fsim-chip:hover { border-color: var(--fsim-ouro2); color: #fff; }
+.fsim-chip.on { background: rgba(230, 199, 122, 0.18); border-color: var(--fsim-ouro2); color: var(--fsim-ouro2); }
+.fsim-c--x { display: flex; justify-content: flex-end; }
+.fsim-x { width: 30px; height: 30px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: rgba(255, 255, 255, 0.45); font-size: 18px; line-height: 1; cursor: pointer; }
+.fsim-x:hover { color: var(--fsim-neg); border-color: rgba(255, 107, 107, 0.4); background: rgba(255, 107, 107, 0.08); }
+
+.fsim-tam { display: flex; flex-direction: column; border: 1px solid var(--fsim-linha); border-radius: 12px; overflow: hidden; }
+.fsim-tlin { display: grid; grid-template-columns: 1fr 1fr 1.3fr 1.3fr 1.3fr; gap: 8px; padding: 8px 14px; border-top: 1px solid rgba(198, 168, 90, 0.08); font-size: 13px; font-variant-numeric: tabular-nums; }
+.fsim-tlin--cab { border-top: 0; background: rgba(198, 168, 90, 0.06); font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--fsim-ouro2); font-weight: 700; }
+.fsim-tlin.is-atual { background: rgba(230, 199, 122, 0.1); font-weight: 700; }
+.fsim-tlin small { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--fsim-ouro2); margin-left: 6px; font-weight: 700; }
+
+.fsim-salva { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--fsim-linha); border-radius: 12px; margin-top: 8px; background: rgba(255, 255, 255, 0.02); }
+.fsim-salva:first-child { margin-top: 0; }
+.fsim-salva.is-aberta { border-color: rgba(230, 199, 122, 0.45); background: rgba(230, 199, 122, 0.06); }
+.fsim-salva__info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.fsim-salva__info b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fsim-salva__info small { font-size: 11px; color: var(--fsim-mut); }
+.fsim-salva__lucro { font-size: 13px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fsim-salva__acoes { display: flex; gap: 6px; flex-wrap: wrap; }
+.fsim .dbx-mini-btn.fsim-perigo { color: var(--fsim-neg); border-color: rgba(255, 107, 107, 0.5); }
+
+@media (max-width: 1180px) {
+  .fsim-resumo { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 980px) {
+  .fsim-cfg { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fsim-lin--cab { display: none; }
+  .fsim-lin { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 12px; padding: 14px; position: relative; align-items: start; }
+  .fsim-lin .fsim-c--nome { grid-column: 1 / -1; padding-right: 38px; }
+  .fsim-lin .fsim-c--x { position: absolute; top: 12px; right: 10px; }
+  .fsim-lin .fsim-c[data-rot]::before { content: attr(data-rot); display: block; margin-bottom: 4px; font-size: 9.5px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--fsim-mut); font-weight: 700; text-align: left; }
+  .fsim-lin .fsim-c--nome[data-rot]::before { display: none; }
+  .fsim-lin .fsim-c--div { flex-wrap: wrap; }
+  .fsim-lin .fsim-c--div[data-rot]::before { flex-basis: 100%; }
+  .fsim-lin .fsim-num { text-align: left; }
+  .fsim-lin [data-rot="Valor (R$)"] { order: 1; }
+  .fsim-lin .fsim-c--div { order: 2; }
+  .fsim-lin [data-rot="Custo real (R$)"] { order: 3; }
+  .fsim-lin [data-eco] { order: 4; }
+  .fsim-lin [data-qtd] { order: 5; }
+  .fsim-lin [data-total] { order: 6; }
+  .fsim-lin [data-pp] { order: 7; }
+  .fsim-lin .fsim-c--nome { order: 0; }
+  .fsim-lin.fsim-lin--tot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fsim-lin--tot > span:empty { display: none; }
+  .fsim-lin--tot > span:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .fsim-cfg { grid-template-columns: minmax(0, 1fr); }
+  .fsim-f--largo { grid-column: auto; }
+  .fsim-resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fsim-card__val { font-size: 18px; }
+  .fsim-lin { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 10px; padding: 14px 12px; }
+  .fsim-lin [data-rot="Valor (R$)"], .fsim-lin .fsim-c--div, .fsim-lin [data-rot="Custo real (R$)"], .fsim-lin [data-eco] { grid-column: span 3; }
+  .fsim-lin [data-qtd], .fsim-lin [data-total], .fsim-lin [data-pp] { grid-column: span 2; font-size: 12.5px; }
+  .fsim-lin .fsim-c--nome { grid-column: 1 / -1; }
+  .fsim-lin.fsim-lin--tot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fsim-tlin { grid-template-columns: 0.9fr 1.25fr 1.25fr 1.15fr; padding: 8px 10px; font-size: 12px; gap: 6px; }
+  .fsim-tlin > span:nth-child(2) { display: none; }
+  .fsim-tlin > span { white-space: nowrap; }
+  .fsim-tlin--cab > span { white-space: normal; font-size: 9px; letter-spacing: 1px; }
+  .fsim-salva { flex-wrap: wrap; }
+  .fsim-salva__info { flex-basis: 100%; }
+  .fsim-cab__acoes { width: 100%; }
+}
