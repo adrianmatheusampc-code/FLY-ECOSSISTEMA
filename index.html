@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="assets/mobile-fix.css">
 <link rel="stylesheet" href="assets/fly-clientes.css">
 <link rel="stylesheet" href="assets/fly-catalogo.css">
+<link rel="stylesheet" href="assets/fly-simulador.css">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
 
@@ -26034,6 +26035,7 @@
       kpiMargem: 'Margem',
       tabProduto: '📦 Produto',
       tabCustos: '💰 Custos',
+      tabSimulador: '🧮 Simulador',
       tabOperacao: '⚙️ Operação',
       tabEquipe: '👥 Equipe',
       tabClientes: '🎯 Clientes',
@@ -26106,6 +26108,7 @@
       { key: 'kpiMargem', label: 'KPI · margem', type: 'text' },
       { key: 'tabProduto', label: 'Aba · Produto', type: 'text' },
       { key: 'tabCustos', label: 'Aba · Custos', type: 'text' },
+      { key: 'tabSimulador', label: 'Aba · Simulador', type: 'text' },
       { key: 'tabOperacao', label: 'Aba · Operação', type: 'text' },
       { key: 'tabEquipe', label: 'Aba · Equipe', type: 'text' },
       { key: 'tabClientes', label: 'Aba · Clientes', type: 'text' },
@@ -28013,6 +28016,7 @@
       const dbxTabs = [
         { key: 'produto', label: 'tabProduto' },
         { key: 'custos', label: 'tabCustos' },
+        { key: 'simulador', label: 'tabSimulador' },
         { key: 'operacao', label: 'tabOperacao' },
         { key: 'equipe', label: 'tabEquipe' },
         { key: 'clientes', label: 'tabClientes' },
@@ -28292,6 +28296,7 @@
       const fin = dbxComputeFinance(D);
       if (key === 'produto')   panelEl.innerHTML = dbxRenderProduto(D);
       else if (key === 'custos')   panelEl.innerHTML = dbxRenderCustos(D, fin);
+      else if (key === 'simulador') panelEl.innerHTML = '<div class="fsim-vazio">' + (window.__flySimulador ? 'Abrindo o simulador…' : 'O simulador não carregou. Recarregue a página.') + '</div>';
       else if (key === 'operacao') panelEl.innerHTML = dbxRenderOperacao(D);
       else if (key === 'equipe')   panelEl.innerHTML = dbxRenderEquipe(D);
       else if (key === 'clientes') panelEl.innerHTML = dbxRenderClientes(D);
@@ -28308,6 +28313,7 @@
       // Bind CRUD/edit handlers para cada painel
       if (key === 'produto')   { dbxBindBanner(panelEl, D, item); dbxBindProduto(panelEl, D, item); }
       else if (key === 'custos')    dbxBindCustos(panelEl, D, item);
+      else if (key === 'simulador') { if (window.__flySimulador) window.__flySimulador.montar(panelEl, { D, item, pacotes: flyCollectPacotes, carregar: loadDubaiExplorer, salvar: saveDubaiExplorer }); }
       else if (key === 'operacao')  dbxBindOperacao(panelEl, D, item);
       else if (key === 'equipe')    dbxBindEquipe(panelEl, D, item);
       else if (key === 'clientes')  dbxBindClientes(panelEl, D, item);
@@ -34647,6 +34653,7 @@
   <script type="module" src="assets/fly-supabase-sync.js"></script>
   <script src="assets/fly-clientes.js" defer></script>
   <script src="assets/fly-catalogo.js" defer></script>
+  <script src="assets/fly-simulador.js" defer></script>
   <script src="assets/fly-expansoes.js"></script>
   <script src="assets/fly-flip-animate.js"></script>
   <script src="assets/james-context.js"></script>
