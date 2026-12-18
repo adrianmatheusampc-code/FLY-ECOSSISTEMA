@@ -61,6 +61,9 @@
 .fsim-c--x { display: flex; justify-content: flex-end; }
 .fsim-x { width: 30px; height: 30px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: rgba(255, 255, 255, 0.45); font-size: 18px; line-height: 1; cursor: pointer; }
 .fsim-x:hover { color: var(--fsim-neg); border-color: rgba(255, 107, 107, 0.4); background: rgba(255, 107, 107, 0.08); }
+.fsim-lin--ext { grid-template-columns: minmax(170px, 2.4fr) minmax(100px, 1fr) minmax(64px, 0.55fr) minmax(96px, 1fr) minmax(100px, 1fr) minmax(96px, 1fr) 34px; }
+.fsim-lin--ext [data-x="qtd"] { text-align: center; }
+.fsim-vazio--curto { margin: 0; padding: 14px 18px; border: 1px dashed rgba(198, 168, 90, 0.22); border-radius: 12px; }
 
 .fsim-tam { display: flex; flex-direction: column; border: 1px solid var(--fsim-linha); border-radius: 12px; overflow: hidden; }
 .fsim-tlin { display: grid; grid-template-columns: 1fr 1fr 1.3fr 1.3fr 1.3fr; gap: 8px; padding: 8px 14px; border-top: 1px solid rgba(198, 168, 90, 0.08); font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -103,6 +106,12 @@
   .fsim-lin.fsim-lin--tot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fsim-lin--tot > span:empty { display: none; }
   .fsim-lin--tot > span:first-child { grid-column: 1 / -1; }
+  .fsim-lin.fsim-lin--ext [data-ext="valor"] { order: 1; }
+  .fsim-lin.fsim-lin--ext [data-ext="qtd"] { order: 2; }
+  .fsim-lin.fsim-lin--ext [data-ext="custo"] { order: 3; }
+  .fsim-lin.fsim-lin--ext [data-ext="total"] { order: 4; grid-column-start: 1; }
+  .fsim-lin.fsim-lin--ext [data-ext="lucro"] { order: 5; }
+  .fsim-lin.fsim-lin--ext.fsim-lin--tot { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
   .fsim-cfg { grid-template-columns: minmax(0, 1fr); }
@@ -114,6 +123,9 @@
   .fsim-lin [data-qtd], .fsim-lin [data-total], .fsim-lin [data-pp] { grid-column: span 2; font-size: 12.5px; }
   .fsim-lin .fsim-c--nome { grid-column: 1 / -1; }
   .fsim-lin.fsim-lin--tot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fsim-lin.fsim-lin--ext [data-ext="valor"], .fsim-lin.fsim-lin--ext [data-ext="qtd"], .fsim-lin.fsim-lin--ext [data-ext="custo"] { grid-column: span 2; }
+  .fsim-lin.fsim-lin--ext [data-ext="total"] { grid-column: 1 / span 3; }
+  .fsim-lin.fsim-lin--ext [data-ext="lucro"] { grid-column: span 3; }
   .fsim-tlin { grid-template-columns: 0.9fr 1.25fr 1.25fr 1.15fr; padding: 8px 10px; font-size: 12px; gap: 6px; }
   .fsim-tlin > span:nth-child(2) { display: none; }
   .fsim-tlin > span { white-space: nowrap; }
