@@ -5,9 +5,11 @@
 // e muda o que quiser: pessoas na viagem, pacotes pagos, preço, mês e,
 // em cada custo, o valor, por quantas pessoas ele divide (1 = por pessoa,
 // 2 = quarto duplo, 4 = carro, "grupo" = um só para a turma toda) e
-// quanto vocês realmente pagam. Mostra receita, custo, economia, lucro,
-// lucro por pacote, margem, com quantos pacotes empata e como fica com
-// turmas de outros tamanhos.
+// quanto vocês realmente pagam. Em "Ganhos extras" entra o que foi vendido
+// a mais na viagem (ex.: aluguel de Lamborghini): soma na receita, e o
+// custo dele, se tiver, soma no custo. Mostra receita, custo, economia,
+// lucro, lucro por pacote, margem, com quantos pacotes empata e como fica
+// com turmas de outros tamanhos.
 // O rascunho e as simulações salvas ficam no próprio pacote
 // (D.simulador), junto dos outros dados do painel. Nada aqui muda a lista
 // de custos do pacote.
@@ -80,16 +82,31 @@
       real += totalReal;
       return { u, v, r, total, totalReal, porPessoa: pessoas ? total / pessoas : 0, economia: total - totalReal };
     });
-    const receita = pagos * preco;
-    const lucro = receita - real;
+    // ganhos extras: o que foi vendido a mais (entra na receita; o custo, se tiver, no custo)
+    let receitaExtras = 0, custoExtras = 0;
+    const ganhos = (sim.extras || []).map((x) => {
+      const q = Math.max(0, Math.floor(Number(x.qtd)) || 0);
+      const v = Math.max(0, Number(x.valor) || 0);
+      const cu = (x.custo === '' || x.custo == null) ? null : Math.max(0, Number(x.custo) || 0);
+      const total = q * v, custo = q * (cu || 0);
+      receitaExtras += total;
+      custoExtras += custo;
+      return { q, total, custo, temCusto: cu != null, lucro: total - custo };
+    });
+    const receitaPacotes = pagos * preco;
+    const receita = receitaPacotes + receitaExtras;
+    const custoTotal = real + custoExtras;
+    const lucro = receita - custoTotal;
+    const falta = custoTotal - receitaExtras;
     return {
       pessoas, pagos, cortesias: Math.max(0, pessoas - pagos), preco, linhas, temReal,
-      orcado, real, economia: orcado - real, receita,
-      lucroPrevisto: receita - orcado, lucro,
+      orcado, real, economia: orcado - real,
+      ganhos, receitaPacotes, receitaExtras, custoExtras, custoTotal, receita,
+      lucroPrevisto: receita - orcado - custoExtras, lucro,
       lucroPorPacote: pagos ? lucro / pagos : 0,
       custoPorPessoa: pessoas ? real / pessoas : 0,
       margem: receita ? lucro / receita : NaN,
-      empate: preco > 0 ? Math.ceil(real / preco - 1e-9) : null
+      empate: preco > 0 ? (falta <= 0 ? 0 : Math.ceil(falta / preco - 1e-9)) : null
     };
   }
 
@@ -118,6 +135,7 @@
     return t;
   }
   function itemVazio() { return { nome: '', valor: 0, div: 1, real: '', obs: '' }; }
+  function extraVazio() { return { nome: '', valor: 0, qtd: 1, custo: '' }; }
   function normalizar(s) {
     s = s && typeof s === 'object' ? s : {};
     const pessoas = Math.max(0, Math.floor(Number(s.pessoas)) || 0);
@@ -140,6 +158,12 @@
         if (c && temVariacao(c)) it.mensal = copia(c.mensal);
         return it;
       }),
+      extras: (Array.isArray(s.extras) ? s.extras : []).map((x) => ({
+        nome: String((x && x.nome) || ''),
+        valor: Math.max(0, Number(x && x.valor) || 0),
+        qtd: (x && x.qtd !== '' && x.qtd != null) ? Math.max(0, Math.floor(Number(x.qtd)) || 0) : 1,
+        custo: (x && x.custo !== '' && x.custo != null) ? Math.max(0, Number(x.custo) || 0) : ''
+      })),
       salvoEm: s.salvoEm || ''
     };
   }
@@ -268,6 +292,22 @@
 
       <div class="dbx-block">
         <div class="dbx-block-head">
+          <h3>💵 Ganhos extras</h3>
+          <div class="dbx-block-actions"><button type="button" class="dbx-mini-btn" data-a="add-ext">+ Adicionar ganho</button></div>
+        </div>
+        <p class="fsim-dica">O que vocês venderam a mais na viagem, como aluguel de Lamborghini, passeio extra ou upgrade de quarto: entra na receita. <b>Custo</b> (opcional) é quanto vocês pagam por cada um: entra no custo, para o lucro sair certo.</p>
+        ${s.extras.length ? `<div class="fsim-tab" role="table" aria-label="Ganhos extras">
+          <div class="fsim-lin fsim-lin--ext fsim-lin--cab" role="row">
+            <span role="columnheader">Item</span><span role="columnheader">Valor (R$)</span><span role="columnheader">Qtd</span>
+            <span role="columnheader" class="fsim-num">Total</span><span role="columnheader">Custo (R$)</span><span role="columnheader" class="fsim-num">Lucro</span><span></span>
+          </div>
+          ${s.extras.map((x, j) => linhaExtHtml(x, j)).join('')}
+          <div class="fsim-lin fsim-lin--ext fsim-lin--tot" role="row" data-totext></div>
+        </div>` : '<p class="fsim-vazio fsim-vazio--curto">Nenhum ganho extra ainda. Vendeu algo a mais na viagem? Clique em “+ Adicionar ganho”.</p>'}
+      </div>
+
+      <div class="dbx-block">
+        <div class="dbx-block-head">
           <h3>💰 Custos da viagem</h3>
           <div class="dbx-block-actions"><button type="button" class="dbx-mini-btn" data-a="add">+ Adicionar custo</button></div>
         </div>
@@ -317,6 +357,18 @@
     </div>`;
   }
 
+  function linhaExtHtml(x, j) {
+    return `<div class="fsim-lin fsim-lin--ext" role="row" data-e="${j}">
+      <span class="fsim-c fsim-c--nome" data-rot="Item"><input data-x="nome" value="${esc(x.nome)}" placeholder="ex.: Lamborghini (1 dia)" aria-label="O que foi vendido"></span>
+      <span class="fsim-c" data-rot="Valor (R$)" data-ext="valor"><input data-x="valor" inputmode="decimal" value="${x.valor ? campoNum(x.valor) : ''}" placeholder="0" aria-label="Valor de cada um"></span>
+      <span class="fsim-c" data-rot="Qtd" data-ext="qtd"><input data-x="qtd" inputmode="numeric" value="${x.qtd}" aria-label="Quantidade"></span>
+      <span class="fsim-c fsim-num" data-rot="Total" data-ext="total" data-etotal></span>
+      <span class="fsim-c" data-rot="Custo (R$)" data-ext="custo"><input data-x="custo" inputmode="decimal" value="${campoNum(x.custo)}" placeholder="—" aria-label="Custo de cada um"></span>
+      <span class="fsim-c fsim-num" data-rot="Lucro" data-ext="lucro" data-elucro></span>
+      <span class="fsim-c fsim-c--x"><button type="button" class="fsim-x" data-a="del-ext" title="Tirar este ganho" aria-label="Tirar este ganho">×</button></span>
+    </div>`;
+  }
+
   function textoQtd(c, u, pessoas) {
     if (!pessoas) return 'Sem pessoas na viagem';
     if (c.div === 'grupo') return 'Um só para a turma toda';
@@ -344,6 +396,21 @@
       const div = el.querySelector('[data-c="div"]');
       if (c.div === 'grupo' && document.activeElement !== div) div.value = r.pessoas;
     });
+    R.querySelectorAll('.fsim-lin[data-e]').forEach((el) => {
+      const g = r.ganhos[Number(el.dataset.e)];
+      if (!g) return;
+      el.querySelector('[data-etotal]').textContent = dinheiro(g.total);
+      const lu = el.querySelector('[data-elucro]');
+      lu.textContent = dinheiro(g.lucro);
+      lu.className = 'fsim-c fsim-num ' + sinal(g.lucro);
+    });
+    const totExt = q('[data-totext]');
+    if (totExt) {
+      totExt.innerHTML = `<span class="fsim-c">Total</span><span></span><span></span>
+        <span class="fsim-c fsim-num" data-rot="Receita extra">${dinheiro(r.receitaExtras)}</span>
+        <span class="fsim-c fsim-num" data-rot="Custo">${r.custoExtras ? dinheiro(r.custoExtras) : '—'}</span>
+        <span class="fsim-c fsim-num ${sinal(r.receitaExtras - r.custoExtras)}" data-rot="Lucro">${dinheiro(r.receitaExtras - r.custoExtras)}</span><span></span>`;
+    }
     const tot = q('[data-totais]');
     if (tot) {
       tot.innerHTML = `<span class="fsim-c">Total</span><span></span><span></span><span></span>
@@ -355,8 +422,8 @@
     // resumo
     const card = (rot, val, sub, cls) => `<div class="fsim-card ${cls || ''}"><div class="fsim-card__rot">${rot}</div><div class="fsim-card__val">${val}</div>${sub ? `<div class="fsim-card__sub">${sub}</div>` : ''}</div>`;
     q('[data-resumo]').innerHTML = [
-      card('Receita', dinheiro(r.receita), r.pagos + ' × ' + dinheiro(r.preco)),
-      card('Custo da viagem', dinheiro(r.real), r.temReal ? 'orçado ' + dinheiro(r.orcado) : 'pelo valor de cada custo'),
+      card('Receita', dinheiro(r.receita), r.receitaExtras ? 'pacotes ' + dinheiro(r.receitaPacotes) + ' + extras ' + dinheiro(r.receitaExtras) : r.pagos + ' × ' + dinheiro(r.preco)),
+      card(r.custoExtras ? 'Custo total' : 'Custo da viagem', dinheiro(r.custoTotal), r.custoExtras ? 'viagem ' + dinheiro(r.real) + ' + extras ' + dinheiro(r.custoExtras) : r.temReal ? 'orçado ' + dinheiro(r.orcado) : 'pelo valor de cada custo'),
       card('Economia', r.temReal ? dinheiro(r.economia) : '—', r.temReal ? 'orçado − custo real' : 'preencha o custo real', r.temReal ? sinal(r.economia) : 'fsim-apagado'),
       card('Lucro', dinheiro(r.lucro), r.temReal && Math.abs(r.economia) > 0.5 ? 'sem a economia: ' + dinheiro(r.lucroPrevisto) : '', 'fsim-card--forte ' + sinal(r.lucro)),
       card('Lucro por pacote pago', r.pagos ? dinheiro(r.lucroPorPacote) : '—', r.pagos ? plural(r.pagos, 'pacote pago', 'pacotes pagos') : 'nenhum pacote pago', sinal(r.lucroPorPacote)),
@@ -366,10 +433,10 @@
     const partes = [];
     partes.push('Custo por pessoa: <b>' + (r.pessoas ? dinheiro(r.custoPorPessoa) : '—') + '</b>');
     if (r.empate != null) {
-      if (r.empate <= 0) partes.push('A viagem não tem custo');
+      if (r.empate <= 0) partes.push(r.custoTotal > 0.5 && r.receitaExtras > 0 ? 'Os ganhos extras já cobrem o custo' : 'A viagem não tem custo');
       else if (r.empate > r.pessoas) partes.push('<span class="neg">Nem com todos pagando cobre o custo: precisaria de ' + plural(r.empate, 'pacote pago', 'pacotes pagos') + '</span>');
       else partes.push('Empata com <b>' + plural(r.empate, 'pacote pago', 'pacotes pagos') + '</b>');
-    } else partes.push('Coloque o preço do pacote para ver a receita e o lucro');
+    } else partes.push('Coloque o preço do pacote para ver com quantos pacotes pagos empata');
     if (r.cortesias) partes.push('Cortesias custam <b>' + dinheiro(r.custoPorPessoa * r.cortesias) + '</b>');
     q('[data-linha]').innerHTML = partes.join(' · ');
     // dicas dos campos
@@ -384,7 +451,7 @@
     }
     // tamanhos
     const dTam = q('[data-dica="tamanhos"]');
-    if (dTam) dTam.innerHTML = 'Mesmo preço e mesmos custos' + (r.cortesias ? ', com ' + plural(r.cortesias, 'cortesia', 'cortesias') : ', todo mundo pagando') + '. Custos divididos por grupo pesam menos quando a turma cresce.';
+    if (dTam) dTam.innerHTML = 'Mesmo preço e mesmos custos' + (r.cortesias ? ', com ' + plural(r.cortesias, 'cortesia', 'cortesias') : ', todo mundo pagando') + (r.ganhos.length ? ', e os mesmos ganhos extras' : '') + '. Custos divididos por grupo pesam menos quando a turma cresce.';
     const tams = TAMANHOS.slice();
     if (r.pessoas && tams.indexOf(r.pessoas) < 0) tams.push(r.pessoas);
     tams.sort((a, b) => a - b);
@@ -411,7 +478,7 @@
       const sx = normalizar(x), r = calcular(sx);
       const quando = sx.salvoEm ? new Date(sx.salvoEm).toLocaleDateString('pt-BR') : '';
       return `<div class="fsim-salva ${sx.id === st.sim.id ? 'is-aberta' : ''}">
-        <div class="fsim-salva__info"><b>${esc(sx.nome || 'Sem nome')}</b><small>${esc(sx.origem.tipo === 'pacote' ? sx.origem.nome : 'Personalizado')} · ${plural(sx.pessoas, 'pessoa', 'pessoas')} · ${plural(sx.pagos, 'pago', 'pagos')}${quando ? ' · ' + quando : ''}${sx.id === st.sim.id ? ' · aberta agora' : ''}</small></div>
+        <div class="fsim-salva__info"><b>${esc(sx.nome || 'Sem nome')}</b><small>${esc(sx.origem.tipo === 'pacote' ? sx.origem.nome : 'Personalizado')} · ${plural(sx.pessoas, 'pessoa', 'pessoas')} · ${plural(sx.pagos, 'pago', 'pagos')}${sx.extras.length ? ' · ' + plural(sx.extras.length, 'ganho extra', 'ganhos extras') : ''}${quando ? ' · ' + quando : ''}${sx.id === st.sim.id ? ' · aberta agora' : ''}</small></div>
         <span class="fsim-salva__lucro ${sinal(r.lucro)}">${sx.preco ? 'lucro ' + dinheiro(r.lucro) : 'sem preço'}</span>
         <span class="fsim-salva__acoes">
           <button type="button" class="dbx-mini-btn" data-a="abrir" data-id="${esc(sx.id)}">Abrir</button>
@@ -490,6 +557,14 @@
         const chip = lin.querySelector('[data-a="grupo"]');
         if (chip) chip.classList.remove('on');
       }
+    } else if (el.dataset.x) {
+      const lin = el.closest('[data-e]');
+      const x = lin && s.extras[Number(lin.dataset.e)];
+      if (!x) return;
+      if (el.dataset.x === 'nome') { x.nome = el.value; guardarRascunho(st); return; }
+      if (el.dataset.x === 'valor') x.valor = Math.max(0, num(el.value));
+      else if (el.dataset.x === 'qtd') { if (el.value.trim() === '') return; x.qtd = Math.min(999, inteiro(el.value)); }
+      else if (el.dataset.x === 'custo') x.custo = el.value.trim() === '' ? '' : Math.max(0, num(el.value));
     } else return;
     atualizar(st);
     guardarRascunho(st);
@@ -534,6 +609,13 @@
       if (el.dataset.c === 'valor') el.value = campoNum(c.valor);
       else if (el.dataset.c === 'real') el.value = campoNum(c.real);
       else if (el.dataset.c === 'div') el.value = c.div === 'grupo' ? s.pessoas : c.div;
+    } else if (el.dataset.x) {
+      const lin = el.closest('[data-e]');
+      const x = lin && s.extras[Number(lin.dataset.e)];
+      if (!x) return;
+      if (el.dataset.x === 'valor') el.value = x.valor ? campoNum(x.valor) : '';
+      else if (el.dataset.x === 'qtd') el.value = x.qtd;
+      else if (el.dataset.x === 'custo') el.value = campoNum(x.custo);
     }
   }
   function aoClicar(st, e) {
@@ -580,6 +662,18 @@
       const lin = el.closest('[data-i]');
       if (!lin) return;
       s.itens.splice(Number(lin.dataset.i), 1);
+      desenhar(st);
+      guardarRascunho(st);
+    } else if (a === 'add-ext') {
+      s.extras.push(extraVazio());
+      desenhar(st);
+      const novoG = st.raiz.querySelector('.fsim-lin[data-e="' + (s.extras.length - 1) + '"] [data-x="nome"]');
+      if (novoG) novoG.focus();
+      guardarRascunho(st);
+    } else if (a === 'del-ext') {
+      const lin = el.closest('[data-e]');
+      if (!lin) return;
+      s.extras.splice(Number(lin.dataset.e), 1);
       desenhar(st);
       guardarRascunho(st);
     } else if (a === 'usar-preco') {
